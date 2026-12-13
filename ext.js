@@ -18,6 +18,9 @@
     repType: 'month',
     repYear: kwNow.getUTCFullYear(),
     repMonth: kwNow.getUTCMonth() + 1,
+    repFrom: kwNow.toISOString().substring(0, 8) + '01',
+    repTo: kwNow.toISOString().substring(0, 10),
+    repBranch: '',
     repLang: I18N.lang,
     admin: null,
     adminTab: 'users',
@@ -40,7 +43,18 @@
       vendor: 'Vendor', amount: 'Amount (KWD)', status: 'Status', reason: 'Rejection reason',
       byCategory: 'By Category', category: 'Category', count: 'Requests', byTech: 'By Technician', assigned: 'Assigned', recurring: 'Recurring Faults', times: 'Times',
       monthByMonth: 'Month by Month', month: 'Month', topCost: 'Highest Cost Items', topCount: 'Most Frequent Items', branchCompare: 'Branch Comparison',
-      none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)'
+      none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)',
+      custom: 'Maintenance Report', allBranches: 'All branches', invoices: 'Invoices', approvedBy: 'Approved by', approvedOn: 'Approved on',
+      paidAmount: 'Paid (KWD)', paidOn: 'Paid on', invoice: 'Invoice', open: 'Open', branchDetails: 'Branch Details — every request',
+      requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
+      before: 'Before', after: 'After', invoicePhoto: 'Invoice', noPhotos: 'No photos', decision: 'Owner decision', notPaid: 'Not paid yet',
+      noCost: 'No cost', requests: 'Requests', stepsCol: 'Steps', photos: 'Photos', details: 'Request Details',
+      statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
+        'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
+        'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
+      actions: { CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', ROLLBACK: 'Step reversed' },
+      decisions: { 'Approved': 'Approved', 'Rejected': 'Rejected', 'Revision Requested': 'Revision requested' },
+      pay: { 'Not Required': 'No payment needed', 'Pending': 'Awaiting payment', 'Paid': 'Paid' }
     },
     ar: {
       monthly: 'تقرير الصيانة الشهري', yearly: 'تقرير الصيانة السنوي',
@@ -51,7 +65,18 @@
       vendor: 'المورد', amount: 'المبلغ (د.ك)', status: 'الحالة', reason: 'سبب الرفض',
       byCategory: 'حسب التصنيف', category: 'التصنيف', count: 'عدد الطلبات', byTech: 'حسب الفني', assigned: 'المعيّنة', recurring: 'الأعطال المتكررة', times: 'عدد المرات',
       monthByMonth: 'مقارنة الشهور', month: 'الشهر', topCost: 'الأعلى تكلفة', topCount: 'الأكثر تكراراً', branchCompare: 'مقارنة الفروع',
-      none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)'
+      none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)',
+      custom: 'تقرير الصيانة', allBranches: 'كل الفروع', invoices: 'الفواتير', approvedBy: 'وافق عليها', approvedOn: 'تاريخ الموافقة',
+      paidAmount: 'المدفوع (د.ك)', paidOn: 'تاريخ الدفع', invoice: 'الفاتورة', open: 'فتح', branchDetails: 'تفاصيل الفروع — كل طلب',
+      requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
+      before: 'قبل', after: 'بعد', invoicePhoto: 'الفاتورة', noPhotos: 'لا توجد صور', decision: 'قرار صاحب الشركة', notPaid: 'لم يُدفع بعد',
+      noCost: 'بدون تكلفة', requests: 'طلبات', stepsCol: 'الخطوات', photos: 'الصور', details: 'تفاصيل الطلبات',
+      statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
+        'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
+        'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
+      actions: { CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', ROLLBACK: 'إرجاع خطوة' },
+      decisions: { 'Approved': 'موافقة', 'Rejected': 'رفض', 'Revision Requested': 'طلب تعديل' },
+      pay: { 'Not Required': 'لا يحتاج دفع', 'Pending': 'بانتظار الدفع', 'Paid': 'مدفوع' }
     }
   };
 
@@ -140,19 +165,41 @@
   async function loadReport() {
     ext.loading = true; renderReports();
     try {
-      ext.report = await API.call('getReport', { type: ext.repType, year: ext.repYear, month: ext.repMonth });
+      ext.report = await API.call('getReport', reportPayload());
     } catch (e) { APP.showToast(I18N.formatError(e.message)); }
     ext.loading = false; renderReports();
   }
 
-  function periodTitle(rep, lang) {
-    const T = REP[lang];
-    if (rep.period.type === 'year') return `${T.yearly} — ${rep.period.year}`;
-    return `${T.monthly} — ${MONTHS[lang][rep.period.month - 1]} ${rep.period.year}`;
+  function reportPayload() {
+    return { type: ext.repType, year: ext.repYear, month: ext.repMonth, from: ext.repFrom, to: ext.repTo, branchId: ext.repBranch };
   }
 
+  function branchTitle(rep, lang) {
+    if (!rep.period.branchId) return '';
+    const b = (rep.branches || []).find((x) => x.branchId === rep.period.branchId);
+    return b ? ' — ' + nm(b, 'name', lang) : '';
+  }
+
+  function periodTitle(rep, lang) {
+    const T = REP[lang];
+    if (rep.period.type === 'range') return `${T.custom} — ${rep.period.from} → ${rep.period.to}${branchTitle(rep, lang)}`;
+    if (rep.period.type === 'year') return `${T.yearly} — ${rep.period.year}${branchTitle(rep, lang)}`;
+    return `${T.monthly} — ${MONTHS[lang][rep.period.month - 1]} ${rep.period.year}${branchTitle(rep, lang)}`;
+  }
+
+  function day(v) { return String(v || '').substring(0, 10); }
+  function stepLabel(st, T) {
+    if (st.actionType === 'OWNER_DECISION') {
+      const d = /^Approved/.test(st.note) ? 'Approved' : (/^Revision/.test(st.note) ? 'Revision Requested' : 'Rejected');
+      return `${T.decision}: ${T.decisions[d]}`;
+    }
+    if (T.actions[st.actionType]) return T.actions[st.actionType];
+    return T.statuses[st.toStatus] || st.toStatus || st.actionType;
+  }
+  function link(href, text) { return href ? { href, text } : ''; }
+
   /** Report as plain tables in one language — shared by the screen, the PDF print and the Excel export. */
-  function reportTables(rep, lang) {
+  function reportTables(rep, lang, forExport) {
     const T = REP[lang];
     const t = rep.totals;
     const tables = [];
@@ -172,6 +219,9 @@
       rows: rep.fixedItems.map((f) => [f.requestId, nm(f, 'branchName', lang), nm(f, 'categoryName', lang),
         (f.equipment ? f.equipment + ' — ' : '') + f.description, String(f.closedAt || '').substring(0, 10),
         lang === 'ar' ? f.techNamesAr : f.techNamesEn, f.cost]) });
+    tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.paidOn, T.invoice],
+      rows: (rep.invoices || []).map((v) => [v.requestId, nm(v, 'branchName', lang), (v.equipment ? v.equipment + ' — ' : '') + v.description, v.vendorName, v.amount,
+        nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, day(v.paymentDate), link(v.invoiceUrl, T.open)]) });
     tables.push({ title: T.quotes, headers: [T.request, T.branch, T.vendor, T.amount, T.status, T.reason],
       rows: rep.quotations.map((q) => [q.requestId, nm(q, 'branchName', lang), q.vendorName, q.amountKwd,
         q.status === 'Accepted' ? T.accepted : (q.status === 'Rejected' ? T.rejected : T.pending), q.rejectionReason]) });
@@ -181,6 +231,13 @@
       rows: rep.byTechnician.map((x) => [nm(x, 'name', lang), x.assigned, x.closed]) });
     tables.push({ title: T.recurring, headers: [T.item, T.branch, T.times, T.approvedCost],
       rows: rep.recurring.map((r) => [r.label, nm(r, 'branchName', lang), r.count, r.cost]) });
+    if (forExport) {
+      tables.push({ title: T.details, headers: [T.request, T.branch, T.item, T.requestedBy, T.openedOn, T.status, T.approvedBy, T.amount, T.paidAmount, T.stepsCol, T.before, T.after, T.invoice],
+        rows: (rep.details || []).map((d) => [d.requestId, nm(d, 'branchName', lang), (d.equipment ? d.equipment + ' — ' : '') + d.description, nm(d, 'createdBy', lang), day(d.createdAt),
+          T.statuses[d.status] || d.status, nm(d, 'approvedBy', lang), d.approvedAmount || '', d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''),
+          (d.steps || []).map((st) => `${day(st.at)} ${stepLabel(st, T)} (${nm(st, 'by', lang)})`).join(' | '),
+          (d.beforePhotos || []).map((p) => p.viewUrl).join(' '), (d.afterPhotos || []).map((p) => p.viewUrl).join(' '), d.invoice ? d.invoice.viewUrl : '']) });
+    }
     if (rep.period.type === 'year') {
       tables.push({ title: T.topCost, headers: [T.item, T.branch, T.approvedCost, T.times],
         rows: rep.topByCost.map((r) => [r.label, nm(r, 'branchName', lang), r.cost, r.count]) });
@@ -190,11 +247,64 @@
     return tables;
   }
 
+  function cellHtml(c) {
+    if (c && typeof c === 'object' && c.href) return `<a href="${esc(c.href)}" target="_blank" rel="noopener">📄 ${esc(c.text)}</a>`;
+    return esc(c === 0 ? '0' : c);
+  }
+
+  function thumbs(list, label, T) {
+    const items = (list || []).filter((p) => p && (p.thumbUrl || p.viewUrl));
+    return `<div class="rd-photos"><div class="rd-ph-label">${esc(label)}</div>${items.length ? items.map((p) => `
+      <a href="${esc(p.viewUrl || p.thumbUrl)}" target="_blank" rel="noopener" class="rd-ph">${p.thumbUrl
+        ? `<img src="${esc(String(p.thumbUrl).replace(/([?&]sz=w)\d+/, '$1' + '400'))}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(label)}" />`
+        : `<span>📄 ${esc(T.open)}</span>`}</a>`).join('') : `<span class="muted-sm">${esc(T.noPhotos)}</span>`}</div>`;
+  }
+
+  /** One block per branch, one card per request: steps, who approved, amounts and photos. */
+  function branchDetailsHtml(rep, lang) {
+    const T = REP[lang];
+    const details = rep.details || [];
+    if (!details.length) return `<div class="rep-section"><h4>${esc(T.branchDetails)}</h4><p class="muted-sm">${esc(T.none)}</p></div>`;
+    const groups = [];
+    const byId = {};
+    details.forEach((d) => {
+      if (!byId[d.branchId]) { byId[d.branchId] = { info: d, items: [] }; groups.push(byId[d.branchId]); }
+      byId[d.branchId].items.push(d);
+    });
+    let html = `<div class="rep-section rd-section"><h4>${esc(T.branchDetails)}</h4>`;
+    groups.forEach((g) => {
+      const b = (rep.branches || []).find((x) => x.branchId === g.info.branchId) || {};
+      html += `<div class="rd-branch">
+        <div class="rd-branch-head"><strong>${esc(nm(g.info, 'branchName', lang))}</strong>
+          <span>${g.items.length} ${esc(T.requests)} · ${esc(T.approvedCost)}: ${num3(b.approvedCost)} · ${esc(T.paidCost)}: ${num3(b.paidCost)}</span></div>`;
+      g.items.forEach((d) => {
+        html += `<div class="rd-req">
+          <div class="rd-req-head"><strong>${esc(d.requestId)}</strong> — ${esc((d.equipment ? d.equipment + ' — ' : '') + d.description)}
+            <span class="rd-status">${esc(T.statuses[d.status] || d.status)}</span></div>
+          <table class="rep-table rd-kv"><tbody>
+            <tr><th>${esc(T.category)}</th><td>${esc(nm(d, 'categoryName', lang))}</td><th>${esc(T.requestedBy)}</th><td>${esc(nm(d, 'createdBy', lang))} · ${esc(day(d.createdAt))}</td></tr>
+            <tr><th>${esc(T.tech)}</th><td>${esc(lang === 'ar' ? d.techNamesAr : d.techNamesEn)}</td><th>${esc(T.vendor)}</th><td>${esc(d.vendorName)}</td></tr>
+            <tr><th>${esc(T.approvedBy)}</th><td>${d.ownerDecision ? `${esc(nm(d, 'approvedBy', lang))} · ${esc(T.decisions[d.ownerDecision] || d.ownerDecision)} · ${esc(day(d.approvedAt))}` : esc(T.noCost)}</td>
+              <th>${esc(T.amount)}</th><td>${d.approvedAmount ? num3(d.approvedAmount) : '—'}</td></tr>
+            <tr><th>${esc(T.paidAmount)}</th><td>${d.paymentStatus === 'Paid' ? num3(d.paidAmount) + ' · ' + esc(day(d.paymentDate)) : esc(T.pay[d.paymentStatus] || '')}</td>
+              <th>${esc(T.invoice)}</th><td>${d.invoice ? cellHtml(link(d.invoice.viewUrl, T.open)) : '—'}</td></tr>
+          </tbody></table>
+          <table class="rep-table rd-steps"><thead><tr><th>${esc(T.when)}</th><th>${esc(T.action)}</th><th>${esc(T.by)}</th><th>${esc(T.note)}</th></tr></thead><tbody>
+            ${(d.steps || []).map((st) => `<tr><td>${esc(day(st.at))}</td><td>${esc(stepLabel(st, T))}</td><td>${esc(nm(st, 'by', lang))}</td><td>${esc(st.note)}</td></tr>`).join('')}
+          </tbody></table>
+          <div class="rd-photo-row">${thumbs(d.beforePhotos, T.before, T)}${thumbs(d.afterPhotos, T.after, T)}${d.invoice ? thumbs([d.invoice], T.invoicePhoto, T) : ''}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    return html + `</div>`;
+  }
+
   function tableHtml(tb, lang) {
     if (!tb.rows.length) return `<p class="muted-sm">${esc(REP[lang].none)}</p>`;
     return `<div class="table-wrap"><table class="rep-table">
       <thead><tr>${tb.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-      <tbody>${tb.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c === 0 ? '0' : c)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tbody>${tb.rows.map((r) => `<tr>${r.map((c) => `<td>${cellHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>`;
   }
 
@@ -223,6 +333,7 @@
         html += monthlyChart(rep, lang, 'opened', T.chartRequests, '#ea580c');
         html += monthlyChart(rep, lang, 'approvedCost', T.chartCost, '#0f172a');
       }
+      if (idx === 1) html += branchDetailsHtml(rep, lang);
     });
     return html + '</div>';
   }
@@ -238,9 +349,17 @@
         <div class="tabs" style="margin-bottom:10px;">
           <button class="tab-btn ${ext.repType === 'month' ? 'active' : ''}" data-rtype="month">${esc(I18N.t('repMonthly'))}</button>
           <button class="tab-btn ${ext.repType === 'year' ? 'active' : ''}" data-rtype="year">${esc(I18N.t('repYearly'))}</button>
+          <button class="tab-btn ${ext.repType === 'range' ? 'active' : ''}" data-rtype="range">${esc(I18N.t('repRange'))}</button>
         </div>
         <div class="filters-grid">
-          <select id="rep-year" class="form-control">${years.map((y) => `<option value="${y}" ${y === ext.repYear ? 'selected' : ''}>${y}</option>`).join('')}</select>
+          ${ext.repType === 'range' ? `
+            <label class="rep-date"><span>${esc(I18N.t('repFrom'))}</span><input id="rep-from" type="date" class="form-control" value="${esc(ext.repFrom)}" /></label>
+            <label class="rep-date"><span>${esc(I18N.t('repTo'))}</span><input id="rep-to" type="date" class="form-control" value="${esc(ext.repTo)}" /></label>
+          ` : `<select id="rep-year" class="form-control">${years.map((y) => `<option value="${y}" ${y === ext.repYear ? 'selected' : ''}>${y}</option>`).join('')}</select>`}
+          <select id="rep-branch" class="form-control">
+            <option value="">${esc(I18N.t('repAllBranches'))}</option>
+            ${(APP.state.meta.branches || []).map((b) => `<option value="${esc(b.branchId)}" ${ext.repBranch === b.branchId ? 'selected' : ''}>${esc(I18N.localizedName(b))}</option>`).join('')}
+          </select>
           ${ext.repType === 'month' ? `<select id="rep-month" class="form-control">${MONTHS[I18N.lang].map((n, i) => `<option value="${i + 1}" ${i + 1 === ext.repMonth ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
           <select id="rep-lang" class="form-control">
             <option value="ar" ${ext.repLang === 'ar' ? 'selected' : ''}>${esc(I18N.t('repLangAr'))}</option>
@@ -260,7 +379,17 @@
     root().querySelectorAll('[data-rtype]').forEach((b) => {
       b.onclick = () => { ext.repType = b.dataset.rtype; ext.report = null; loadReport(); };
     });
-    document.getElementById('rep-year').onchange = (e) => { ext.repYear = Number(e.target.value); ext.report = null; loadReport(); };
+    const ySel = document.getElementById('rep-year');
+    if (ySel) ySel.onchange = (e) => { ext.repYear = Number(e.target.value); ext.report = null; loadReport(); };
+    const fIn = document.getElementById('rep-from');
+    const tIn = document.getElementById('rep-to');
+    const onRange = () => {
+      if (!fIn.value || !tIn.value) return;
+      ext.repFrom = fIn.value; ext.repTo = tIn.value; ext.report = null; loadReport();
+    };
+    if (fIn) fIn.onchange = onRange;
+    if (tIn) tIn.onchange = onRange;
+    document.getElementById('rep-branch').onchange = (e) => { ext.repBranch = e.target.value; ext.report = null; loadReport(); };
     const mSel = document.getElementById('rep-month');
     if (mSel) mSel.onchange = (e) => { ext.repMonth = Number(e.target.value); ext.report = null; loadReport(); };
     document.getElementById('rep-lang').onchange = (e) => { ext.repLang = e.target.value; renderReports(); };
@@ -272,8 +401,9 @@
 
   function reportFileName(rep) {
     const p = rep.period;
-    const label = p.type === 'year' ? String(p.year) : `${p.year}-${String(p.month).padStart(2, '0')}`;
-    return `Flare_Maintenance_${p.type === 'year' ? 'Annual' : 'Monthly'}_Report_${label}`;
+    const label = p.type === 'range' ? `${p.from}_to_${p.to}` : (p.type === 'year' ? String(p.year) : `${p.year}-${String(p.month).padStart(2, '0')}`);
+    const kind = p.type === 'year' ? 'Annual' : (p.type === 'range' ? 'Custom' : 'Monthly');
+    return `Flare_Maintenance_${kind}_Report_${label}${p.branchId ? '_' + p.branchId : ''}`;
   }
 
   function loadSheetJs() {
@@ -289,10 +419,10 @@
 
   function tablesToAoa(rep, lang) {
     const aoa = [['Flare Fitness'], [periodTitle(rep, lang)], []];
-    reportTables(rep, lang).forEach((tb) => {
+    reportTables(rep, lang, true).forEach((tb) => {
       aoa.push([tb.title]);
       aoa.push(tb.headers);
-      tb.rows.forEach((r) => aoa.push(r));
+      tb.rows.forEach((r) => aoa.push(r.map((c) => (c && typeof c === 'object' && c.href ? c.href : c))));
       aoa.push([]);
     });
     return aoa;
@@ -334,7 +464,7 @@
     const btn = document.getElementById('rep-email');
     btn.disabled = true;
     try {
-      const res = await API.call('emailReportNow', { type: ext.repType, year: ext.repYear, month: ext.repMonth });
+      const res = await API.call('emailReportNow', reportPayload());
       APP.showToast(res.sent ? I18N.t('emailSent') : I18N.t(res.reason === 'NO_RECIPIENTS' ? 'emailNoRecipients' : 'emailFailed'), 5000);
     } catch (e) { APP.showToast(I18N.formatError(e.message)); }
     btn.disabled = false;
@@ -362,7 +492,7 @@
 
     let body = '';
     if (ext.adminTab === 'users') {
-      const order = ['GS Manager', 'Owner', 'Finance', 'Technician', 'Branch Responsible'];
+      const order = ['GS Manager', 'Owner', 'Finance', 'Technician Supervisor', 'Technician', 'Branch Responsible'];
       const users = a.users.slice().sort((x, y) => order.indexOf(x.role) - order.indexOf(y.role));
       body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addUser'))}</button>` +
         users.map((u) => `

@@ -500,6 +500,23 @@
           <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
         </div>
       `;
+    } else if (role === 'Technician Supervisor') {
+      const inboxReqs = all.filter((r) => r.needsMyAction);
+      listToShow = state.homeTab === 'inbox' ? inboxReqs : all;
+      tabsHtml = `
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-val">${inboxReqs.length}</div><div class="kpi-lbl">${esc(I18N.t('supFollowTab'))}</div></div>
+          <div class="kpi-box"><div class="kpi-val" style="color:var(--danger);">${overdueReqs.length}</div><div class="kpi-lbl">${esc(I18N.t('overdueCount'))}</div></div>
+          <div class="kpi-box"><div class="kpi-val">${openReqs.length}</div><div class="kpi-lbl">${esc(I18N.t('openCount'))}</div></div>
+        </div>
+        <button id="btn-home-new" class="btn btn-outline btn-block" style="margin-bottom:12px;">
+          ${esc(I18N.t('newRequestBtn'))}
+        </button>
+        <div class="tabs">
+          <button class="tab-btn ${state.homeTab === 'inbox' ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('supFollowTab'))} (${inboxReqs.length})</button>
+          <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
+        </div>
+      `;
     } else if (role === 'Technician') {
       const myAction = all.filter((r) => r.needsMyAction);
       listToShow = state.homeTab === 'inbox' ? myAction : all;
@@ -800,6 +817,7 @@
     const timeline = detail.timeline || [];
     const role = state.session.role;
     const isGS = role === 'GS Manager';
+    const isSup = role === 'Technician Supervisor';
     const isAssignedTech = role === 'Technician' && (req.assignedTechIds || []).includes(state.session.userId);
     const isBranchResp = role === 'Branch Responsible' && (state.session.branchIds || []).includes(req.branchId);
     const isOwner = role === 'Owner';
@@ -814,20 +832,20 @@
     if (isGS && req.status === 'New') {
       actions.push(`<button class="btn btn-navy" data-act="startReview">${esc(I18N.t('startReviewBtn'))}</button>`);
     }
-    if (isGS && ['New', 'Under Review', 'Assigned'].includes(req.status)) {
+    if ((isGS || isSup) && ['New', 'Under Review', 'Assigned'].includes(req.status)) {
       actions.push(`<button class="btn btn-primary" data-act="assignTechs">${esc(I18N.t('assignTechsBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && req.status === 'Assigned') {
+    if ((isAssignedTech || isGS || isSup) && req.status === 'Assigned') {
       actions.push(`<button class="btn btn-primary" data-act="startInspection">${esc(I18N.t('startInspectionBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && ['Assigned', 'Inspection'].includes(req.status)) {
+    if ((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection'].includes(req.status)) {
       actions.push(`<button class="btn btn-success" data-act="internalRepair">${esc(I18N.t('internalRepairBtn'))}</button>`);
       actions.push(`<button class="btn btn-outline" data-act="saveInspection">${esc(I18N.t('saveInspectionBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && ['Assigned', 'Inspection', 'Quotation Submitted'].includes(req.status) && quotes.length < 5) {
+    if ((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection', 'Quotation Submitted'].includes(req.status) && quotes.length < 5) {
       actions.push(`<button class="btn btn-navy" data-act="addQuotation">${esc(I18N.t('addQuotationBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && req.status === 'Quotation Submitted' && quotes.length > 0) {
+    if ((isAssignedTech || isGS || isSup) && req.status === 'Quotation Submitted' && quotes.length > 0) {
       actions.push(`<button class="btn btn-primary" data-act="sendToGsReview">${esc(I18N.t('sendToGsReviewBtn'))}</button>`);
     }
     if (isOwner && req.status === 'Owner Approval') {
@@ -835,7 +853,7 @@
       actions.push(`<button class="btn btn-warning" data-act="ownerRevision">${esc(I18N.t('ownerRevisionBtn'))}</button>`);
       actions.push(`<button class="btn btn-danger" data-act="ownerReject">${esc(I18N.t('ownerRejectBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && req.status === 'In Progress') {
+    if ((isAssignedTech || isGS || isSup) && req.status === 'In Progress') {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="completeWork">${esc(I18N.t('completeWorkBtn'))}</button>`);
     }
     if ((isBranchResp || isGS) && req.status === 'Completed') {
@@ -915,7 +933,7 @@
         ${req.inspectionNotes ? `<div class="alert alert-info" style="margin-top:12px;margin-bottom:0;"><strong>${esc(I18N.t('inspectionNotes'))}:</strong> ${esc(req.inspectionNotes)}</div>` : ''}
       </div>
 
-      ${quotes.length > 0 || (['Inspection', 'Quotation Submitted', 'GS Review'].includes(req.status) && (isAssignedTech || isGS)) ? `
+      ${quotes.length > 0 || (['Inspection', 'Quotation Submitted', 'GS Review'].includes(req.status) && (isAssignedTech || isGS || isSup)) ? `
         <div class="card">
           <h3 class="card-title">
             <span>${esc(I18N.t('quotationsTitle'))}</span>
@@ -954,6 +972,12 @@
                 <div class="kv-label">${esc(I18N.t('ownerDecisionLabel'))}</div>
                 <div class="kv-value">${esc(req.ownerDecision)} ${req.ownerNote ? '— ' + esc(req.ownerNote) : ''}</div>
               </div>
+              ${(req.ownerDecisionByNameAr || req.ownerDecisionByNameEn) ? `
+                <div class="kv-item">
+                  <div class="kv-label">${esc(I18N.t('approvedByLabel'))}</div>
+                  <div class="kv-value">${esc(I18N.lang === 'ar' ? (req.ownerDecisionByNameAr || req.ownerDecisionByNameEn) : (req.ownerDecisionByNameEn || req.ownerDecisionByNameAr))}</div>
+                </div>
+              ` : ''}
             ` : ''}
             <div class="kv-item">
               <div class="kv-label">${esc(I18N.t('paymentStatus'))}</div>
