@@ -151,6 +151,7 @@
       topTitle.textContent = I18N.t('appTitle');
       topSub.textContent = I18N.t('appSub');
       btnLogout.classList.add('hidden');
+      document.getElementById('btn-change-pin').classList.add('hidden');
       btnCounter.classList.add('hidden');
       nav.classList.add('hidden');
       return;
@@ -166,6 +167,10 @@
     topSub.textContent = sub;
 
     btnLogout.classList.remove('hidden');
+    const btnPin = document.getElementById('btn-change-pin');
+    btnPin.classList.remove('hidden');
+    btnPin.title = I18N.t('changePin');
+    btnPin.setAttribute('aria-label', I18N.t('changePin'));
     btnCounter.classList.remove('hidden');
     counterNum.textContent = String(state.actionRequiredCount || 0);
     btnCounter.onclick = () => {
@@ -1302,6 +1307,41 @@
         API.setSession(state.session);
       } catch (ignored) {}
     }
+  };
+
+  document.getElementById('btn-change-pin').onclick = () => {
+    if (!state.session) return;
+    const pinInput = (id, label) => `<div class="form-group"><label class="form-label" for="${id}">${esc(label)}</label><input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" class="form-control" /></div>`;
+    openModal(`
+      <h3 class="card-title">${esc(I18N.t('changePin'))}</h3>
+      ${pinInput('cp-cur', I18N.t('currentPinLabel'))}
+      ${pinInput('cp-new', I18N.t('newPinLabel'))}
+      ${pinInput('cp-new2', I18N.t('confirmNewPinLabel'))}
+      <div style="display:flex;gap:8px;">
+        <button id="cp-ok" class="btn btn-primary" style="flex:1;" type="button">${esc(I18N.t('save'))}</button>
+        <button id="cp-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+      </div>
+    `);
+    document.getElementById('cp-cancel').onclick = closeModal;
+    const okBtn = document.getElementById('cp-ok');
+    okBtn.onclick = async () => {
+      const cur = document.getElementById('cp-cur').value.trim();
+      const np = document.getElementById('cp-new').value.trim();
+      const np2 = document.getElementById('cp-new2').value.trim();
+      if (!cur || !np || !np2) { showToast(I18N.t('pinFieldsRequired')); return; }
+      if (!/^\d{4,8}$/.test(np)) { showToast(I18N.formatError('PIN_INVALID_FORMAT')); return; }
+      if (np !== np2) { showToast(I18N.t('pinMismatch')); return; }
+      if (np === cur) { showToast(I18N.formatError('PIN_SAME_AS_OLD')); return; }
+      okBtn.disabled = true;
+      try {
+        await API.call('changeOwnPin', { currentPin: cur, newPin: np });
+        closeModal();
+        showToast(I18N.t('pinChangedOk'));
+      } catch (err) {
+        okBtn.disabled = false;
+        showToast(I18N.formatError(err.message));
+      }
+    };
   };
 
   document.getElementById('btn-logout').onclick = async () => {
