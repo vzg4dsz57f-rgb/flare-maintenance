@@ -217,6 +217,7 @@ window.FLARE_I18N = {
         'GS Manager': 'مدير الخدمات العامة',
         'Technician': 'فني صيانة',
         'Owner': 'صاحب الشركة',
+        'Engineer': 'مهندس',
         'Finance': 'المدير المالي',
         'Technician Supervisor': 'مراقب فنيين'
       },
@@ -472,6 +473,7 @@ window.FLARE_I18N = {
         'GS Manager': 'GS Manager',
         'Technician': 'Technician',
         'Owner': 'Owner',
+        'Engineer': 'Engineer',
         'Finance': 'Finance',
         'Technician Supervisor': 'Technician Supervisor'
       },

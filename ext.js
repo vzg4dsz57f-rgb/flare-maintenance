@@ -492,7 +492,7 @@
 
     let body = '';
     if (ext.adminTab === 'users') {
-      const order = ['GS Manager', 'Owner', 'Finance', 'Technician Supervisor', 'Technician', 'Branch Responsible'];
+      const order = ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician Supervisor', 'Technician', 'Branch Responsible'];
       const users = a.users.slice().sort((x, y) => order.indexOf(x.role) - order.indexOf(y.role));
       body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addUser'))}</button>` +
         users.map((u) => `
@@ -763,8 +763,8 @@
     },
     render(route) {
       const r = role();
-      const allowed = (route === 'dashboard' && (r === 'GS Manager' || r === 'Owner')) ||
-        (route === 'reports' && (r === 'GS Manager' || r === 'Owner' || r === 'Finance')) ||
+      const allowed = (route === 'dashboard' && (r === 'GS Manager' || (r === 'Owner' || r === 'Engineer'))) ||
+        (route === 'reports' && (r === 'GS Manager' || (r === 'Owner' || r === 'Engineer') || r === 'Finance')) ||
         (route === 'admin' && r === 'GS Manager');
       if (!allowed) { APP.navigate('home'); return; }
       if (route === 'dashboard') renderDashboard();

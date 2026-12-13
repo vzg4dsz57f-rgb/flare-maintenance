@@ -178,10 +178,10 @@
       { id: 'home', icon: '🏠', label: I18N.t('home') },
       { id: 'requests', icon: '📋', label: I18N.t('requests') }
     ];
-    if (role === 'GS Manager' || role === 'Owner') {
+    if (role === 'GS Manager' || (role === 'Owner' || role === 'Engineer')) {
       navItems.push({ id: 'dashboard', icon: '📊', label: I18N.t('dashboard') });
     }
-    if (role === 'GS Manager' || role === 'Owner' || role === 'Finance') {
+    if (role === 'GS Manager' || (role === 'Owner' || role === 'Engineer') || role === 'Finance') {
       navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
     }
     if (role === 'GS Manager') {
@@ -529,7 +529,7 @@
           <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
         </div>
       `;
-    } else if (role === 'Owner') {
+    } else if ((role === 'Owner' || role === 'Engineer')) {
       const pending = all.filter((r) => r.status === 'Owner Approval');
       listToShow = state.homeTab === 'inbox' ? pending : all;
       tabsHtml = `
@@ -820,7 +820,7 @@
     const isSup = role === 'Technician Supervisor';
     const isAssignedTech = role === 'Technician' && (req.assignedTechIds || []).includes(state.session.userId);
     const isBranchResp = role === 'Branch Responsible' && (state.session.branchIds || []).includes(req.branchId);
-    const isOwner = role === 'Owner';
+    const isOwner = (role === 'Owner' || role === 'Engineer');
     const isFinance = role === 'Finance';
 
     const techsText = (req.assignedTechs && req.assignedTechs.length)
