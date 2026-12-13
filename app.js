@@ -13,6 +13,9 @@
     'In Progress', 'Completed', 'Confirmed', 'Closed'
   ];
 
+  // Photos a new request can carry (the server allows the same number).
+  const MAX_REQUEST_PHOTOS = 15;
+
   const state = {
     session: API.getCachedSession(),
     loginUsers: [],
@@ -662,7 +665,7 @@
       if (!files.length) return;
       showToast(I18N.t('compressingImg'));
       for (const f of files) {
-        if (draft.photos.length >= 5) break;
+        if (draft.photos.length >= MAX_REQUEST_PHOTOS) { showToast(I18N.t('photosLimitReached')); break; }
         const compressed = await FILES.compressImage(f);
         draft.photos.push(compressed);
       }
