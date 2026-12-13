@@ -284,7 +284,7 @@
           <table class="rep-table rd-kv"><tbody>
             <tr><th>${esc(T.category)}</th><td>${esc(nm(d, 'categoryName', lang))}</td><th>${esc(T.requestedBy)}</th><td>${esc(nm(d, 'createdBy', lang))} · ${esc(day(d.createdAt))}</td></tr>
             <tr><th>${esc(T.tech)}</th><td>${esc(lang === 'ar' ? d.techNamesAr : d.techNamesEn)}</td><th>${esc(T.vendor)}</th><td>${esc(d.vendorName)}</td></tr>
-            <tr><th>${esc(T.approvedBy)}</th><td>${d.ownerDecision ? `${esc(nm(d, 'approvedBy', lang))} · ${esc(T.decisions[d.ownerDecision] || d.ownerDecision)} · ${esc(day(d.approvedAt))}` : esc(T.noCost)}</td>
+            <tr><th>${esc(T.approvedBy)}</th><td>${d.ownerDecision ? `${esc(nm(d, 'approvedBy', lang))} · ${esc(T.decisions[d.ownerDecision] || d.ownerDecision)} · ${esc(day(d.approvedAt))}` : '—'}</td>
               <th>${esc(T.amount)}</th><td>${d.approvedAmount ? num3(d.approvedAmount) : '—'}</td></tr>
             <tr><th>${esc(T.paidAmount)}</th><td>${d.paymentStatus === 'Paid' ? num3(d.paidAmount) + ' · ' + esc(day(d.paymentDate)) : esc(T.pay[d.paymentStatus] || '')}</td>
               <th>${esc(T.invoice)}</th><td>${d.invoice ? cellHtml(link(d.invoice.viewUrl, T.open)) : '—'}</td></tr>
