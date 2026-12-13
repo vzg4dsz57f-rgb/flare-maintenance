@@ -825,8 +825,9 @@
     },
     render(route) {
       const r = role();
-      const allowed = (route === 'dashboard' && (r === 'GS Manager' || (r === 'Owner' || r === 'Engineer'))) ||
-        (route === 'reports' && (r === 'GS Manager' || (r === 'Owner' || r === 'Engineer') || r === 'Finance')) ||
+      const sees = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(r) !== -1;
+      const allowed = (route === 'dashboard' && sees) ||
+        (route === 'reports' && (sees || r === 'Finance')) ||
         (route === 'admin' && r === 'GS Manager');
       if (!allowed) { APP.navigate('home'); return; }
       if (route === 'dashboard') renderDashboard();

@@ -178,10 +178,11 @@
       { id: 'home', icon: '🏠', label: I18N.t('home') },
       { id: 'requests', icon: '📋', label: I18N.t('requests') }
     ];
-    if (role === 'GS Manager' || (role === 'Owner' || role === 'Engineer')) {
+    const seesReports = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(role) !== -1;
+    if (seesReports) {
       navItems.push({ id: 'dashboard', icon: '📊', label: I18N.t('dashboard') });
     }
-    if (role === 'GS Manager' || (role === 'Owner' || role === 'Engineer') || role === 'Finance') {
+    if (seesReports || role === 'Finance') {
       navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
     }
     if (role === 'GS Manager') {
