@@ -602,7 +602,7 @@
     if (delAll) delAll.onclick = () => openDeleteRequests((a.requests || []).map((r) => r.requestId), true);
   }
 
-  function openDeleteRequests(ids, all) {
+  function openDeleteRequests(ids, all, onDone) {
     if (!ids.length) return;
     APP.openModal(`
       <h3 class="card-title">${esc(I18N.t('delConfirmTitle'))} (${ids.length})</h3>
@@ -623,7 +623,8 @@
         await API.call('adminDeleteRequests', all ? { all: true, confirmText: input.value.trim() } : { requestIds: ids, confirmText: input.value.trim() });
         APP.closeModal();
         APP.showToast(I18N.t('delDone'));
-        await loadAdmin();
+        if (onDone) onDone();
+        else await loadAdmin();
         APP.refreshRequests();
       } catch (e) {
         APP.showToast(I18N.formatError(e.message), 4500);
@@ -818,6 +819,7 @@
   // Public API used by app.js
   // -------------------------------------------------------------------------
   window.FLARE_EXT = {
+    deleteRequests(ids, onDone) { if (role() === 'GS Manager') openDeleteRequests(ids, false, onDone); },
     load(route) {
       if (route === 'dashboard') loadDashboard();
       else if (route === 'reports') loadReport();

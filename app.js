@@ -878,6 +878,9 @@
     if (isGS && !['Closed', 'Cancelled', 'Rejected'].includes(req.status)) {
       actions.push(`<button class="btn btn-danger" data-act="reject">${esc(I18N.t('rejectReqBtn'))}</button>`);
     }
+    if (isGS && window.FLARE_EXT && window.FLARE_EXT.deleteRequests) {
+      actions.push(`<button class="btn btn-danger" data-act="deletePermanent">🗑 ${esc(I18N.t('delThisBtn'))}</button>`);
+    }
 
     root.innerHTML = `
       <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
@@ -1246,6 +1249,9 @@
       openReasonModal(I18N.t('holdBtn'), true, (note) => execTransition({ action: 'HOLD_REQUEST', note }));
     } else if (act === 'resume') {
       execTransition({ action: 'RESUME_REQUEST' });
+    } else if (act === 'deletePermanent') {
+      window.FLARE_EXT.deleteRequests([req.requestId], () => navigate('requests'));
+      return;
     } else if (act === 'cancel') {
       openReasonModal(I18N.t('cancelReqBtn'), true, (note) => execTransition({ action: 'CANCEL_REQUEST', note }));
     } else if (act === 'reject') {
