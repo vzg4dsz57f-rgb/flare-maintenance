@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flare-cmms-v11-pages';
+const CACHE_NAME = 'flare-cmms-v12-pages';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,7 @@ const SHELL_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS.map((u) => new Request(u, { cache: 'reload' })))).catch(() => {})
   );
   self.skipWaiting();
 });
@@ -37,12 +37,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, url.startsWith(self.location.origin) ? { cache: 'no-store' } : undefined)
       .then((res) => {
         const clone = res.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request).then((r) => r || caches.match(event.request, { ignoreSearch: true })))
   );
 });

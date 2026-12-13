@@ -574,13 +574,13 @@ window.FLARE_I18N = {
     if (raw.startsWith('INVALID_PIN:')) {
       const rem = raw.split(':')[1];
       return this.lang === 'ar'
-        ? `الـ PIN غلط يا نجم. فاضلك ${rem} محاولات`
+        ? `الرقم السري غير صحيح. المحاولات المتبقية: ${rem}`
         : `Incorrect PIN. Remaining attempts: ${rem}`;
     }
     if (raw.startsWith('ACCOUNT_LOCKED:')) {
       const mins = raw.split(':')[1];
       return this.lang === 'ar'
-        ? `الحساب اتقفل شوية بعد 5 محاولات غلط. جرّب بعد ${mins} دقيقة.`
+        ? `تم إيقاف الحساب مؤقتاً بعد 5 محاولات خاطئة. حاول مرة أخرى بعد ${mins} دقيقة.`
         : `Account temporarily locked after 5 failed attempts. Try again in ${mins} min.`;
     }
     const d = this.dict[this.lang] || this.dict.ar;
