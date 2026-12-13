@@ -805,7 +805,8 @@
     const quotes = detail.quotations || [];
     const timeline = detail.timeline || [];
     const role = state.session.role;
-    const isGS = role === 'GS Manager';
+    // The engineer follows and runs the workflow like the GS manager (assign, review, hold...).
+    const isGS = role === 'GS Manager' || role === 'Engineer';
     // Technician supervisors work exactly like technicians; the title is only a label.
     const isSup = false;
     const isAssignedTech = (role === 'Technician' || role === 'Technician Supervisor') && (req.assignedTechIds || []).includes(state.session.userId);
@@ -867,7 +868,7 @@
     if (isGS && !['Closed', 'Cancelled', 'Rejected'].includes(req.status)) {
       actions.push(`<button class="btn btn-danger" data-act="reject">${esc(I18N.t('rejectReqBtn'))}</button>`);
     }
-    if (isGS && window.FLARE_EXT && window.FLARE_EXT.deleteRequests) {
+    if (role === 'GS Manager' && window.FLARE_EXT && window.FLARE_EXT.deleteRequests) {
       actions.push(`<button class="btn btn-danger" data-act="deletePermanent">🗑 ${esc(I18N.t('delThisBtn'))}</button>`);
     }
 
