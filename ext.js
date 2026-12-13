@@ -475,7 +475,12 @@
   // -------------------------------------------------------------------------
   async function loadAdmin() {
     ext.loading = true; renderAdmin();
-    try { ext.admin = await API.call('adminGetAll', {}); }
+    try {
+      const [all, list] = await Promise.all([API.call('adminGetAll', {}), API.call('listRequests', { filters: {} })]);
+      all.requests = (list && list.requests) || [];
+      ext.admin = all;
+      ext.delPick = {};
+    }
     catch (e) { APP.showToast(I18N.formatError(e.message)); }
     ext.loading = false; renderAdmin();
   }
@@ -533,6 +538,25 @@
               <button class="btn btn-outline btn-sm btn-block" style="margin-top:6px;" data-resp-branch="${esc(b.branchId)}" type="button">${esc(I18N.t('manageResponsibles'))}</button>
             </div>
           </div>`).join('');
+    } else if (ext.adminTab === 'requests') {
+      const reqs = a.requests || [];
+      const picked = Object.keys(ext.delPick || {}).filter((k) => ext.delPick[k]);
+      body = reqs.length ? `
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button id="del-sel" class="btn btn-outline" style="flex:1;" type="button" ${picked.length ? '' : 'disabled'}>${esc(I18N.t('delSelected'))} (${picked.length})</button>
+          <button id="del-all" class="btn btn-danger" style="flex:1;" type="button">${esc(I18N.t('delAll'))} (${reqs.length})</button>
+        </div>` + reqs.map((r) => `
+          <label class="card list-card" style="cursor:pointer;">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <input type="checkbox" data-del-pick="${esc(r.requestId)}" ${ext.delPick && ext.delPick[r.requestId] ? 'checked' : ''} style="margin-top:4px;" />
+              <div>
+                <strong>${esc(r.requestId)}</strong> <span class="badge">${esc(I18N.tMap('statuses', r.status))}</span>
+                <div class="muted-sm">${esc(I18N.localizedName(r.branch) || '')} · ${esc(String(r.createdAt || '').substring(0, 10))}</div>
+                <div class="muted-sm">${esc(String(r.description || '').substring(0, 80))}</div>
+              </div>
+            </div>
+          </label>`).join('')
+        : `<div class="card muted-sm">${esc(I18N.t('delNone'))}</div>`;
     } else {
       body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addCategory'))}</button>` +
         a.categories.map((c) => `
@@ -548,6 +572,7 @@
         <button class="tab-btn ${ext.adminTab === 'users' ? 'active' : ''}" data-atab="users">${esc(I18N.t('admUsers'))} (${a.users.length})</button>
         <button class="tab-btn ${ext.adminTab === 'branches' ? 'active' : ''}" data-atab="branches">${esc(I18N.t('admBranches'))} (${a.branches.length})</button>
         <button class="tab-btn ${ext.adminTab === 'categories' ? 'active' : ''}" data-atab="categories">${esc(I18N.t('admCategories'))} (${a.categories.length})</button>
+        <button class="tab-btn ${ext.adminTab === 'requests' ? 'active' : ''}" data-atab="requests">${esc(I18N.t('admRequests'))} (${(a.requests || []).length})</button>
       </div>
       ${body}
     `;
@@ -568,6 +593,43 @@
       };
     });
     root().querySelectorAll('[data-edit-cat]').forEach((b) => { b.onclick = () => openCategoryForm(a.categories.find((x) => x.categoryId === b.dataset.editCat)); });
+    root().querySelectorAll('[data-del-pick]').forEach((cb) => {
+      cb.onchange = () => { ext.delPick = ext.delPick || {}; ext.delPick[cb.dataset.delPick] = cb.checked; renderAdmin(); };
+    });
+    const delSel = document.getElementById('del-sel');
+    if (delSel) delSel.onclick = () => openDeleteRequests(Object.keys(ext.delPick || {}).filter((k) => ext.delPick[k]), false);
+    const delAll = document.getElementById('del-all');
+    if (delAll) delAll.onclick = () => openDeleteRequests((a.requests || []).map((r) => r.requestId), true);
+  }
+
+  function openDeleteRequests(ids, all) {
+    if (!ids.length) return;
+    APP.openModal(`
+      <h3 class="card-title">${esc(I18N.t('delConfirmTitle'))} (${ids.length})</h3>
+      <p class="muted-sm">${esc(I18N.t('delConfirmText'))}</p>
+      <div class="muted-sm" dir="ltr" style="margin:8px 0;">${ids.map(esc).join(', ')}</div>
+      ${field('del-type', I18N.t('delTypeHint'), '', 'dir="ltr" autocomplete="off"')}
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <button id="frm-save" class="btn btn-danger" style="flex:1;" type="button" disabled>${esc(I18N.t('delConfirmBtn'))}</button>
+        <button id="frm-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button></div>
+    `);
+    const input = document.getElementById('del-type');
+    const go = document.getElementById('frm-save');
+    input.oninput = () => { go.disabled = input.value.trim().toUpperCase() !== 'DELETE'; };
+    document.getElementById('frm-cancel').onclick = APP.closeModal;
+    go.onclick = async () => {
+      go.disabled = true;
+      try {
+        await API.call('adminDeleteRequests', all ? { all: true, confirmText: input.value.trim() } : { requestIds: ids, confirmText: input.value.trim() });
+        APP.closeModal();
+        APP.showToast(I18N.t('delDone'));
+        await loadAdmin();
+        APP.refreshRequests();
+      } catch (e) {
+        APP.showToast(I18N.formatError(e.message), 4500);
+        go.disabled = false;
+      }
+    };
   }
 
   function field(id, label, value, attrs) {
