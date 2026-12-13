@@ -501,24 +501,7 @@
           <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
         </div>
       `;
-    } else if (role === 'Technician Supervisor') {
-      const inboxReqs = all.filter((r) => r.needsMyAction);
-      listToShow = state.homeTab === 'inbox' ? inboxReqs : all;
-      tabsHtml = `
-        <div class="kpi-grid">
-          <div class="kpi-box"><div class="kpi-val">${inboxReqs.length}</div><div class="kpi-lbl">${esc(I18N.t('supFollowTab'))}</div></div>
-          <div class="kpi-box"><div class="kpi-val" style="color:var(--danger);">${overdueReqs.length}</div><div class="kpi-lbl">${esc(I18N.t('overdueCount'))}</div></div>
-          <div class="kpi-box"><div class="kpi-val">${openReqs.length}</div><div class="kpi-lbl">${esc(I18N.t('openCount'))}</div></div>
-        </div>
-        <button id="btn-home-new" class="btn btn-outline btn-block" style="margin-bottom:12px;">
-          ${esc(I18N.t('newRequestBtn'))}
-        </button>
-        <div class="tabs">
-          <button class="tab-btn ${state.homeTab === 'inbox' ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('supFollowTab'))} (${inboxReqs.length})</button>
-          <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
-        </div>
-      `;
-    } else if (role === 'Technician') {
+    } else if (role === 'Technician' || role === 'Technician Supervisor') {
       const myAction = all.filter((r) => r.needsMyAction);
       listToShow = state.homeTab === 'inbox' ? myAction : all;
       tabsHtml = `
@@ -818,8 +801,9 @@
     const timeline = detail.timeline || [];
     const role = state.session.role;
     const isGS = role === 'GS Manager';
-    const isSup = role === 'Technician Supervisor';
-    const isAssignedTech = role === 'Technician' && (req.assignedTechIds || []).includes(state.session.userId);
+    // Technician supervisors work exactly like technicians; the title is only a label.
+    const isSup = false;
+    const isAssignedTech = (role === 'Technician' || role === 'Technician Supervisor') && (req.assignedTechIds || []).includes(state.session.userId);
     const isBranchResp = role === 'Branch Responsible' && (state.session.branchIds || []).includes(req.branchId);
     const isOwner = (role === 'Owner' || role === 'Engineer');
     const isFinance = role === 'Finance';
