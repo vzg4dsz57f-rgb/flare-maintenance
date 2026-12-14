@@ -49,6 +49,8 @@
       requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
       before: 'Before', after: 'After', invoicePhoto: 'Invoice', noPhotos: 'No photos', decision: 'Owner decision', notPaid: 'Not paid yet',
       noCost: 'No cost', requests: 'Requests', stepsCol: 'Steps', photos: 'Photos', details: 'Request Details',
+      search: 'Search by request no., item, technician or vendor', fAll: 'All', fOpen: 'Open', fClosed: 'Closed', expandAll: 'Open all', collapseAll: 'Close all',
+      moreTables: 'More tables', noMatch: 'No requests match your search.', tapHint: 'Tap a branch to see its requests, and tap a request to see its steps and photos.',
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
         'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
@@ -71,6 +73,8 @@
       requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
       before: 'قبل', after: 'بعد', invoicePhoto: 'الفاتورة', noPhotos: 'لا توجد صور', decision: 'قرار صاحب الشركة', notPaid: 'لم يُدفع بعد',
       noCost: 'بدون تكلفة', requests: 'طلبات', stepsCol: 'الخطوات', photos: 'الصور', details: 'تفاصيل الطلبات',
+      search: 'ابحث برقم الطلب أو البند أو الفني أو المورد', fAll: 'الكل', fOpen: 'المفتوحة', fClosed: 'المقفلة', expandAll: 'فتح الكل', collapseAll: 'إغلاق الكل',
+      moreTables: 'جداول إضافية', noMatch: 'لا توجد طلبات مطابقة للبحث.', tapHint: 'اضغط على الفرع لعرض طلباته، واضغط على الطلب لعرض خطواته وصوره.',
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
         'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
@@ -260,7 +264,26 @@
         : `<span>📄 ${esc(T.open)}</span>`}</a>`).join('') : `<span class="muted-sm">${esc(T.noPhotos)}</span>`}</div>`;
   }
 
-  /** One block per branch, one card per request: steps, who approved, amounts and photos. */
+  const CLOSED_STATUSES = ['Closed', 'Confirmed', 'Rejected', 'Cancelled'];
+
+  /** Full detail of one request: who, steps, approval, amounts and photos (shown when the row is opened). */
+  function requestBodyHtml(d, lang) {
+    const T = REP[lang];
+    return `<table class="rep-table rd-kv"><tbody>
+            <tr><th>${esc(T.category)}</th><td>${esc(nm(d, 'categoryName', lang))}</td><th>${esc(T.requestedBy)}</th><td>${esc(nm(d, 'createdBy', lang))} · ${esc(day(d.createdAt))}</td></tr>
+            <tr><th>${esc(T.tech)}</th><td>${esc(lang === 'ar' ? d.techNamesAr : d.techNamesEn)}</td><th>${esc(T.vendor)}</th><td>${esc(d.vendorName)}</td></tr>
+            <tr><th>${esc(T.approvedBy)}</th><td>${d.ownerDecision ? `${esc(nm(d, 'approvedBy', lang))} · ${esc(T.decisions[d.ownerDecision] || d.ownerDecision)} · ${esc(day(d.approvedAt))}` : '—'}</td>
+              <th>${esc(T.amount)}</th><td>${d.approvedAmount ? num3(d.approvedAmount) : '—'}</td></tr>
+            <tr><th>${esc(T.paidAmount)}</th><td>${d.paymentStatus === 'Paid' ? num3(d.paidAmount) + ' · ' + esc(day(d.paymentDate)) : esc(T.pay[d.paymentStatus] || '')}</td>
+              <th>${esc(T.invoice)}</th><td>${d.invoice ? cellHtml(link(d.invoice.viewUrl, T.open)) : '—'}</td></tr>
+          </tbody></table>
+          <div class="table-wrap"><table class="rep-table rd-steps"><thead><tr><th>${esc(T.when)}</th><th>${esc(T.action)}</th><th>${esc(T.by)}</th><th>${esc(T.note)}</th></tr></thead><tbody>
+            ${(d.steps || []).map((st) => `<tr><td>${esc(day(st.at))}</td><td>${esc(stepLabel(st, T))}</td><td>${esc(nm(st, 'by', lang))}</td><td>${esc(st.note)}</td></tr>`).join('')}
+          </tbody></table></div>
+          <div class="rd-photo-row">${thumbs(d.beforePhotos, T.before, T)}${thumbs(d.afterPhotos, T.after, T)}${d.invoice ? thumbs([d.invoice], T.invoicePhoto, T) : ''}</div>`;
+  }
+
+  /** On screen: one folded block per branch, one folded line per request. Search and open/closed filter on top. */
   function branchDetailsHtml(rep, lang) {
     const T = REP[lang];
     const details = rep.details || [];
@@ -271,31 +294,40 @@
       if (!byId[d.branchId]) { byId[d.branchId] = { info: d, items: [] }; groups.push(byId[d.branchId]); }
       byId[d.branchId].items.push(d);
     });
-    let html = `<div class="rep-section rd-section"><h4>${esc(T.branchDetails)}</h4>`;
+    const openNow = details.filter((d) => CLOSED_STATUSES.indexOf(d.status) < 0).length;
+    let html = `<div class="rep-section rd-section"><h4>${esc(T.branchDetails)}</h4>
+      <div class="rd-tools no-print">
+        <input id="rd-search" class="form-control" type="search" placeholder="${esc(T.search)}" autocomplete="off" />
+        <div class="rd-chips">
+          <button type="button" class="rd-chip active" data-rdf="all">${esc(T.fAll)} (${details.length})</button>
+          <button type="button" class="rd-chip" data-rdf="open">${esc(T.fOpen)} (${openNow})</button>
+          <button type="button" class="rd-chip" data-rdf="closed">${esc(T.fClosed)} (${details.length - openNow})</button>
+          <button type="button" class="rd-chip rd-chip-ghost" data-rdx="open">${esc(T.expandAll)}</button>
+          <button type="button" class="rd-chip rd-chip-ghost" data-rdx="close">${esc(T.collapseAll)}</button>
+        </div>
+        <div class="muted-sm">${esc(T.tapHint)}</div>
+      </div>
+      <p id="rd-nomatch" class="muted-sm" style="display:none;">${esc(T.noMatch)}</p>`;
     groups.forEach((g) => {
       const b = (rep.branches || []).find((x) => x.branchId === g.info.branchId) || {};
-      html += `<div class="rd-branch">
-        <div class="rd-branch-head"><strong>${esc(nm(g.info, 'branchName', lang))}</strong>
-          <span>${g.items.length} ${esc(T.requests)} · ${esc(T.approvedCost)}: ${num3(b.approvedCost)} · ${esc(T.paidCost)}: ${num3(b.paidCost)}</span></div>`;
+      const bOpen = g.items.filter((d) => CLOSED_STATUSES.indexOf(d.status) < 0).length;
+      html += `<details class="rd-branch"${groups.length === 1 ? ' open' : ''}>
+        <summary class="rd-branch-head"><strong>${esc(nm(g.info, 'branchName', lang))}</strong>
+          <span class="rd-bstats"><span>${g.items.length} ${esc(T.requests)}</span><span>${esc(T.fOpen)}: ${bOpen}</span><span>${esc(T.approvedCost)}: ${num3(b.approvedCost)}</span><span>${esc(T.paidCost)}: ${num3(b.paidCost)}</span></span></summary>`;
       g.items.forEach((d) => {
-        html += `<div class="rd-req">
-          <div class="rd-req-head"><strong>${esc(d.requestId)}</strong> — ${esc((d.equipment ? d.equipment + ' — ' : '') + d.description)}
-            <span class="rd-status">${esc(T.statuses[d.status] || d.status)}</span></div>
-          <table class="rep-table rd-kv"><tbody>
-            <tr><th>${esc(T.category)}</th><td>${esc(nm(d, 'categoryName', lang))}</td><th>${esc(T.requestedBy)}</th><td>${esc(nm(d, 'createdBy', lang))} · ${esc(day(d.createdAt))}</td></tr>
-            <tr><th>${esc(T.tech)}</th><td>${esc(lang === 'ar' ? d.techNamesAr : d.techNamesEn)}</td><th>${esc(T.vendor)}</th><td>${esc(d.vendorName)}</td></tr>
-            <tr><th>${esc(T.approvedBy)}</th><td>${d.ownerDecision ? `${esc(nm(d, 'approvedBy', lang))} · ${esc(T.decisions[d.ownerDecision] || d.ownerDecision)} · ${esc(day(d.approvedAt))}` : '—'}</td>
-              <th>${esc(T.amount)}</th><td>${d.approvedAmount ? num3(d.approvedAmount) : '—'}</td></tr>
-            <tr><th>${esc(T.paidAmount)}</th><td>${d.paymentStatus === 'Paid' ? num3(d.paidAmount) + ' · ' + esc(day(d.paymentDate)) : esc(T.pay[d.paymentStatus] || '')}</td>
-              <th>${esc(T.invoice)}</th><td>${d.invoice ? cellHtml(link(d.invoice.viewUrl, T.open)) : '—'}</td></tr>
-          </tbody></table>
-          <table class="rep-table rd-steps"><thead><tr><th>${esc(T.when)}</th><th>${esc(T.action)}</th><th>${esc(T.by)}</th><th>${esc(T.note)}</th></tr></thead><tbody>
-            ${(d.steps || []).map((st) => `<tr><td>${esc(day(st.at))}</td><td>${esc(stepLabel(st, T))}</td><td>${esc(nm(st, 'by', lang))}</td><td>${esc(st.note)}</td></tr>`).join('')}
-          </tbody></table>
-          <div class="rd-photo-row">${thumbs(d.beforePhotos, T.before, T)}${thumbs(d.afterPhotos, T.after, T)}${d.invoice ? thumbs([d.invoice], T.invoicePhoto, T) : ''}</div>
-        </div>`;
+        const closed = CLOSED_STATUSES.indexOf(d.status) >= 0;
+        const item = (d.equipment ? d.equipment + ' — ' : '') + (d.description || '');
+        const hay = [d.requestId, item, d.techNamesAr, d.techNamesEn, d.vendorName, nm(d, 'createdBy', lang), nm(d, 'approvedBy', lang), T.statuses[d.status] || d.status]
+          .join(' ').toLowerCase();
+        html += `<details class="rd-req" data-st="${closed ? 'closed' : 'open'}" data-s="${esc(hay)}">
+          <summary class="rd-req-head"><span class="rd-id">${esc(d.requestId)}</span>
+            <span class="rd-item">${esc(item)}</span>
+            <span class="rd-status ${closed ? 'rd-st-closed' : 'rd-st-open'}">${esc(T.statuses[d.status] || d.status)}</span>
+            <span class="rd-amt">${d.approvedAmount ? num3(d.approvedAmount) : ''}</span></summary>
+          <div class="rd-body">${requestBodyHtml(d, lang)}</div>
+        </details>`;
       });
-      html += `</div>`;
+      html += `</details>`;
     });
     return html + `</div>`;
   }
@@ -321,21 +353,94 @@
     </div></div>`;
   }
 
+  function kpiTiles(rep, lang) {
+    const T = REP[lang];
+    const t = rep.totals || {};
+    const tile = (label, val, cls) => `<div class="rep-kpi ${cls || ''}"><div class="rep-kpi-v">${esc(val)}</div><div class="rep-kpi-l">${esc(label)}</div></div>`;
+    return `<div class="rep-kpis">
+      ${tile(T.opened, t.opened || 0)}${tile(T.closed, t.closed || 0)}${tile(T.openNow, t.openNow || 0)}
+      ${tile(T.overdue, t.overdue || 0, Number(t.overdue) > 0 ? 'rep-kpi-warn' : '')}
+      ${tile(T.approvedCost, num3(t.approvedCost))}${tile(T.paidCost, num3(t.paidCost))}
+    </div>`;
+  }
+
+  /** Screen (and PDF) view: totals on top, branch table, folded details, extra tables folded at the bottom. Excel uses reportTables as before. */
   function reportBodyHtml(rep, lang) {
     const T = REP[lang];
     const tables = reportTables(rep, lang);
     let html = `<div class="rep-doc" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" lang="${lang}">
       <div class="rep-head"><div class="rep-brand">Flare Fitness</div><h2>${esc(periodTitle(rep, lang))}</h2>
       <div class="muted-sm">${esc(T.generated)}: ${esc(String(rep.generatedAt).substring(0, 10))}</div></div>`;
+    html += kpiTiles(rep, lang);
+    html += `<div class="rep-section"><h4>${esc(tables[1].title)}</h4>${tableHtml(tables[1], lang)}</div>`;
+    if (rep.monthly && rep.monthly.length) {
+      html += monthlyChart(rep, lang, 'opened', T.chartRequests, '#ea580c');
+      html += monthlyChart(rep, lang, 'approvedCost', T.chartCost, '#0f172a');
+    }
+    html += branchDetailsHtml(rep, lang);
+    html += `<div class="rep-section"><h4>${esc(T.moreTables)}</h4>`;
     tables.forEach((tb, idx) => {
-      html += `<div class="rep-section"><h4>${esc(tb.title)}</h4>${tableHtml(tb, lang)}</div>`;
-      if (idx === 1 && rep.monthly && rep.monthly.length) {
-        html += monthlyChart(rep, lang, 'opened', T.chartRequests, '#ea580c');
-        html += monthlyChart(rep, lang, 'approvedCost', T.chartCost, '#0f172a');
-      }
-      if (idx === 1) html += branchDetailsHtml(rep, lang);
+      if (idx === 1) return;
+      html += `<details class="rep-more"><summary><span>${esc(tb.title)}</span><span class="rep-more-n">${idx === 0 ? '' : tb.rows.length}</span></summary>
+        <div class="rep-more-body">${tableHtml(tb, lang)}</div></details>`;
     });
-    return html + '</div>';
+    return html + '</div></div>';
+  }
+
+  /** Search, open/closed filter and open-all / close-all for the folded report. */
+  function wireReportTools() {
+    const out = document.getElementById('rep-out');
+    if (!out) return;
+    const search = document.getElementById('rd-search');
+    let filter = 'all';
+    const apply = () => {
+      const q = search ? search.value.trim().toLowerCase() : '';
+      let shown = 0;
+      out.querySelectorAll('.rd-branch').forEach((br) => {
+        let n = 0;
+        br.querySelectorAll('.rd-req').forEach((r) => {
+          const ok = (filter === 'all' || r.dataset.st === filter) && (!q || String(r.dataset.s || '').indexOf(q) >= 0);
+          r.style.display = ok ? '' : 'none';
+          if (ok) n++;
+        });
+        br.style.display = n ? '' : 'none';
+        if (q && n) br.open = true;
+        shown += n;
+      });
+      const noMatch = document.getElementById('rd-nomatch');
+      if (noMatch) noMatch.style.display = shown ? 'none' : '';
+    };
+    if (search) search.oninput = apply;
+    out.querySelectorAll('[data-rdf]').forEach((btn) => {
+      btn.onclick = () => {
+        filter = btn.dataset.rdf;
+        out.querySelectorAll('[data-rdf]').forEach((x) => x.classList.toggle('active', x === btn));
+        apply();
+      };
+    });
+    out.querySelectorAll('[data-rdx]').forEach((btn) => {
+      btn.onclick = () => {
+        const open = btn.dataset.rdx === 'open';
+        out.querySelectorAll('.rd-branch, .rd-req').forEach((d) => { if (d.style.display !== 'none') d.open = open; });
+      };
+    });
+  }
+
+  /** PDF keeps everything: open all folded parts and clear the filter while printing, then put them back. */
+  function printReport() {
+    const out = document.getElementById('rep-out');
+    if (!out) { window.print(); return; }
+    const saved = [];
+    out.querySelectorAll('details').forEach((d) => { saved.push([d, d.open]); d.open = true; });
+    const hidden = [];
+    out.querySelectorAll('.rd-branch, .rd-req').forEach((el) => { if (el.style.display === 'none') { hidden.push(el); el.style.display = ''; } });
+    const restore = () => {
+      saved.forEach(([d, o]) => { d.open = o; });
+      hidden.forEach((el) => { el.style.display = 'none'; });
+      window.removeEventListener('afterprint', restore);
+    };
+    window.addEventListener('afterprint', restore);
+    window.print();
   }
 
   function renderReports() {
@@ -393,7 +498,8 @@
     const mSel = document.getElementById('rep-month');
     if (mSel) mSel.onchange = (e) => { ext.repMonth = Number(e.target.value); ext.report = null; loadReport(); };
     document.getElementById('rep-lang').onchange = (e) => { ext.repLang = e.target.value; renderReports(); };
-    document.getElementById('rep-pdf').onclick = () => window.print();
+    document.getElementById('rep-pdf').onclick = printReport;
+    wireReportTools();
     document.getElementById('rep-excel').onclick = exportExcel;
     const em = document.getElementById('rep-email');
     if (em) em.onclick = emailReport;
@@ -836,6 +942,6 @@
       else if (route === 'reports') renderReports();
       else renderAdmin();
     },
-    _test: { reportTables, reportBodyHtml, tablesToAoa, periodTitle }
+    _test: { reportTables, reportBodyHtml, tablesToAoa, periodTitle, wireReportTools, printReport }
   };
 })();

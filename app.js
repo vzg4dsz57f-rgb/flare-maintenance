@@ -1194,7 +1194,7 @@
       document.getElementById('cw-photos').onchange = async (e) => {
         showToast(I18N.t('compressingImg'));
         for (const f of Array.from(e.target.files || [])) {
-          if (afterPhotos.length >= 5) break;
+          if (afterPhotos.length >= MAX_REQUEST_PHOTOS) { showToast(I18N.t('photosLimitReached')); break; }
           afterPhotos.push(await FILES.compressImage(f));
         }
         document.getElementById('cw-preview').innerHTML = afterPhotos.map((p) => `<div class="photo-thumb-wrap"><img src="${esc(p.previewUrl)}" /></div>`).join('');
