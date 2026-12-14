@@ -155,6 +155,7 @@
       topSub.textContent = I18N.t('appSub');
       btnLogout.classList.add('hidden');
       document.getElementById('btn-change-pin').classList.add('hidden');
+      document.getElementById('btn-notify').classList.add('hidden');
       btnCounter.classList.add('hidden');
       nav.classList.add('hidden');
       return;
@@ -174,6 +175,10 @@
     btnPin.classList.remove('hidden');
     btnPin.title = I18N.t('changePin');
     btnPin.setAttribute('aria-label', I18N.t('changePin'));
+    const btnNotify = document.getElementById('btn-notify');
+    btnNotify.classList.remove('hidden');
+    btnNotify.title = I18N.t('notifyBtn');
+    btnNotify.setAttribute('aria-label', I18N.t('notifyBtn'));
     btnCounter.classList.remove('hidden');
     counterNum.textContent = String(state.actionRequiredCount || 0);
     btnCounter.onclick = () => {
@@ -1348,7 +1353,135 @@
     };
   };
 
+  // --- Phone notifications (Web Push) ---
+  function urlB64ToBytes(s) {
+    const pad = '='.repeat((4 - (s.length % 4)) % 4);
+    const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+  }
+  function pushSupported() {
+    return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  }
+  function isIos() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function deviceLabel() {
+    const ua = navigator.userAgent;
+    if (/iphone/i.test(ua)) return 'iPhone';
+    if (/ipad/i.test(ua) || isIos()) return 'iPad';
+    if (/android/i.test(ua)) return 'Android';
+    if (/mac/i.test(ua)) return 'Mac';
+    if (/windows/i.test(ua)) return 'Windows';
+    return 'Browser';
+  }
+  async function currentPushSub() {
+    if (!pushSupported()) return null;
+    const reg = await navigator.serviceWorker.ready;
+    return reg.pushManager.getSubscription();
+  }
+  async function subscribePush() {
+    const reg = await navigator.serviceWorker.ready;
+    const keyRes = await API.call('getPushKey', {});
+    const appKey = urlB64ToBytes(keyRes.key);
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      const cur = new Uint8Array(sub.options.applicationServerKey);
+      if (cur.length !== appKey.length || cur.some((b, i) => b !== appKey[i])) { await sub.unsubscribe(); sub = null; }
+    }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+    await API.call('savePushSub', { sub: sub.toJSON(), device: deviceLabel() });
+    return sub;
+  }
+  async function syncPushSilently() {
+    try {
+      if (!state.session || !pushSupported() || Notification.permission !== 'granted') return;
+      if (!(await currentPushSub())) return;
+      await subscribePush();
+    } catch (ignored) {}
+  }
+  async function dropPushOnLogout() {
+    try {
+      const sub = await currentPushSub();
+      if (!sub) return;
+      try { await API.call('deletePushSub', { endpoint: sub.endpoint }); } catch (ignored) {}
+      await sub.unsubscribe();
+    } catch (ignored) {}
+  }
+  async function openNotifyModal() {
+    if (!state.session) return;
+    let html = `<h3 class="card-title">🔔 ${esc(I18N.t('notifyTitle'))}</h3>`;
+    let sub = null;
+    if (!pushSupported()) {
+      html += `<p class="muted-sm">${esc(isIos() && !isStandalone() ? I18N.t('notifyIosHint') : I18N.t('notifyUnsupported'))}</p>`;
+    } else {
+      try { sub = await currentPushSub(); } catch (ignored) {}
+      const blocked = Notification.permission === 'denied';
+      const on = !!sub && Notification.permission === 'granted';
+      html += `<p class="muted-sm">${esc(blocked ? I18N.t('notifyBlocked') : (on ? I18N.t('notifyOn') : I18N.t('notifyOff')))}</p>`;
+      if (isIos() && !isStandalone()) html += `<p class="muted-sm">${esc(I18N.t('notifyIosHint'))}</p>`;
+      html += `<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">`;
+      if (on) {
+        html += `<button id="nt-test" class="btn btn-primary" type="button">${esc(I18N.t('notifyTest'))}</button>`;
+        html += `<button id="nt-off" class="btn btn-outline" type="button">${esc(I18N.t('notifyDisable'))}</button>`;
+      } else if (!blocked) {
+        html += `<button id="nt-on" class="btn btn-primary" type="button">${esc(I18N.t('notifyEnable'))}</button>`;
+      }
+      html += `</div>`;
+    }
+    html += `<button id="nt-close" class="btn btn-outline btn-block" style="margin-top:8px;" type="button">${esc(I18N.t('cancel'))}</button>`;
+    openModal(html);
+    document.getElementById('nt-close').onclick = closeModal;
+    const onBtn = document.getElementById('nt-on');
+    if (onBtn) onBtn.onclick = async () => {
+      onBtn.disabled = true;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { showToast(I18N.t('notifyBlocked'), 6000); closeModal(); return; }
+        await subscribePush();
+        showToast(I18N.t('notifyEnabledOk'), 4000);
+        openNotifyModal();
+      } catch (err) {
+        onBtn.disabled = false;
+        showToast(err && /^[A-Z_]+$/.test(err.message || '') ? I18N.formatError(err.message) : I18N.t('notifyFailed'), 5000);
+      }
+    };
+    const offBtn = document.getElementById('nt-off');
+    if (offBtn) offBtn.onclick = async () => {
+      offBtn.disabled = true;
+      await dropPushOnLogout();
+      showToast(I18N.t('notifyDisabledOk'));
+      openNotifyModal();
+    };
+    const testBtn = document.getElementById('nt-test');
+    if (testBtn) testBtn.onclick = async () => {
+      testBtn.disabled = true;
+      try {
+        await subscribePush();
+        const r = await API.call('pushTest', {});
+        showToast(r && r.sent ? I18N.t('notifyTestSent') : I18N.t('notifyTestNone'), 5000);
+      } catch (err) {
+        showToast(I18N.formatError(err.message), 5000);
+      }
+      testBtn.disabled = false;
+    };
+  }
+  document.getElementById('btn-notify').onclick = openNotifyModal;
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'flare-open' && state.session) {
+        const m = String(d.url || '').match(/#\/request\/(.+)$/);
+        if (m) navigate('detail', { requestId: decodeURIComponent(m[1]) });
+        else { refreshRequests().then(render); }
+      }
+    });
+  }
+
   document.getElementById('btn-logout').onclick = async () => {
+    await dropPushOnLogout();
     try { await API.call('logout', {}); } catch (ignored) {}
     API.clearSession();
     state.session = null;
@@ -1397,6 +1530,7 @@
       render();
       await refreshRequests();
       render();
+      syncPushSilently();
     }
   })();
 })();
