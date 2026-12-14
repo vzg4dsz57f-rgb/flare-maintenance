@@ -951,6 +951,7 @@
                   <span class="badge ${q.status === 'Accepted' ? 'badge-closed' : (q.status === 'Rejected' ? 'badge-rejected' : 'badge-gs-review')}">${esc(I18N.tMap('quotationStatuses', q.status))}</span>
                 </div>
                 ${q.gsRecommended ? `<span class="badge badge-owner-approval" style="align-self:flex-start;">⭐ ${esc(I18N.t('gsRecommendedBadge'))}</span>` : ''}
+                ${q.vendorPhone ? `<div style="font-size:13px;">📞 <a href="tel:${esc(q.vendorPhone)}" dir="ltr">${esc(q.vendorPhone)}</a></div>` : ''}
                 <div class="quote-amount">${esc(formatKwd(q.amountKwd))}</div>
                 <div style="font-size:13px;">${esc(q.itemsSummary)}</div>
                 <div style="font-size:12px;color:var(--text-muted);">${esc(I18N.t('executionDuration'))}: ${esc(q.executionDuration || '—')} · ${esc(I18N.t('warrantyPeriod'))}: ${esc(q.warrantyPeriod || '—')}</div>
@@ -1143,6 +1144,7 @@
       openModal(`
         <h3 class="card-title">${esc(I18N.t('addQuotationBtn'))}</h3>
         <div class="form-group"><label class="form-label">${esc(I18N.t('vendorName'))}</label><input id="qt-vendor" class="form-control" /></div>
+        <div class="form-group"><label class="form-label">${esc(I18N.t('vendorPhone'))}</label><input id="qt-phone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" class="form-control" placeholder="+965" /></div>
         <div class="form-group"><label class="form-label">${esc(I18N.t('amountKwd'))}</label><input id="qt-amount" type="number" step="0.001" min="0" class="form-control" /></div>
         <div class="form-group"><label class="form-label">${esc(I18N.t('itemsSummary'))}</label><textarea id="qt-items" class="form-control"></textarea></div>
         <div class="form-group"><label class="form-label">${esc(I18N.t('executionDuration'))}</label><input id="qt-dur" class="form-control" /></div>
@@ -1165,6 +1167,7 @@
         execTransition({
           action: 'ADD_QUOTATION',
           vendorName: document.getElementById('qt-vendor').value.trim(),
+          vendorPhone: document.getElementById('qt-phone').value.trim(),
           amountKwd: Number(document.getElementById('qt-amount').value),
           itemsSummary: document.getElementById('qt-items').value.trim(),
           executionDuration: document.getElementById('qt-dur').value.trim(),

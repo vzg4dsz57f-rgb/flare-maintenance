@@ -40,7 +40,7 @@
       approvedCost: 'Approved cost (KWD)', paidCost: 'Paid (KWD)', avgClose: 'Avg. time to close (hrs)',
       quotes: 'Quotations', accepted: 'Accepted', rejected: 'Rejected', pending: 'Pending',
       byBranch: 'By Branch', branch: 'Branch', fixed: 'Completed Repairs', request: 'Request', item: 'Item', tech: 'Technician', cost: 'Cost (KWD)', date: 'Closed on',
-      vendor: 'Vendor', amount: 'Amount (KWD)', status: 'Status', reason: 'Rejection reason',
+      vendor: 'Vendor', vendorPhone: 'Vendor phone', total: 'Total', amount: 'Amount (KWD)', status: 'Status', reason: 'Rejection reason',
       byCategory: 'By Category', category: 'Category', count: 'Requests', byTech: 'By Technician', assigned: 'Assigned', recurring: 'Recurring Faults', times: 'Times',
       monthByMonth: 'Month by Month', month: 'Month', topCost: 'Highest Cost Items', topCount: 'Most Frequent Items', branchCompare: 'Branch Comparison',
       none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)',
@@ -64,7 +64,7 @@
       approvedCost: 'التكلفة المعتمدة (د.ك)', paidCost: 'المدفوع (د.ك)', avgClose: 'متوسط وقت الإقفال (ساعة)',
       quotes: 'عروض الأسعار', accepted: 'مقبولة', rejected: 'مرفوضة', pending: 'قيد المراجعة',
       byBranch: 'حسب الفرع', branch: 'الفرع', fixed: 'الأعمال المنجزة', request: 'الطلب', item: 'البند', tech: 'الفني', cost: 'التكلفة (د.ك)', date: 'تاريخ الإقفال',
-      vendor: 'المورد', amount: 'المبلغ (د.ك)', status: 'الحالة', reason: 'سبب الرفض',
+      vendor: 'المورد', vendorPhone: 'رقم هاتف المورد', total: 'الإجمالي', amount: 'المبلغ (د.ك)', status: 'الحالة', reason: 'سبب الرفض',
       byCategory: 'حسب التصنيف', category: 'التصنيف', count: 'عدد الطلبات', byTech: 'حسب الفني', assigned: 'المعيّنة', recurring: 'الأعطال المتكررة', times: 'عدد المرات',
       monthByMonth: 'مقارنة الشهور', month: 'الشهر', topCost: 'الأعلى تكلفة', topCount: 'الأكثر تكراراً', branchCompare: 'مقارنة الفروع',
       none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)',
@@ -223,11 +223,11 @@
       rows: rep.fixedItems.map((f) => [f.requestId, nm(f, 'branchName', lang), nm(f, 'categoryName', lang),
         (f.equipment ? f.equipment + ' — ' : '') + f.description, String(f.closedAt || '').substring(0, 10),
         lang === 'ar' ? f.techNamesAr : f.techNamesEn, f.cost]) });
-    tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.paidOn, T.invoice],
-      rows: (rep.invoices || []).map((v) => [v.requestId, nm(v, 'branchName', lang), (v.equipment ? v.equipment + ' — ' : '') + v.description, v.vendorName, v.amount,
+    tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.vendorPhone, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.paidOn, T.invoice],
+      rows: (rep.invoices || []).map((v) => [v.requestId, nm(v, 'branchName', lang), (v.equipment ? v.equipment + ' — ' : '') + v.description, v.vendorName, v.vendorPhone || '', v.amount,
         nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, day(v.paymentDate), link(v.invoiceUrl, T.open)]) });
-    tables.push({ title: T.quotes, headers: [T.request, T.branch, T.vendor, T.amount, T.status, T.reason],
-      rows: rep.quotations.map((q) => [q.requestId, nm(q, 'branchName', lang), q.vendorName, q.amountKwd,
+    tables.push({ title: T.quotes, headers: [T.request, T.branch, T.vendor, T.vendorPhone, T.amount, T.status, T.reason],
+      rows: rep.quotations.map((q) => [q.requestId, nm(q, 'branchName', lang), q.vendorName, q.vendorPhone || '', q.amountKwd,
         q.status === 'Accepted' ? T.accepted : (q.status === 'Rejected' ? T.rejected : T.pending), q.rejectionReason]) });
     tables.push({ title: T.byCategory, headers: [T.category, T.count, T.approvedCost],
       rows: rep.byCategory.map((c) => [nm(c, 'name', lang), c.count, c.cost]) });
@@ -236,9 +236,9 @@
     tables.push({ title: T.recurring, headers: [T.item, T.branch, T.times, T.approvedCost],
       rows: rep.recurring.map((r) => [r.label, nm(r, 'branchName', lang), r.count, r.cost]) });
     if (forExport) {
-      tables.push({ title: T.details, headers: [T.request, T.branch, T.item, T.requestedBy, T.openedOn, T.status, T.approvedBy, T.amount, T.paidAmount, T.stepsCol, T.before, T.after, T.invoice],
+      tables.push({ title: T.details, headers: [T.request, T.branch, T.item, T.requestedBy, T.openedOn, T.status, T.vendor, T.vendorPhone, T.approvedBy, T.amount, T.paidAmount, T.stepsCol, T.before, T.after, T.invoice],
         rows: (rep.details || []).map((d) => [d.requestId, nm(d, 'branchName', lang), (d.equipment ? d.equipment + ' — ' : '') + d.description, nm(d, 'createdBy', lang), day(d.createdAt),
-          T.statuses[d.status] || d.status, nm(d, 'approvedBy', lang), d.approvedAmount || '', d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''),
+          T.statuses[d.status] || d.status, d.vendorName || '', d.vendorPhone || '', nm(d, 'approvedBy', lang), d.approvedAmount || '', d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''),
           (d.steps || []).map((st) => `${day(st.at)} ${stepLabel(st, T)} (${nm(st, 'by', lang)})`).join(' | '),
           (d.beforePhotos || []).map((p) => p.viewUrl).join(' '), (d.afterPhotos || []).map((p) => p.viewUrl).join(' '), d.invoice ? d.invoice.viewUrl : '']) });
     }
@@ -271,7 +271,7 @@
     const T = REP[lang];
     return `<table class="rep-table rd-kv"><tbody>
             <tr><th>${esc(T.category)}</th><td>${esc(nm(d, 'categoryName', lang))}</td><th>${esc(T.requestedBy)}</th><td>${esc(nm(d, 'createdBy', lang))} · ${esc(day(d.createdAt))}</td></tr>
-            <tr><th>${esc(T.tech)}</th><td>${esc(lang === 'ar' ? d.techNamesAr : d.techNamesEn)}</td><th>${esc(T.vendor)}</th><td>${esc(d.vendorName)}</td></tr>
+            <tr><th>${esc(T.tech)}</th><td>${esc(lang === 'ar' ? d.techNamesAr : d.techNamesEn)}</td><th>${esc(T.vendor)}</th><td>${esc(d.vendorName)}${d.vendorPhone ? ` · <a href="tel:${esc(d.vendorPhone)}" dir="ltr">${esc(d.vendorPhone)}</a>` : ''}</td></tr>
             <tr><th>${esc(T.approvedBy)}</th><td>${d.ownerDecision ? `${esc(nm(d, 'approvedBy', lang))} · ${esc(T.decisions[d.ownerDecision] || d.ownerDecision)} · ${esc(day(d.approvedAt))}` : '—'}</td>
               <th>${esc(T.amount)}</th><td>${d.approvedAmount ? num3(d.approvedAmount) : '—'}</td></tr>
             <tr><th>${esc(T.paidAmount)}</th><td>${d.paymentStatus === 'Paid' ? num3(d.paidAmount) + ' · ' + esc(day(d.paymentDate)) : esc(T.pay[d.paymentStatus] || '')}</td>
@@ -317,7 +317,7 @@
       g.items.forEach((d) => {
         const closed = CLOSED_STATUSES.indexOf(d.status) >= 0;
         const item = (d.equipment ? d.equipment + ' — ' : '') + (d.description || '');
-        const hay = [d.requestId, item, d.techNamesAr, d.techNamesEn, d.vendorName, nm(d, 'createdBy', lang), nm(d, 'approvedBy', lang), T.statuses[d.status] || d.status]
+        const hay = [d.requestId, item, d.techNamesAr, d.techNamesEn, d.vendorName, d.vendorPhone, nm(d, 'createdBy', lang), nm(d, 'approvedBy', lang), T.statuses[d.status] || d.status]
           .join(' ').toLowerCase();
         html += `<details class="rd-req" data-st="${closed ? 'closed' : 'open'}" data-s="${esc(hay)}">
           <summary class="rd-req-head"><span class="rd-id">${esc(d.requestId)}</span>
@@ -543,10 +543,274 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  function loadExcelJs() {
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+      s.onload = () => (window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('EXCELJS_LOAD_FAILED')));
+      s.onerror = () => reject(new Error('EXCELJS_LOAD_FAILED'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function xlSheetName(name, used) {
+    const base = String(name || 'Sheet').replace(/[[\]:*?/\\]/g, ' ').replace(/^'+|'+$/g, '').trim().substring(0, 31) || 'Sheet';
+    let n = base;
+    let i = 2;
+    while (used[n.toLowerCase()]) { const suf = ` (${i++})`; n = base.substring(0, 31 - suf.length) + suf; }
+    used[n.toLowerCase()] = true;
+    return n;
+  }
+
+  /**
+   * Formatted Excel workbook (ExcelJS) in one language: a summary sheet with all the overview tables,
+   * then one sheet per branch with its requests (totals row) and its quotations.
+   */
+  function buildWorkbook(ExcelJS, rep, lang) {
+    const T = REP[lang];
+    const rtl = lang === 'ar';
+    const FONT = 'Arial';
+    const C = { band: '0F2B46', head: '1F4E79', title: 'DCE6F1', zebra: 'F5F8FC', total: 'E2E8F0', border: 'A6B4C8', link: '1155CC', muted: '6B7280' };
+    const fill = (c) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c } });
+    const thin = { style: 'thin', color: { argb: 'FF' + C.border } };
+    const box = { top: thin, left: thin, bottom: thin, right: thin };
+    const hAlign = rtl ? 'right' : 'left';
+    const MONEY = [T.approvedCost, T.paidCost, T.amount, T.cost, T.paidAmount];
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Flare Fitness';
+    wb.created = new Date();
+    const used = {};
+
+    function newSheet(name) {
+      const ws = wb.addWorksheet(xlSheetName(name, used), {
+        views: [{ rightToLeft: rtl }],
+        pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+      });
+      ws._fw = { widths: [], fixed: [], dataRows: [], maxCols: 1 };
+      return ws;
+    }
+    function track(ws, col, v, fixed) {
+      const lines = String(v === undefined || v === null ? '' : v).split('\n');
+      const len = Math.max(...lines.map((l) => l.length));
+      ws._fw.widths[col] = Math.max(ws._fw.widths[col] || 0, len);
+      if (fixed) ws._fw.fixed[col] = Math.max(ws._fw.fixed[col] || 0, fixed);
+      ws._fw.maxCols = Math.max(ws._fw.maxCols, col);
+    }
+    function band(ws, r, text, cols, kind) {
+      ws.mergeCells(r, 1, r, Math.max(cols, 1));
+      const c = ws.getCell(r, 1);
+      c.value = text;
+      if (kind === 'band') { c.font = { name: FONT, size: 15, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(C.band); ws.getRow(r).height = 28; }
+      else if (kind === 'sub') { c.font = { name: FONT, size: 12, bold: true, color: { argb: 'FF' + C.band } }; ws.getRow(r).height = 20; }
+      else { c.font = { name: FONT, size: 10, color: { argb: 'FF' + C.muted } }; }
+      c.alignment = { vertical: 'middle', horizontal: hAlign, readingOrder: rtl ? 'rtl' : 'ltr' };
+    }
+    function isNum(v) { return typeof v === 'number' && isFinite(v); }
+    function asNum(v) {
+      if (isNum(v)) return v;
+      if (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim())) return Number(v);
+      return null;
+    }
+    /** cols: [{ h, money, dec1, wrap (fixed width), num }]; rows: arrays of values or {href, text}. */
+    function writeTable(ws, r, title, cols, rows, totals) {
+      const n = cols.length;
+      ws.mergeCells(r, 1, r, n);
+      const tc = ws.getCell(r, 1);
+      tc.value = title;
+      tc.font = { name: FONT, size: 12, bold: true, color: { argb: 'FF' + C.band } };
+      tc.fill = fill(C.title);
+      tc.border = box;
+      tc.alignment = { vertical: 'middle', horizontal: hAlign, readingOrder: rtl ? 'rtl' : 'ltr' };
+      ws.getRow(r).height = 22;
+      r++;
+      const headRow = r;
+      cols.forEach((col, i) => {
+        const c = ws.getCell(r, i + 1);
+        c.value = col.h;
+        c.font = { name: FONT, size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        c.fill = fill(C.head);
+        c.border = box;
+        c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true, readingOrder: rtl ? 'rtl' : 'ltr' };
+        track(ws, i + 1, String(col.h).length > 22 ? String(col.h).substring(0, 22) : col.h, col.wrap);
+      });
+      ws.getRow(r).height = 32;
+      r++;
+      if (!rows.length) {
+        ws.mergeCells(r, 1, r, n);
+        const e = ws.getCell(r, 1);
+        e.value = T.none;
+        e.font = { name: FONT, size: 10, italic: true, color: { argb: 'FF' + C.muted } };
+        e.border = box;
+        e.alignment = { horizontal: hAlign, readingOrder: rtl ? 'rtl' : 'ltr' };
+        r++;
+      }
+      const firstData = r;
+      rows.forEach((row, ri) => {
+        cols.forEach((col, i) => {
+          const v = row[i];
+          const c = ws.getCell(r, i + 1);
+          const font = { name: FONT, size: 10 };
+          if (v && typeof v === 'object' && v.href) {
+            c.value = { text: String(v.text || v.href), hyperlink: String(v.href) };
+            font.color = { argb: 'FF' + C.link };
+            font.underline = true;
+            track(ws, i + 1, v.text || v.href, col.wrap);
+          } else {
+            const nv = (col.money || col.dec1 || col.num) ? asNum(v) : null;
+            if (nv !== null) {
+              c.value = nv;
+              c.numFmt = col.money ? '#,##0.000' : (col.dec1 ? '0.0' : '0');
+              track(ws, i + 1, col.money ? nv.toFixed(3) : String(nv), col.wrap);
+            } else {
+              c.value = v === undefined || v === null ? '' : v;
+              track(ws, i + 1, c.value, col.wrap);
+            }
+          }
+          c.font = font;
+          c.border = box;
+          if (ri % 2 === 1) c.fill = fill(C.zebra);
+          c.alignment = { vertical: 'top', horizontal: isNum(c.value) || col.ltr ? 'center' : hAlign, wrapText: true, readingOrder: rtl && !col.ltr ? 'rtl' : 'ltr' };
+        });
+        ws._fw.dataRows.push(r);
+        r++;
+      });
+      const lastData = r - 1;
+      if (totals && rows.length) {
+        cols.forEach((col, i) => {
+          const c = ws.getCell(r, i + 1);
+          let v = '';
+          if (i === 0) v = totals.label;
+          else if (totals.sum && totals.sum.indexOf(i) !== -1) {
+            v = rows.reduce((a, row) => a + (asNum(row[i]) || 0), 0);
+            c.numFmt = col.money ? '#,##0.000' : '0';
+          }
+          c.value = v;
+          c.font = { name: FONT, size: 10, bold: true };
+          c.fill = fill(C.total);
+          c.border = { top: { style: 'medium', color: { argb: 'FF' + C.head } }, left: thin, right: thin, bottom: { style: 'medium', color: { argb: 'FF' + C.head } } };
+          c.alignment = { vertical: 'middle', horizontal: isNum(v) ? 'center' : hAlign, readingOrder: rtl ? 'rtl' : 'ltr' };
+        });
+        ws.getRow(r).height = 20;
+        r++;
+      }
+      return { next: r + 1, headRow, firstData, lastData };
+    }
+    function finish(ws) {
+      const fw = ws._fw;
+      for (let c = 1; c <= fw.maxCols; c++) {
+        ws.getColumn(c).width = fw.fixed[c] ? fw.fixed[c] : Math.min(42, Math.max(10, (fw.widths[c] || 0) + 3));
+      }
+      fw.dataRows.forEach((r) => {
+        let lines = 1;
+        ws.getRow(r).eachCell((cell, col) => {
+          const v = cell.value && typeof cell.value === 'object' && cell.value.text !== undefined ? cell.value.text : cell.value;
+          const w = Math.max(4, (ws.getColumn(col).width || 10) - 1);
+          const l = String(v === undefined || v === null ? '' : v).split('\n').reduce((a, s) => a + Math.max(1, Math.ceil(s.length / w)), 0);
+          lines = Math.max(lines, l);
+        });
+        if (lines > 1) ws.getRow(r).height = Math.min(409, lines * 14 + 4);
+      });
+    }
+
+    // ---- Summary sheet: the overview tables
+    const sum = newSheet(T.summary);
+    band(sum, 1, 'Flare Fitness', 8, 'band');
+    band(sum, 2, periodTitle(rep, lang), 8, 'sub');
+    band(sum, 3, `${T.generated}: ${day(rep.generatedAt)}`, 8, 'muted');
+    let r = 5;
+    const totalTitles = [T.byBranch, T.branchCompare, T.monthByMonth, T.fixed, T.invoices, T.byCategory];
+    reportTables(rep, lang, false).forEach((tb, ti) => {
+      const cols = tb.headers.map((h) => ({ h: h || (ti === 0 ? '' : h), money: MONEY.indexOf(h) !== -1, dec1: h === T.avgClose, num: h !== T.vendorPhone && h !== T.request, ltr: h === T.vendorPhone }));
+      if (ti === 0) { cols[0].h = T.summary; cols[1].h = ''; cols[1].money = false; }
+      const rows = ti === 0
+        ? tb.rows.map((row) => [row[0], MONEY.indexOf(row[0]) !== -1 ? { money: true, v: row[1] } : row[1]])
+        : tb.rows;
+      let totals = null;
+      if (totalTitles.indexOf(tb.title) !== -1) {
+        const sumCols = [];
+        tb.headers.forEach((h, i) => { if (i > 0 && h !== T.avgClose && tb.rows.some((row) => asNum(row[i]) !== null) && (MONEY.indexOf(h) !== -1 || tb.title !== T.invoices)) sumCols.push(i); });
+        totals = { label: T.total, sum: sumCols };
+      }
+      if (ti === 0) {
+        // two-column key/value block; money values get 3 decimals
+        const res = writeTable(sum, r, tb.title, [{ h: T.summary }, { h: '', num: true }], rows.map((row) => [row[0], row[1] && row[1].money ? row[1].v : row[1]]));
+        rows.forEach((row, i) => { if (row[1] && row[1].money) { const c = sum.getCell(res.firstData + i, 2); if (isNum(c.value)) c.numFmt = '#,##0.000'; } });
+        r = res.next;
+        return;
+      }
+      r = writeTable(sum, r, tb.title, cols, rows, totals).next;
+    });
+    finish(sum);
+
+    // ---- One sheet per branch: its requests (with totals) and its quotations
+    const details = rep.details || [];
+    const order = [];
+    const groups = {};
+    (rep.branches || []).forEach((b) => { groups[b.branchId] = { info: b, items: [], quotes: [] }; order.push(b.branchId); });
+    details.forEach((d) => {
+      if (!groups[d.branchId]) { groups[d.branchId] = { info: { branchId: d.branchId, nameAr: d.branchNameAr, nameEn: d.branchNameEn }, items: [], quotes: [] }; order.push(d.branchId); }
+      groups[d.branchId].items.push(d);
+    });
+    (rep.quotations || []).forEach((q) => {
+      let id = q.branchId;
+      if (!id || !groups[id]) id = order.find((k) => nm(groups[k].info, 'name', lang) === nm(q, 'branchName', lang));
+      if (id && groups[id]) groups[id].quotes.push(q);
+    });
+    const reqCols = [
+      { h: T.request }, { h: T.openedOn }, { h: T.item, wrap: 34 }, { h: T.category }, { h: T.requestedBy }, { h: T.tech }, { h: T.status },
+      { h: T.vendor }, { h: T.vendorPhone, ltr: true }, { h: T.approvedBy }, { h: T.approvedOn }, { h: T.amount, money: true }, { h: T.paidAmount, money: true },
+      { h: T.paidOn }, { h: T.invoice }, { h: T.before, wrap: 40 }, { h: T.after, wrap: 40 }, { h: T.stepsCol, wrap: 55 }
+    ];
+    const photos = (list) => {
+      const urls = (list || []).map((p) => p && (p.viewUrl || p.thumbUrl)).filter(Boolean);
+      return urls.length ? { href: urls[0], text: urls.join('\n') } : '';
+    };
+    order.forEach((id) => {
+      const g = groups[id];
+      if (!g.items.length && !g.quotes.length) return;
+      if (rep.period.branchId && id !== rep.period.branchId) return;
+      const bName = nm(g.info, 'name', lang) || id;
+      const ws = newSheet(bName);
+      const open = g.items.filter((d) => CLOSED_STATUSES.indexOf(d.status) < 0).length;
+      band(ws, 1, `Flare Fitness — ${bName}`, 10, 'band');
+      band(ws, 2, periodTitle(rep, lang), 10, 'sub');
+      band(ws, 3, `${T.requests}: ${g.items.length}    |    ${T.fOpen}: ${open}    |    ${T.approvedCost}: ${num3(g.info.approvedCost)}    |    ${T.paidCost}: ${num3(g.info.paidCost)}`, 10, 'muted');
+      const rows = g.items.map((d) => [
+        d.requestId, day(d.createdAt), (d.equipment ? d.equipment + ' — ' : '') + (d.description || ''), nm(d, 'categoryName', lang),
+        nm(d, 'createdBy', lang), lang === 'ar' ? d.techNamesAr : d.techNamesEn, T.statuses[d.status] || d.status,
+        d.vendorName || '', d.vendorPhone || '', nm(d, 'approvedBy', lang), day(d.approvedAt), d.approvedAmount || '',
+        d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''), day(d.paymentDate),
+        d.invoice && d.invoice.viewUrl ? { href: d.invoice.viewUrl, text: T.open } : '',
+        photos(d.beforePhotos), photos(d.afterPhotos),
+        (d.steps || []).map((st) => `${day(st.at)} — ${stepLabel(st, T)} (${nm(st, 'by', lang)})${st.note ? ': ' + st.note : ''}`).join('\n')
+      ]);
+      const res = writeTable(ws, 5, T.details, reqCols, rows, { label: `${T.total} (${g.items.length})`, sum: [11, 12] });
+      if (rows.length) {
+        ws.views = [{ rightToLeft: rtl, state: 'frozen', ySplit: res.headRow, xSplit: 1 }];
+        ws.autoFilter = { from: { row: res.headRow, column: 1 }, to: { row: res.lastData, column: reqCols.length } };
+      }
+      if (g.quotes.length) {
+        writeTable(ws, res.next, T.quotes, [{ h: T.request }, { h: T.vendor }, { h: T.vendorPhone, ltr: true }, { h: T.amount, money: true }, { h: T.status }, { h: T.reason, wrap: 34 }, { h: T.when }],
+          g.quotes.map((q) => [q.requestId, q.vendorName, q.vendorPhone || '', q.amountKwd,
+            q.status === 'Accepted' ? T.accepted : (q.status === 'Rejected' ? T.rejected : T.pending), q.rejectionReason || '', day(q.createdAt)]));
+      }
+      finish(ws);
+    });
+    return wb;
+  }
+
   async function exportExcel() {
     const rep = ext.report;
     if (!rep) return;
     const base = reportFileName(rep);
+    try {
+      const ExcelJS = await loadExcelJs();
+      const wb = buildWorkbook(ExcelJS, rep, ext.repLang === 'en' ? 'en' : 'ar');
+      const buf = await wb.xlsx.writeBuffer();
+      downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base + '.xlsx');
+      return;
+    } catch (e) { /* fall through to the plain workbook */ }
     try {
       const XLSX = await loadSheetJs();
       const wb = XLSX.utils.book_new();
@@ -942,6 +1206,6 @@
       else if (route === 'reports') renderReports();
       else renderAdmin();
     },
-    _test: { reportTables, reportBodyHtml, tablesToAoa, periodTitle, wireReportTools, printReport }
+    _test: { reportTables, reportBodyHtml, tablesToAoa, periodTitle, wireReportTools, printReport, buildWorkbook, requestBodyHtml }
   };
 })();
