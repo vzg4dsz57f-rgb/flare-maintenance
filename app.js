@@ -873,7 +873,7 @@
     if (isGS && WORKFLOW_ORDER.indexOf(req.status) > 0) {
       actions.push(`<button class="btn btn-outline" data-act="rollback">${esc(I18N.t('rollbackBtn'))}</button>`);
     }
-    if ((isGS || (isBranchResp && req.status === 'New')) && !['Closed', 'Cancelled'].includes(req.status)) {
+    if ((isGS || (isBranchResp && req.status === 'New') || req.canSelfCancel === true) && !['Closed', 'Cancelled'].includes(req.status)) {
       actions.push(`<button class="btn btn-danger" data-act="cancel">${esc(I18N.t('cancelReqBtn'))}</button>`);
     }
     if (isGS && !['Closed', 'Cancelled', 'Rejected'].includes(req.status)) {
