@@ -54,7 +54,7 @@
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
         'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
-      actions: { CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', ROLLBACK: 'Step reversed' },
+      actions: { CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
       decisions: { 'Approved': 'Approved', 'Rejected': 'Rejected', 'Revision Requested': 'Revision requested' },
       pay: { 'Not Required': 'No payment needed', 'Pending': 'Awaiting payment', 'Paid': 'Paid' }
     },
@@ -78,7 +78,7 @@
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
         'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
-      actions: { CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', ROLLBACK: 'إرجاع خطوة' },
+      actions: { CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
       decisions: { 'Approved': 'موافقة', 'Rejected': 'رفض', 'Revision Requested': 'طلب تعديل' },
       pay: { 'Not Required': 'لا يحتاج دفع', 'Pending': 'بانتظار الدفع', 'Paid': 'مدفوع' }
     }

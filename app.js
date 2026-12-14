@@ -847,6 +847,9 @@
     if ((isAssignedTech || isGS || isSup) && req.status === 'Quotation Submitted' && quotes.length > 0) {
       actions.push(`<button class="btn btn-primary" data-act="sendToGsReview">${esc(I18N.t('sendToGsReviewBtn'))}</button>`);
     }
+    if (isGS && ['Quotation Submitted', 'GS Review'].includes(req.status) && quotes.length < 5 && (req.assignedTechIds || []).length > 0) {
+      actions.push(`<button class="btn btn-warning" data-act="requestMoreQuotes">${esc(I18N.t('requestMoreQuotesBtn'))}</button>`);
+    }
     if (isOwner && req.status === 'Owner Approval') {
       actions.push(`<button class="btn btn-success" data-act="ownerApprove">${esc(I18N.t('ownerApproveBtn'))}</button>`);
       actions.push(`<button class="btn btn-warning" data-act="ownerRevision">${esc(I18N.t('ownerRevisionBtn'))}</button>`);
@@ -1169,6 +1172,8 @@
           attachment: quoteAtt
         });
       };
+    } else if (act === 'requestMoreQuotes') {
+      openReasonModal(I18N.t('requestMoreQuotesBtn'), false, (note) => execTransition({ action: 'REQUEST_MORE_QUOTES', note }));
     } else if (act === 'sendToGsReview') {
       execTransition({ action: 'SEND_TO_GS_REVIEW' });
     } else if (act === 'ownerApprove') {
