@@ -1242,12 +1242,11 @@
         if (f) invFile = await FILES.readAttachment(f);
       };
       document.getElementById('pay-ok').onclick = () => {
-        if (!invFile) { showToast(I18N.formatError('INVOICE_ATTACHMENT_REQUIRED')); return; }
         execTransition({
           action: 'LOG_PAYMENT',
           approvedAmount: Number(document.getElementById('pay-amt').value),
           paymentDate: document.getElementById('pay-date').value,
-          invoiceFile: invFile,
+          invoiceFile: invFile || undefined,
           note: document.getElementById('pay-note').value.trim()
         });
       };
