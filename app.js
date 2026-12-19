@@ -864,6 +864,12 @@
     if (isFinance && req.ownerDecision === 'Approved' && req.paymentStatus === 'Pending') {
       actions.push(`<button class="btn btn-primary btn-big-cta" data-act="logPayment">${esc(I18N.t('logPaymentBtn'))}</button>`);
     }
+    const workDone = ['Completed', 'Confirmed', 'Closed'].includes(req.status);
+    const invoiceMissing = req.ownerDecision === 'Approved' && workDone && !req.invoiceUrl;
+    if ((isAssignedTech || isGS || isFinance) && !['Cancelled', 'Rejected'].includes(req.status) &&
+        (req.ownerDecision === 'Approved' || workDone || req.status === 'In Progress' || req.invoiceUrl)) {
+      actions.push(`<button class="btn ${invoiceMissing ? 'btn-warning btn-big-cta' : 'btn-outline'}" data-act="addInvoice">${esc(I18N.t(req.invoiceUrl ? 'changeInvoiceBtn' : 'addInvoiceBtn'))}</button>`);
+    }
     if (isGS && req.status === 'On Hold') {
       actions.push(`<button class="btn btn-primary" data-act="resume">${esc(I18N.t('resumeBtn'))}</button>`);
     }
@@ -969,9 +975,10 @@
         </div>
       ` : ''}
 
-      ${req.ownerDecision || req.paymentStatus !== 'Not Required' ? `
+      ${req.ownerDecision || req.paymentStatus !== 'Not Required' || req.invoiceUrl ? `
         <div class="card">
           <h3 class="card-title">${esc(I18N.t('paymentSection'))}</h3>
+          ${(req.ownerDecision === 'Approved' && ['Completed', 'Confirmed', 'Closed'].includes(req.status) && !req.invoiceUrl) ? `<div style="color:var(--danger);font-weight:700;margin-bottom:8px;">⚠️ ${esc(I18N.t('invoiceMissingWarn'))}</div>` : ''}
           <div class="kv-grid">
             ${req.ownerDecision ? `
               <div class="kv-item">
@@ -1000,7 +1007,7 @@
               </div>
             ` : ''}
           </div>
-          ${req.invoiceUrl ? `<div style="margin-top:10px;"><a href="${esc(req.invoiceUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 ${esc(I18N.t('viewAttachment'))}</a></div>` : ''}
+          ${req.invoiceUrl ? `<div style="margin-top:10px;"><a href="${esc(req.invoiceUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 ${esc(I18N.t('viewInvoice'))}</a></div>` : ''}
         </div>
       ` : ''}
 
@@ -1187,6 +1194,8 @@
       openReasonModal(I18N.t('ownerRejectBtn'), true, (note) => execTransition({ action: 'OWNER_DECISION', decision: 'Rejected', note }));
     } else if (act === 'completeWork') {
       const afterPhotos = [];
+      const cwNeedsInvoice = req.ownerDecision === 'Approved' && !req.invoiceUrl;
+      let cwInvoice = null;
       openModal(`
         <h3 class="card-title">${esc(I18N.t('completeWorkBtn'))}</h3>
         <div class="form-group">
@@ -1194,6 +1203,11 @@
           <input id="cw-photos" type="file" accept="image/*" multiple class="form-control" />
           <div id="cw-preview" class="photo-grid"></div>
         </div>
+        ${cwNeedsInvoice ? `
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('cwInvoiceLabel'))}</label>
+          <input id="cw-invoice" type="file" accept="image/*,application/pdf" class="form-control" />
+        </div>` : ''}
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('noteOptionalLabel'))}</label>
           <textarea id="cw-note" class="form-control"></textarea>
@@ -1212,12 +1226,44 @@
         }
         document.getElementById('cw-preview').innerHTML = afterPhotos.map((p) => `<div class="photo-thumb-wrap"><img src="${esc(p.previewUrl)}" /></div>`).join('');
       };
+      if (cwNeedsInvoice) {
+        document.getElementById('cw-invoice').onchange = async (e) => {
+          const f = e.target.files && e.target.files[0];
+          cwInvoice = f ? await FILES.readAttachment(f) : null;
+        };
+      }
       document.getElementById('cw-ok').onclick = () => {
         if (!afterPhotos.length) { showToast(I18N.formatError('AFTER_PHOTO_REQUIRED')); return; }
+        if (cwNeedsInvoice && !cwInvoice) { showToast(I18N.formatError('INVOICE_REQUIRED_TO_COMPLETE')); return; }
         execTransition({
           action: 'COMPLETE_WORK',
           photos: afterPhotos.map((p) => ({ fileName: p.fileName, mimeType: p.mimeType, base64Data: p.base64Data })),
+          invoiceFile: cwInvoice ? { fileName: cwInvoice.fileName, mimeType: cwInvoice.mimeType, base64Data: cwInvoice.base64Data } : undefined,
           note: document.getElementById('cw-note').value.trim()
+        });
+      };
+    } else if (act === 'addInvoice') {
+      let addInv = null;
+      openModal(`
+        <h3 class="card-title">${esc(I18N.t(req.invoiceUrl ? 'changeInvoiceBtn' : 'addInvoiceBtn'))}</h3>
+        <div class="form-group"><label class="form-label">${esc(I18N.t('invoicePhotoLabel'))}</label><input id="ai-file" type="file" accept="image/*,application/pdf" class="form-control" /></div>
+        <div class="form-group"><label class="form-label">${esc(I18N.t('noteOptionalLabel'))}</label><input id="ai-note" class="form-control" /></div>
+        <div style="display:flex;gap:8px;">
+          <button id="ai-ok" class="btn btn-primary" style="flex:1;" type="button">${esc(I18N.t('submitAction'))}</button>
+          <button id="ai-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+        </div>
+      `);
+      document.getElementById('ai-cancel').onclick = closeModal;
+      document.getElementById('ai-file').onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        addInv = f ? await FILES.readAttachment(f) : null;
+      };
+      document.getElementById('ai-ok').onclick = () => {
+        if (!addInv) { showToast(I18N.formatError('INVOICE_ATTACHMENT_REQUIRED')); return; }
+        execTransition({
+          action: 'ADD_INVOICE',
+          invoiceFile: { fileName: addInv.fileName, mimeType: addInv.mimeType, base64Data: addInv.base64Data },
+          note: document.getElementById('ai-note').value.trim()
         });
       };
     } else if (act === 'confirmWork') {

@@ -54,7 +54,7 @@
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
         'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
-      actions: { CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
+      actions: { CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
       decisions: { 'Approved': 'Approved', 'Rejected': 'Rejected', 'Revision Requested': 'Revision requested' },
       pay: { 'Not Required': 'No payment needed', 'Pending': 'Awaiting payment', 'Paid': 'Paid' }
     },
@@ -78,7 +78,7 @@
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
         'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
-      actions: { CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
+      actions: { CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
       decisions: { 'Approved': 'موافقة', 'Rejected': 'رفض', 'Revision Requested': 'طلب تعديل' },
       pay: { 'Not Required': 'لا يحتاج دفع', 'Pending': 'بانتظار الدفع', 'Paid': 'مدفوع' }
     }
@@ -222,6 +222,19 @@
           </div>`).join('')}
       </div>
 
+      ${(d.missingInvoices && d.missingInvoices.length) ? `
+      <div class="card" style="border:1px solid var(--danger);">
+        <h3 class="card-title" style="color:var(--danger);">⚠️ ${esc(I18N.t('missingInvTitle'))} (${d.missingInvoices.length})</h3>
+        ${d.missingInvoices.map((m) => `
+          <div class="list-row" data-open-req="${esc(m.requestId)}" style="cursor:pointer;">
+            <div style="min-width:0;"><strong>${esc(m.requestId)}</strong> · ${esc(nm(m, 'branchName'))}
+              <div class="muted-sm">${esc(m.equipment || m.description || '')}</div>
+              <div class="muted-sm">${esc(I18N.lang === 'ar' ? m.techNamesAr : m.techNamesEn)}</div></div>
+            <div style="text-align:end;white-space:nowrap;"><strong>${num3(m.amount)}</strong><div class="muted-sm">${esc(String(m.completedAt || '').substring(0, 10))}</div></div>
+          </div>`).join('')}
+        <div class="muted-sm">${esc(I18N.t('missingInvHint'))}</div>
+      </div>` : ''}
+
       <div class="card">
         <h3 class="card-title">${esc(I18N.t('recurringTitle'))}</h3>
         ${d.recurring.length ? d.recurring.map((r) => `
@@ -230,6 +243,9 @@
       </div>
     `;
     document.getElementById('dash-refresh').onclick = loadDashboard;
+    root().querySelectorAll('[data-open-req]').forEach((el) => {
+      el.onclick = () => APP.navigate('detail', { requestId: el.getAttribute('data-open-req') });
+    });
   }
 
   // -------------------------------------------------------------------------
