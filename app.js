@@ -192,7 +192,7 @@
       { id: 'requests', icon: '📋', label: I18N.t('requests') }
     ];
     const seesReports = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(role) !== -1;
-    if (seesReports) {
+    if (seesReports || role === 'Finance') {
       navItems.push({ id: 'dashboard', icon: '📊', label: I18N.t('dashboard') });
     }
     if (seesReports || role === 'Finance') {

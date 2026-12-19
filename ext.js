@@ -110,10 +110,79 @@
     return `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>`;
   }
 
+  function renderFinanceDashboard(d) {
+    const L = I18N.lang;
+    const k = d.kpi;
+    const monthName = MONTHS[L][d.month - 1] + ' ' + d.year;
+    const maxMonth = Math.max(1, ...d.months.map((m) => m.paid));
+    const maxBranch = Math.max(1, ...d.branches.map((b) => Math.max(b.pending, b.paidYear)));
+    const reqRow = (it, right) => `
+      <div class="list-row" data-open-req="${esc(it.requestId)}" style="cursor:pointer;">
+        <div style="min-width:0;">
+          <strong>${esc(it.requestId)}</strong> · ${esc(nm(it, 'branchName'))}
+          <div class="muted-sm">${esc(it.equipment || it.description || '')}</div>
+          ${it.vendorName ? `<div class="muted-sm">${esc(it.vendorName)}${it.vendorPhone ? ` · <a href="tel:${esc(it.vendorPhone)}" dir="ltr" onclick="event.stopPropagation()">${esc(it.vendorPhone)}</a>` : ''}</div>` : ''}
+        </div>
+        <div style="text-align:end;white-space:nowrap;">${right}</div>
+      </div>`;
+    root().innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 class="page-title">${esc(I18N.t('finDashTitle'))}</h2>
+        <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${k.pendingCount}</div><div class="kpi-lbl">${esc(I18N.t('finPendingCount'))}</div></div>
+        <div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${num3(k.pendingAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPendingAmount'))}</div></div>
+        <div class="kpi-box"><div class="kpi-val" style="color:var(--success);">${num3(k.paidMonthAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPaidMonth'))} (${k.paidMonthCount})</div></div>
+        <div class="kpi-box"><div class="kpi-val">${num3(k.paidYearAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPaidYear'))} ${d.year} (${k.paidYearCount})</div></div>
+        <div class="kpi-box"><div class="kpi-val">${k.noInvoiceYearCount}</div><div class="kpi-lbl">${esc(I18N.t('finNoInvoice'))} ${d.year}</div></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">${esc(I18N.t('finPendingList'))}</h3>
+        ${d.pending.length ? d.pending.map((it) => reqRow(it, `<strong>${num3(it.amount)}</strong><div class="muted-sm" ${it.daysWaiting >= 7 ? 'style="color:var(--danger);"' : ''}>${esc(I18N.t('finWaiting'))} ${it.daysWaiting} ${esc(I18N.t('finDays'))}</div>`)).join('')
+          : `<div class="muted-sm">${esc(I18N.t('finNothingPending'))}</div>`}
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">${esc(I18N.t('finByMonth'))}</h3>
+        ${d.months.map((m) => `
+          <div class="bar-row">
+            <div class="bar-label">${esc(MONTHS[L][m.month - 1])} ${m.year}</div>
+            ${bar(m.paid, maxMonth, 'var(--success)')}
+            <div class="bar-num">${num3(m.paid)}</div>
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">${esc(I18N.t('finByBranch'))} ${d.year}</h3>
+        ${d.branches.length ? d.branches.map((b) => `
+          <div class="bar-row">
+            <div class="bar-label">${esc(nm(b, 'name'))}</div>
+            ${bar(b.paidYear, maxBranch, 'var(--success)')}
+            <div class="bar-num">${num3(b.paidYear)}${b.pending ? ` <span style="color:var(--warning);">(${num3(b.pending)})</span>` : ''}</div>
+          </div>`).join('') + `<div class="muted-sm">${esc(I18N.t('finByBranchHint'))}</div>`
+          : `<div class="muted-sm">${esc(I18N.t('noData'))}</div>`}
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">${esc(I18N.t('finRecent'))}</h3>
+        ${d.recent.length ? d.recent.map((it) => reqRow(it, `<strong>${num3(it.amount)}</strong><div class="muted-sm">${esc(it.paymentDate)}</div><div class="muted-sm">${it.hasInvoice ? (it.invoiceUrl ? `<a href="${esc(it.invoiceUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(I18N.t('finInvoice'))}</a>` : esc(I18N.t('finInvoice'))) : esc(I18N.t('finNoInvoiceShort'))}</div>`)).join('')
+          : `<div class="muted-sm">${esc(I18N.t('noData'))}</div>`}
+      </div>
+      <div class="muted-sm">${esc(I18N.t('thisMonth'))}: ${esc(monthName)}</div>
+    `;
+    document.getElementById('dash-refresh').onclick = loadDashboard;
+    root().querySelectorAll('[data-open-req]').forEach((el) => {
+      el.onclick = () => APP.navigate('detail', { requestId: el.getAttribute('data-open-req') });
+    });
+  }
+
   function renderDashboard() {
     if (APP.state.route !== 'dashboard') return;
     const d = ext.dashboard;
     if (!d) { root().innerHTML = loadingCard(); return; }
+    if (d.finance) { renderFinanceDashboard(d); return; }
     const k = d.kpi;
     const maxOpen = Math.max(1, ...d.openByBranch.map((b) => b.open));
     const monthName = MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
@@ -1198,7 +1267,7 @@
     render(route) {
       const r = role();
       const sees = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(r) !== -1;
-      const allowed = (route === 'dashboard' && sees) ||
+      const allowed = (route === 'dashboard' && (sees || r === 'Finance')) ||
         (route === 'reports' && (sees || r === 'Finance')) ||
         (route === 'admin' && r === 'GS Manager');
       if (!allowed) { APP.navigate('home'); return; }
