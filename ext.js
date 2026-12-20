@@ -45,6 +45,7 @@
       monthByMonth: 'Month by Month', month: 'Month', topCost: 'Highest Cost Items', topCount: 'Most Frequent Items', branchCompare: 'Branch Comparison',
       none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)',
       custom: 'Maintenance Report', allBranches: 'All branches', invoices: 'Invoices', approvedBy: 'Approved by', approvedOn: 'Approved on',
+      priceDiffs: 'Price differences', pdQuoted: 'Approved price (KWD)', pdActual: 'Actual cost (KWD)', pdDiff: 'Difference (KWD)', pdStatus: 'Difference status', pdBy: 'Difference approved by', pdReason: 'Reason', pdSt: { Pending: 'Waiting for approval', Approved: 'Approved', Rejected: 'Rejected', '': 'No increase' },
       paidAmount: 'Paid (KWD)', paidOn: 'Paid on', invoice: 'Invoice', open: 'Open', branchDetails: 'Branch Details — every request',
       requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
       before: 'Before', after: 'After', invoicePhoto: 'Invoice', noPhotos: 'No photos', decision: 'Owner decision', notPaid: 'Not paid yet',
@@ -54,7 +55,7 @@
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
         'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
-      actions: { CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
+      actions: { PRICE_DIFF_REPORTED: 'Price difference sent for approval', ACTUAL_COST_RECORDED: 'Actual cost recorded', PRICE_DIFF_DECISION: 'Price difference decision', CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
       decisions: { 'Approved': 'Approved', 'Rejected': 'Rejected', 'Revision Requested': 'Revision requested' },
       pay: { 'Not Required': 'No payment needed', 'Pending': 'Awaiting payment', 'Paid': 'Paid' }
     },
@@ -69,6 +70,7 @@
       monthByMonth: 'مقارنة الشهور', month: 'الشهر', topCost: 'الأعلى تكلفة', topCount: 'الأكثر تكراراً', branchCompare: 'مقارنة الفروع',
       none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)',
       custom: 'تقرير الصيانة', allBranches: 'كل الفروع', invoices: 'الفواتير', approvedBy: 'وافق عليها', approvedOn: 'تاريخ الموافقة',
+      priceDiffs: 'فروق الأسعار', pdQuoted: 'السعر المعتمد (د.ك)', pdActual: 'التكلفة الفعلية (د.ك)', pdDiff: 'الفرق (د.ك)', pdStatus: 'حالة الفرق', pdBy: 'وافق على الفرق', pdReason: 'السبب', pdSt: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Rejected: 'مرفوض', '': 'لا توجد زيادة' },
       paidAmount: 'المدفوع (د.ك)', paidOn: 'تاريخ الدفع', invoice: 'الفاتورة', open: 'فتح', branchDetails: 'تفاصيل الفروع — كل طلب',
       requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
       before: 'قبل', after: 'بعد', invoicePhoto: 'الفاتورة', noPhotos: 'لا توجد صور', decision: 'قرار صاحب الشركة', notPaid: 'لم يُدفع بعد',
@@ -78,7 +80,7 @@
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
         'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
-      actions: { CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
+      actions: { PRICE_DIFF_REPORTED: 'إرسال فرق السعر للموافقة', ACTUAL_COST_RECORDED: 'تسجيل التكلفة الفعلية', PRICE_DIFF_DECISION: 'قرار فرق السعر', CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
       decisions: { 'Approved': 'موافقة', 'Rejected': 'رفض', 'Revision Requested': 'طلب تعديل' },
       pay: { 'Not Required': 'لا يحتاج دفع', 'Pending': 'بانتظار الدفع', 'Paid': 'مدفوع' }
     }
@@ -311,6 +313,11 @@
     tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.vendorPhone, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.paidOn, T.invoice],
       rows: (rep.invoices || []).map((v) => [v.requestId, nm(v, 'branchName', lang), (v.equipment ? v.equipment + ' — ' : '') + v.description, v.vendorName, v.vendorPhone || '', v.amount,
         nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, day(v.paymentDate), link(v.invoiceUrl, T.open)]) });
+    if ((rep.priceDiffs || []).length) {
+      tables.push({ title: T.priceDiffs, headers: [T.request, T.branch, T.item, T.pdQuoted, T.pdActual, T.pdDiff, T.pdStatus, T.pdBy, T.pdReason],
+        rows: rep.priceDiffs.map((p) => [p.requestId, nm(p, 'branchName', lang), (p.equipment ? p.equipment + ' — ' : '') + p.description, p.quotedAmount, p.actualCost, p.diff,
+          T.pdSt[p.status] || p.status, nm(p, 'by', lang), p.reason || '']) });
+    }
     tables.push({ title: T.quotes, headers: [T.request, T.branch, T.vendor, T.vendorPhone, T.amount, T.status, T.reason],
       rows: rep.quotations.map((q) => [q.requestId, nm(q, 'branchName', lang), q.vendorName, q.vendorPhone || '', q.amountKwd,
         q.status === 'Accepted' ? T.accepted : (q.status === 'Rejected' ? T.rejected : T.pending), q.rejectionReason]) });
@@ -661,7 +668,7 @@
     const thin = { style: 'thin', color: { argb: 'FF' + C.border } };
     const box = { top: thin, left: thin, bottom: thin, right: thin };
     const hAlign = rtl ? 'right' : 'left';
-    const MONEY = [T.approvedCost, T.paidCost, T.amount, T.cost, T.paidAmount];
+    const MONEY = [T.approvedCost, T.paidCost, T.amount, T.cost, T.paidAmount, T.pdQuoted, T.pdActual, T.pdDiff];
     const wb = new ExcelJS.Workbook();
     wb.creator = 'Flare Fitness';
     wb.created = new Date();
@@ -1012,6 +1019,15 @@
             </div>
           </label>`).join('')
         : `<div class="card muted-sm">${esc(I18N.t('delNone'))}</div>`;
+    } else if (ext.adminTab === 'settings') {
+      const tol = a.settings && a.settings.priceDiffToleranceKwd !== undefined ? a.settings.priceDiffToleranceKwd : 0;
+      body = `
+        <div class="card">
+          <h3 class="card-title">${esc(I18N.t('pdTolTitle'))}</h3>
+          <div class="muted-sm" style="margin-bottom:10px;">${esc(I18N.t('pdTolHint'))}</div>
+          <div class="form-group"><label class="form-label">${esc(I18N.t('pdTolLabel'))}</label><input id="tol-amt" type="number" step="0.001" min="0" inputmode="decimal" class="form-control" value="${esc(tol)}" /></div>
+          <button id="tol-save" class="btn btn-primary btn-block" type="button">${esc(I18N.t('saveBtn'))}</button>
+        </div>`;
     } else {
       body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addCategory'))}</button>` +
         a.categories.map((c) => `
@@ -1028,6 +1044,7 @@
         <button class="tab-btn ${ext.adminTab === 'branches' ? 'active' : ''}" data-atab="branches">${esc(I18N.t('admBranches'))} (${a.branches.length})</button>
         <button class="tab-btn ${ext.adminTab === 'categories' ? 'active' : ''}" data-atab="categories">${esc(I18N.t('admCategories'))} (${a.categories.length})</button>
         <button class="tab-btn ${ext.adminTab === 'requests' ? 'active' : ''}" data-atab="requests">${esc(I18N.t('admRequests'))} (${(a.requests || []).length})</button>
+        <button class="tab-btn ${ext.adminTab === 'settings' ? 'active' : ''}" data-atab="settings">⚙️ ${esc(I18N.t('admSettings'))}</button>
       </div>
       ${body}
     `;
@@ -1055,6 +1072,8 @@
     if (delSel) delSel.onclick = () => openDeleteRequests(Object.keys(ext.delPick || {}).filter((k) => ext.delPick[k]), false);
     const delAll = document.getElementById('del-all');
     if (delAll) delAll.onclick = () => openDeleteRequests((a.requests || []).map((r) => r.requestId), true);
+    const tolSave = document.getElementById('tol-save');
+    if (tolSave) tolSave.onclick = () => submitAdmin('adminSaveSettings', { priceDiffToleranceKwd: document.getElementById('tol-amt').value.trim() });
   }
 
   function openDeleteRequests(ids, all, onDone) {

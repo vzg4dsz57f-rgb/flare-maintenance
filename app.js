@@ -464,6 +464,7 @@
           <span>🔧 ${esc(techsStr)}</span>
           ${req.paymentStatus && req.paymentStatus !== 'Not Required' ? `<span class="badge ${payClass(req.paymentStatus)}">${esc(I18N.tMap('paymentStatuses', req.paymentStatus))}</span>` : ''}
           ${req.isOverdue ? `<span class="badge prio-safety">⏰ ${esc(I18N.t('overdueBadge'))}</span>` : ''}
+          ${req.priceDiff && req.priceDiff.status === 'Pending' ? `<span class="badge pay-pending">💲 ${esc(I18N.t('pdPendingBadge'))}</span>` : ''}
         </div>
       </div>
     `;
@@ -527,7 +528,7 @@
         </div>
       `;
     } else if ((role === 'Owner' || role === 'Engineer')) {
-      const pending = all.filter((r) => r.status === 'Owner Approval');
+      const pending = all.filter((r) => r.status === 'Owner Approval' || (r.priceDiff && r.priceDiff.status === 'Pending'));
       listToShow = state.homeTab === 'inbox' ? pending : all;
       tabsHtml = `
         <div class="tabs">
@@ -855,13 +856,22 @@
       actions.push(`<button class="btn btn-warning" data-act="ownerRevision">${esc(I18N.t('ownerRevisionBtn'))}</button>`);
       actions.push(`<button class="btn btn-danger" data-act="ownerReject">${esc(I18N.t('ownerRejectBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS || isSup) && req.status === 'In Progress') {
+    const pd = req.priceDiff || null;
+    const pdPending = !!(pd && pd.status === 'Pending');
+    if (isOwner && pdPending) {
+      actions.push(`<button class="btn btn-success btn-big-cta" data-act="pdApprove">${esc(I18N.t('pdApproveBtn'))}</button>`);
+      actions.push(`<button class="btn btn-danger" data-act="pdReject">${esc(I18N.t('pdRejectBtn'))}</button>`);
+    }
+    if ((isAssignedTech || isGS) && req.ownerDecision === 'Approved' && !pdPending && !['Cancelled', 'Rejected'].includes(req.status)) {
+      actions.push(`<button class="btn ${req.status === 'In Progress' ? 'btn-navy' : 'btn-outline'}" data-act="actualCost">${esc(I18N.t('actualCostBtn'))}</button>`);
+    }
+    if ((isAssignedTech || isGS || isSup) && req.status === 'In Progress' && !pdPending) {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="completeWork">${esc(I18N.t('completeWorkBtn'))}</button>`);
     }
     if ((isBranchResp || isGS) && req.status === 'Completed') {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="confirmWork">${esc(I18N.t('confirmCompletionBtn'))}</button>`);
     }
-    if (isFinance && req.ownerDecision === 'Approved' && req.paymentStatus === 'Pending') {
+    if (isFinance && req.ownerDecision === 'Approved' && req.paymentStatus === 'Pending' && !pdPending) {
       actions.push(`<button class="btn btn-primary btn-big-cta" data-act="logPayment">${esc(I18N.t('logPaymentBtn'))}</button>`);
     }
     const workDone = ['Completed', 'Confirmed', 'Closed'].includes(req.status);
@@ -972,6 +982,23 @@
               </div>
             `).join('')}
           </div>
+        </div>
+      ` : ''}
+
+      ${pd ? `
+        <div class="card">
+          <h3 class="card-title">${esc(I18N.t('pdTitle'))}</h3>
+          ${pdPending ? `<div class="alert alert-warning" style="margin-bottom:8px;">⏳ ${esc(I18N.t('pdPendingNote'))}</div>` : ''}
+          <div class="kv-grid">
+            <div class="kv-item"><div class="kv-label">${esc(I18N.t('pdQuoted'))}</div><div class="kv-value">${esc(formatKwd(pd.quotedAmount))}</div></div>
+            <div class="kv-item"><div class="kv-label">${esc(I18N.t('pdActual'))}</div><div class="kv-value">${esc(formatKwd(pd.actualCost))}</div></div>
+            <div class="kv-item"><div class="kv-label">${esc(I18N.t('pdDiff'))}</div><div class="kv-value" style="color:${pd.diff > 0 ? 'var(--danger)' : 'inherit'};font-weight:700;">${pd.diff > 0 ? '+' : ''}${esc(formatKwd(pd.diff))}</div></div>
+            <div class="kv-item"><div class="kv-label">${esc(I18N.t('pdStatus'))}</div><div class="kv-value">${esc(I18N.t(pd.status === 'Pending' ? 'pdStPending' : pd.status === 'Approved' ? 'pdStApproved' : pd.status === 'Rejected' ? 'pdStRejected' : 'pdStNone'))}</div></div>
+            ${(pd.byAr || pd.byEn) ? `<div class="kv-item"><div class="kv-label">${esc(I18N.t('pdBy'))}</div><div class="kv-value">${esc(I18N.lang === 'ar' ? (pd.byAr || pd.byEn) : (pd.byEn || pd.byAr))}</div></div>` : ''}
+          </div>
+          ${pd.reason ? `<div style="margin-top:8px;font-size:13.5px;"><strong>${esc(I18N.t('pdReason'))}:</strong> ${esc(pd.reason)}</div>` : ''}
+          ${pd.note ? `<div style="margin-top:4px;font-size:13.5px;"><strong>${esc(I18N.t('pdNote'))}:</strong> ${esc(pd.note)}</div>` : ''}
+          ${pd.fileUrl ? `<div style="margin-top:10px;"><a href="${esc(pd.fileUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🧾 ${esc(I18N.t('pdViewPhoto'))}</a></div>` : ''}
         </div>
       ` : ''}
 
@@ -1266,6 +1293,41 @@
           note: document.getElementById('ai-note').value.trim()
         });
       };
+    } else if (act === 'actualCost') {
+      let pdFile = null;
+      const cur = req.financeApprovedAmount !== null && req.financeApprovedAmount !== undefined ? req.financeApprovedAmount : '';
+      openModal(`
+        <h3 class="card-title">${esc(I18N.t('actualCostBtn'))}</h3>
+        <div class="alert alert-info" style="margin-bottom:10px;">${esc(I18N.t('pdCurrentApproved'))}: <strong>${esc(formatKwd(cur))}</strong><br>${esc(I18N.t('pdModalHint'))}</div>
+        <div class="form-group"><label class="form-label">${esc(I18N.t('pdActualLabel'))}</label><input id="pd-amt" type="number" step="0.001" min="0" inputmode="decimal" class="form-control" /></div>
+        <div class="form-group"><label class="form-label">${esc(I18N.t('pdReasonLabel'))}</label><textarea id="pd-reason" class="form-control"></textarea></div>
+        <div class="form-group"><label class="form-label">${esc(I18N.t('pdPhotoLabel'))}</label><input id="pd-file" type="file" accept="image/*,application/pdf" class="form-control" /></div>
+        <div style="display:flex;gap:8px;">
+          <button id="pd-ok" class="btn btn-primary" style="flex:1;" type="button">${esc(I18N.t('submitAction'))}</button>
+          <button id="pd-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+        </div>
+      `);
+      document.getElementById('pd-cancel').onclick = closeModal;
+      document.getElementById('pd-file').onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        pdFile = f ? await FILES.readAttachment(f) : null;
+      };
+      document.getElementById('pd-ok').onclick = () => {
+        const amt = document.getElementById('pd-amt').value.trim();
+        const reason = document.getElementById('pd-reason').value.trim();
+        if (!amt || !(Number(amt) > 0)) { showToast(I18N.formatError('ACTUAL_COST_REQUIRED')); return; }
+        if (cur !== '' && Number(amt) > Number(cur) && !reason) { showToast(I18N.formatError('PRICE_DIFF_REASON_REQUIRED')); return; }
+        execTransition({
+          action: 'REPORT_ACTUAL_COST',
+          actualAmount: amt,
+          reason,
+          priceFile: pdFile ? { fileName: pdFile.fileName, mimeType: pdFile.mimeType, base64Data: pdFile.base64Data } : undefined
+        });
+      };
+    } else if (act === 'pdApprove') {
+      openReasonModal(I18N.t('pdApproveBtn'), false, (note) => execTransition({ action: 'PRICE_DIFF_DECISION', decision: 'Approved', note }));
+    } else if (act === 'pdReject') {
+      openReasonModal(I18N.t('pdRejectBtn'), true, (note) => execTransition({ action: 'PRICE_DIFF_DECISION', decision: 'Rejected', note }));
     } else if (act === 'confirmWork') {
       openReasonModal(I18N.t('confirmCompletionBtn'), false, (note) => execTransition({ action: 'CONFIRM_COMPLETION', note }));
     } else if (act === 'logPayment') {
@@ -1273,6 +1335,7 @@
       const today = new Date().toISOString().substring(0, 10);
       openModal(`
         <h3 class="card-title">${esc(I18N.t('logPaymentBtn'))}</h3>
+        ${req.priceDiff && req.priceDiff.paidBefore !== null && req.priceDiff.paidBefore !== undefined ? `<div class="alert alert-info" style="margin-bottom:10px;">${esc(I18N.t('pdPaidBefore'))}: <strong>${esc(formatKwd(req.priceDiff.paidBefore))}</strong> · ${esc(I18N.t('pdRemaining'))}: <strong>${esc(formatKwd(Math.max(0, Number(req.financeApprovedAmount || 0) - Number(req.priceDiff.paidBefore))))}</strong><br>${esc(I18N.t('pdTotalHint'))}</div>` : ''}
         <div class="form-group"><label class="form-label">${esc(I18N.t('approvedAmount'))}</label><input id="pay-amt" type="number" step="0.001" value="${esc(req.financeApprovedAmount || '')}" class="form-control" /></div>
         <div class="form-group"><label class="form-label">${esc(I18N.t('paymentDate'))}</label><input id="pay-date" type="date" value="${today}" class="form-control" /></div>
         <div class="form-group"><label class="form-label">${esc(I18N.t('invoiceAttachment'))}</label><input id="pay-file" type="file" accept="image/*,application/pdf" class="form-control" /></div>
