@@ -973,6 +973,7 @@
                 <div style="font-size:12px;color:var(--text-muted);">${esc(I18N.t('executionDuration'))}: ${esc(q.executionDuration || '—')} · ${esc(I18N.t('warrantyPeriod'))}: ${esc(q.warrantyPeriod || '—')}</div>
                 ${q.attachmentUrl ? `<a href="${esc(q.attachmentUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${esc(I18N.t('viewAttachment'))}</a>` : ''}
                 ${q.rejectionReason ? `<div class="alert alert-danger" style="margin:4px 0 0;padding:6px 8px;font-size:12px;">${esc(I18N.t('rejectionReason'))}: ${esc(q.rejectionReason)}</div>` : ''}
+                ${['Quotation Submitted', 'GS Review'].includes(req.status) && q.status === 'Pending' && String(q.uploadedByUserId || '') === String(state.session.userId) ? `<button class="btn btn-outline btn-sm" style="align-self:flex-start;" data-edit-quote="${esc(q.quotationId)}">✏️ ${esc(I18N.t('editQuoteBtn'))}</button>` : ''}
                 ${isGS && ['Quotation Submitted', 'GS Review'].includes(req.status) && q.status === 'Pending' ? `
                   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
                     <button class="btn btn-primary btn-sm" data-rec-quote="${esc(q.quotationId)}">${esc(I18N.t('recommendQuoteBtn'))}</button>
@@ -1088,6 +1089,9 @@
     root.querySelectorAll('[data-rec-quote]').forEach((b) => {
       b.onclick = () => execTransition({ action: 'RECOMMEND_TO_OWNER', quotationId: b.dataset.recQuote });
     });
+    root.querySelectorAll('[data-edit-quote]').forEach((b) => {
+      b.onclick = () => openEditQuoteModal(quotes.find((x) => x.quotationId === b.dataset.editQuote));
+    });
     root.querySelectorAll('[data-rej-quote]').forEach((b) => {
       b.onclick = () => openReasonModal(I18N.t('rejectQuoteBtn'), true, (reason) => {
         execTransition({ action: 'REJECT_QUOTATION', quotationId: b.dataset.rejQuote, rejectionReason: reason });
@@ -1098,6 +1102,48 @@
     root.querySelectorAll('[data-act]').forEach((btn) => {
       btn.onclick = () => handleDetailAction(btn.dataset.act, detail);
     });
+  }
+
+  function openEditQuoteModal(q) {
+    if (!q) return;
+    let quoteAtt = null;
+    const phone = String(q.vendorPhone || '').replace(/^'/, '');
+    openModal(`
+      <h3 class="card-title">✏️ ${esc(I18N.t('editQuoteTitle'))}</h3>
+      <div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('editQuoteHint'))}</div>
+      <div class="form-group"><label class="form-label">${esc(I18N.t('vendorName'))}</label><input id="eq-vendor" class="form-control" value="${esc(q.vendorName || '')}" /></div>
+      <div class="form-group"><label class="form-label">${esc(I18N.t('vendorPhone'))}</label><input id="eq-phone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" class="form-control" value="${esc(phone)}" /></div>
+      <div class="form-group"><label class="form-label">${esc(I18N.t('amountKwd'))}</label><input id="eq-amount" type="number" step="0.001" min="0" class="form-control" value="${esc(String(q.amountKwd))}" /></div>
+      <div class="form-group"><label class="form-label">${esc(I18N.t('itemsSummary'))}</label><textarea id="eq-items" class="form-control">${esc(q.itemsSummary || '')}</textarea></div>
+      <div class="form-group"><label class="form-label">${esc(I18N.t('executionDuration'))}</label><input id="eq-dur" class="form-control" value="${esc(q.executionDuration || '')}" /></div>
+      <div class="form-group"><label class="form-label">${esc(I18N.t('warrantyPeriod'))}</label><input id="eq-war" class="form-control" value="${esc(q.warrantyPeriod || '')}" /></div>
+      <div class="form-group">
+        <label class="form-label">${esc(I18N.t('editQuoteNewFile'))}</label>
+        <input id="eq-file" type="file" accept="image/*,application/pdf" class="form-control" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="eq-ok" class="btn btn-primary" style="flex:1;" type="button">${esc(I18N.t('editQuoteSave'))}</button>
+        <button id="eq-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+      </div>
+    `);
+    document.getElementById('eq-cancel').onclick = closeModal;
+    document.getElementById('eq-file').onchange = async (e) => {
+      const f = e.target.files && e.target.files[0];
+      quoteAtt = f ? await FILES.readAttachment(f) : null;
+    };
+    document.getElementById('eq-ok').onclick = () => {
+      execTransition({
+        action: 'EDIT_QUOTATION',
+        quotationId: q.quotationId,
+        vendorName: document.getElementById('eq-vendor').value.trim(),
+        vendorPhone: document.getElementById('eq-phone').value.trim(),
+        amountKwd: document.getElementById('eq-amount').value.trim(),
+        itemsSummary: document.getElementById('eq-items').value.trim(),
+        executionDuration: document.getElementById('eq-dur').value.trim(),
+        warrantyPeriod: document.getElementById('eq-war').value.trim(),
+        attachment: quoteAtt
+      });
+    };
   }
 
   function openReasonModal(title, required, onConfirm) {

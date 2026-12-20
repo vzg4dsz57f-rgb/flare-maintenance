@@ -55,7 +55,7 @@
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
         'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
-      actions: { PRICE_DIFF_REPORTED: 'Price difference sent for approval', ACTUAL_COST_RECORDED: 'Actual cost recorded', PRICE_DIFF_DECISION: 'Price difference decision', CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
+      actions: { PRICE_DIFF_REPORTED: 'Price difference sent for approval', ACTUAL_COST_RECORDED: 'Actual cost recorded', PRICE_DIFF_DECISION: 'Price difference decision', CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', QUOTATION_EDITED: 'Quotation edited', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested' },
       decisions: { 'Approved': 'Approved', 'Rejected': 'Rejected', 'Revision Requested': 'Revision requested' },
       pay: { 'Not Required': 'No payment needed', 'Pending': 'Awaiting payment', 'Paid': 'Paid' }
     },
@@ -80,7 +80,7 @@
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
         'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
-      actions: { PRICE_DIFF_REPORTED: 'إرسال فرق السعر للموافقة', ACTUAL_COST_RECORDED: 'تسجيل التكلفة الفعلية', PRICE_DIFF_DECISION: 'قرار فرق السعر', CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
+      actions: { PRICE_DIFF_REPORTED: 'إرسال فرق السعر للموافقة', ACTUAL_COST_RECORDED: 'تسجيل التكلفة الفعلية', PRICE_DIFF_DECISION: 'قرار فرق السعر', CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', QUOTATION_EDITED: 'تعديل عرض سعر', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية' },
       decisions: { 'Approved': 'موافقة', 'Rejected': 'رفض', 'Revision Requested': 'طلب تعديل' },
       pay: { 'Not Required': 'لا يحتاج دفع', 'Pending': 'بانتظار الدفع', 'Paid': 'مدفوع' }
     }
