@@ -889,6 +889,9 @@
     if (isGS && WORKFLOW_ORDER.indexOf(req.status) > 0) {
       actions.push(`<button class="btn btn-outline" data-act="rollback">${esc(I18N.t('rollbackBtn'))}</button>`);
     }
+    if (req.canSelfCancel === true && ['New', 'Assigned'].includes(req.status)) {
+      actions.push(`<button class="btn btn-outline" data-act="editRequest">✏️ ${esc(I18N.t('editReqBtn'))}</button>`);
+    }
     if ((isGS || (isBranchResp && req.status === 'New') || req.canSelfCancel === true) && !['Closed', 'Cancelled'].includes(req.status)) {
       actions.push(`<button class="btn btn-danger" data-act="cancel">${esc(I18N.t('cancelReqBtn'))}</button>`);
     }
@@ -1104,6 +1107,105 @@
     });
   }
 
+  function openEditRequestModal(req) {
+    const categories = (state.meta && state.meta.categories) || [];
+    const er = {
+      categoryId: req.categoryId,
+      equipmentType: req.equipmentType || '',
+      equipmentCode: req.equipmentCode || '',
+      priority: req.priority,
+      description: req.description || '',
+      kept: (req.beforePhotos || []).slice(),
+      added: []
+    };
+    const cats = categories.some((c) => c.categoryId === req.categoryId) ? categories : categories.concat([req.category || { categoryId: req.categoryId, nameAr: req.categoryId, nameEn: req.categoryId }]);
+    const draw = () => {
+      const selCat = cats.find((c) => c.categoryId === er.categoryId);
+      const count = er.kept.length + er.added.length;
+      openModal(`
+        <h3 class="card-title">✏️ ${esc(I18N.t('editReqTitle'))}</h3>
+        <div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('editReqHint'))}</div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('category'))}</label>
+          <select id="er-category" class="form-control">
+            ${cats.map((c) => `<option value="${esc(c.categoryId)}" ${er.categoryId === c.categoryId ? 'selected' : ''}>${esc(I18N.localizedName(c))}</option>`).join('')}
+          </select>
+        </div>
+        ${selCat && selCat.hasEquipmentSubfields ? `
+          <div class="form-group">
+            <label class="form-label">${esc(I18N.t('equipmentType'))}</label>
+            <div class="pill-group">
+              ${['Rower', 'Ski Erg', 'Bike', 'Other'].map((eq) => `<button type="button" class="pill-option ${er.equipmentType === eq ? 'selected' : ''}" data-er-eq="${eq}">${esc(eq)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">${esc(I18N.t('equipmentCode'))}</label>
+            <input id="er-eq-code" class="form-control" value="${esc(er.equipmentCode)}" />
+          </div>
+        ` : ''}
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('priority'))}</label>
+          <div class="pill-group">
+            ${['Low', 'Normal', 'Urgent', 'Safety'].map((pr) => `<button type="button" class="pill-option ${er.priority === pr ? 'selected' : ''}" data-er-prio="${pr}">${esc(I18N.tMap('priorities', pr))}</button>`).join('')}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('description'))}</label>
+          <textarea id="er-desc" class="form-control">${esc(er.description)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('beforePhotos'))} (${count}/${MAX_REQUEST_PHOTOS})</label>
+          <div class="photo-grid">
+            ${er.kept.map((p, i) => `<div class="photo-thumb-wrap"><img src="${esc(smallThumb(p.thumbUrl || p.viewUrl))}" referrerpolicy="no-referrer" alt="photo" /><button type="button" class="photo-remove-btn" data-er-rm-kept="${i}">×</button></div>`).join('')}
+            ${er.added.map((p, i) => `<div class="photo-thumb-wrap"><img src="${esc(p.previewUrl)}" alt="photo" /><button type="button" class="photo-remove-btn" data-er-rm-new="${i}">×</button></div>`).join('')}
+          </div>
+          <label class="btn btn-outline btn-block" style="cursor:pointer;margin-top:8px;">
+            ${esc(I18N.t('pickCameraGallery'))}
+            <input id="er-photos-input" type="file" accept="image/*" multiple style="display:none;" />
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="er-ok" class="btn btn-primary" style="flex:1;" type="button">${esc(I18N.t('editReqSave'))}</button>
+          <button id="er-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+        </div>
+      `);
+      const root = document.getElementById('modal-root');
+      document.getElementById('er-cancel').onclick = closeModal;
+      document.getElementById('er-category').onchange = (e) => { er.categoryId = e.target.value; draw(); };
+      document.getElementById('er-desc').oninput = (e) => { er.description = e.target.value; };
+      const eqc = document.getElementById('er-eq-code');
+      if (eqc) eqc.oninput = (e) => { er.equipmentCode = e.target.value; };
+      root.querySelectorAll('[data-er-eq]').forEach((b) => { b.onclick = () => { er.equipmentType = b.dataset.erEq; draw(); }; });
+      root.querySelectorAll('[data-er-prio]').forEach((b) => { b.onclick = () => { er.priority = b.dataset.erPrio; draw(); }; });
+      root.querySelectorAll('[data-er-rm-kept]').forEach((b) => { b.onclick = () => { er.kept.splice(Number(b.dataset.erRmKept), 1); draw(); }; });
+      root.querySelectorAll('[data-er-rm-new]').forEach((b) => { b.onclick = () => { er.added.splice(Number(b.dataset.erRmNew), 1); draw(); }; });
+      document.getElementById('er-photos-input').onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        showToast(I18N.t('compressingImg'));
+        for (const f of files) {
+          if (er.kept.length + er.added.length >= MAX_REQUEST_PHOTOS) { showToast(I18N.t('photosLimitReached')); break; }
+          er.added.push(await FILES.compressImage(f));
+        }
+        draw();
+      };
+      document.getElementById('er-ok').onclick = () => {
+        if (er.kept.length + er.added.length < 1) { showToast(I18N.t('editReqNeedPhoto')); return; }
+        execTransition({
+          action: 'EDIT_REQUEST',
+          categoryId: er.categoryId,
+          equipmentType: er.equipmentType,
+          equipmentCode: er.equipmentCode,
+          priority: er.priority,
+          description: er.description.trim(),
+          keepPhotoIds: er.kept.map((p) => String(p.fileId)),
+          newPhotos: er.added.map((p) => ({ fileName: p.fileName, mimeType: p.mimeType, base64Data: p.base64Data }))
+        });
+      };
+    };
+    draw();
+  }
+
   function openEditQuoteModal(q) {
     if (!q) return;
     let quoteAtt = null;
@@ -1219,6 +1321,8 @@
       document.getElementById('mdl-insp-ok').onclick = () => {
         execTransition({ action: 'SAVE_INSPECTION_NOTES', inspectionNotes: document.getElementById('mdl-insp-notes').value.trim(), needsPurchase: true });
       };
+    } else if (act === 'editRequest') {
+      openEditRequestModal(req);
     } else if (act === 'addQuotation') {
       let quoteAtt = null;
       openModal(`
