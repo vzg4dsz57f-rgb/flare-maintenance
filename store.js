@@ -24,7 +24,7 @@
       partsTitle: 'قطع غيار من المخزن', partsBtn: 'طلب قطعة غيار من المخزن', partsPick: 'اختر قطع الغيار', partsNone: 'لم تُطلب قطع غيار لهذا الطلب.', partsHint: 'اختر العدد أمام كل قطعة ثم أرسل. تُخصم من المخزن عند تأكيد الاستلام.', partsEmpty: 'اختر قطعة واحدة على الأقل.',
       repTitle: 'تقرير المخزن', month: 'الشهر', year: 'السنة', wholeYear: 'السنة كاملة', now: 'الموجود الآن', withdrawn: 'المسحوب', changes: 'الإضافات والتصحيحات', perMonth: 'المسحوب كل شهر', nothingOut: 'لم يُسحب شيء في هذه الفترة.', nothingChanged: 'لا توجد إضافات أو تصحيحات في هذه الفترة.',
       kProducts: 'منتج في القائمة', kOutOfStock: 'رصيده صفر', kUnits: 'وحدة مسحوبة', kOrders: 'عملية سحب', excel: 'Excel', product: 'المنتج', date: 'التاريخ', order: 'رقم الطلب', total: 'الإجمالي', type: 'النوع', person: 'بواسطة', change: 'التغيير', maintenance: 'طلب الصيانة',
-      tAdd: 'إضافة', tAdjust: 'تصحيح', showAll: 'عرض الكل', byBranch: 'المسحوب لكل فرع', noPhoto: 'بدون صورة', zeroHidden: 'رصيد صفر', refresh: 'تحديث', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.', piece: 'وحدة',
+      tAdd: 'إضافة', tAdjust: 'تصحيح', showAll: 'عرض الكل', byBranch: 'المسحوب لكل فرع', noPhoto: 'بدون صورة', addPhoto: 'إضافة صورة', changePhoto: 'تغيير الصورة', savePhoto: 'حفظ الصورة', photoSaved: 'تم حفظ الصورة', photoBad: 'تعذر فتح هذه الصورة. جرّب صورة أخرى.', zeroHidden: 'رصيد صفر', refresh: 'تحديث', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.', piece: 'وحدة',
       cats: { 'Accessories': 'إكسسوارات', 'Free Weights': 'أوزان حرة', 'Strength': 'أجهزة قوة', 'Cardio': 'أجهزة كارديو', 'Pool': 'المسبح', 'Spare Parts': 'قطع غيار', 'Other': 'أخرى' },
       units: { EA: 'حبة', PAIR: 'زوج', SET: 'طقم', FT: 'قدم' }, conds: { New: 'جديد', Used: 'مستعمل' },
       st: { Pending: 'بانتظار الموافقة', Approved: 'بانتظار الاستلام', Received: 'تم الاستلام', Rejected: 'مرفوض', Cancelled: 'ملغي' },
@@ -44,7 +44,7 @@
       partsTitle: 'Spare parts from the store', partsBtn: 'Request a spare part from the store', partsPick: 'Choose spare parts', partsNone: 'No spare parts have been requested for this request.', partsHint: 'Set the quantity next to each part, then send. They are taken off the stock when receipt is confirmed.', partsEmpty: 'Choose at least one part.',
       repTitle: 'Store report', month: 'Month', year: 'Year', wholeYear: 'Whole year', now: 'In the store now', withdrawn: 'Withdrawn', changes: 'Additions and corrections', perMonth: 'Withdrawn each month', nothingOut: 'Nothing was withdrawn in this period.', nothingChanged: 'No additions or corrections in this period.',
       kProducts: 'products listed', kOutOfStock: 'at zero balance', kUnits: 'units withdrawn', kOrders: 'withdrawals', excel: 'Excel', product: 'Product', date: 'Date', order: 'Order no.', total: 'Total', type: 'Type', person: 'By', change: 'Change', maintenance: 'Maintenance request',
-      tAdd: 'Added', tAdjust: 'Correction', showAll: 'Show all', byBranch: 'Withdrawn per branch', noPhoto: 'No photo', zeroHidden: 'Zero balance', refresh: 'Refresh', excelFail: 'Could not prepare the Excel file. Check the internet connection.', piece: 'units',
+      tAdd: 'Added', tAdjust: 'Correction', showAll: 'Show all', byBranch: 'Withdrawn per branch', noPhoto: 'No photo', addPhoto: 'Add photo', changePhoto: 'Change photo', savePhoto: 'Save photo', photoSaved: 'Photo saved', photoBad: 'This photo could not be opened. Try another one.', zeroHidden: 'Zero balance', refresh: 'Refresh', excelFail: 'Could not prepare the Excel file. Check the internet connection.', piece: 'units',
       cats: {}, units: { EA: 'pc', PAIR: 'pair', SET: 'set', FT: 'ft' }, conds: {},
       st: { Pending: 'Waiting for approval', Approved: 'Waiting for receipt', Received: 'Received', Rejected: 'Rejected', Cancelled: 'Cancelled' },
       errors: { STORE_QTY_INVALID: 'Enter a whole number.', STORE_NOT_ENOUGH: 'The quantity is more than what is available in the store. Balances were refreshed.', STORE_ITEMS_REQUIRED: 'Add at least one product.', STORE_TOO_MANY_ITEMS: 'Maximum 40 items per order.', STORE_PRODUCT_NOT_FOUND: 'This product is no longer in the list.', STORE_LOCATION_REQUIRED: 'Choose the store.',
@@ -64,6 +64,7 @@
   };
 
   // ---------------------------------------------------------------- state
+  const NO_PHOTO = '__nophoto';
   const kw = new Date(Date.now() + 3 * 3600000);
   const fresh = () => ({ data: null, tab: 'products', search: '', cat: '', cart: [], branchId: '', note: '', ref: '', ordTab: 'open', rep: null, repYear: kw.getUTCFullYear(), repMonth: kw.getUTCMonth() + 1, repAll: false, busy: false });
   let st = fresh();
@@ -148,7 +149,7 @@
   function filterProducts(list, search, cat) {
     const words = String(search || '').toLowerCase().split(/\s+/).filter(Boolean);
     return list.filter((p) => {
-      if (cat && p.category !== cat) return false;
+      if (cat === NO_PHOTO ? p.photoUrl : (cat && p.category !== cat)) return false;
       const hay = `${p.nameAr} ${p.nameEn} ${p.brand}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
@@ -164,12 +165,15 @@
   function renderProducts() {
     const d = st.data;
     const cats = d.categories.filter((c) => d.products.some((p) => p.category === c));
+    const bare = d.perms.canEditProduct ? d.products.filter((p) => !p.photoUrl).length : 0;
+    if (st.cat === NO_PHOTO && !bare) st.cat = '';
     const body = document.getElementById('st-body');
     body.innerHTML = `
       ${d.perms.canAdd ? `<button id="st-new" class="btn btn-outline btn-block" style="margin-bottom:10px;" type="button">${esc(T('newProduct'))}</button>` : ''}
       <input id="st-search" class="form-control" type="search" placeholder="${esc(T('search'))}" value="${esc(st.search)}" style="margin-bottom:10px;" />
       <div class="st-chips">
         <button type="button" class="pill-option ${st.cat ? '' : 'selected'}" data-st-cat="">${esc(T('all'))}</button>
+        ${bare ? `<button type="button" class="pill-option ${st.cat === NO_PHOTO ? 'selected' : ''}" data-st-cat="${NO_PHOTO}">📷 ${esc(T('noPhoto'))} (${bare})</button>` : ''}
         ${cats.map((c) => `<button type="button" class="pill-option ${st.cat === c ? 'selected' : ''}" data-st-cat="${esc(c)}">${esc(TM('cats', c))}</button>`).join('')}
       </div>
       <div id="st-grid"></div>
@@ -230,7 +234,8 @@
     const draw = () => {
       const max = sel ? avail(p, sel) - inCart(p.productId, sel) : 0;
       APP.openModal(`
-        <div style="text-align:center;">${img(p.photoUrl, 'st-photo-big')}</div>
+        <div id="sp-prev" style="text-align:center;">${img(p.photoUrl, 'st-photo-big')}</div>
+        ${perms.canEditProduct ? `<div id="sp-act" style="margin-top:8px;"><label class="btn btn-outline btn-block" style="cursor:pointer;">📷 ${esc(T(p.photoUrl ? 'changePhoto' : 'addPhoto'))}<input id="sp-photo" type="file" accept="image/*" style="display:none;" /></label></div>` : ''}
         <h3 class="card-title" style="margin:10px 0 2px;">${esc(nm(p))}</h3>
         ${p.nameAr !== p.nameEn ? `<div class="muted-sm" dir="${I18N.lang === 'ar' ? 'ltr' : 'rtl'}" style="text-align:start;">${esc(I18N.lang === 'ar' ? p.nameEn : p.nameAr)}</div>` : ''}
         <div class="muted-sm">${esc(TM('cats', p.category))} · ${esc(unit(p.unit))} · ${esc(TM('conds', p.condition))}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
@@ -245,6 +250,7 @@
           ${perms.canEditProduct ? `<button id="st-edit" class="btn btn-outline btn-block" type="button">${esc(T('edit'))}</button>` : ''}</div>` : ''}
         <button id="st-x" class="btn btn-outline btn-block" style="margin-top:10px;" type="button">${esc(T('close'))}</button>`);
       wireClose();
+      wirePhoto(p, draw);
       wireSteppers(modal(), 1);
       modal().querySelectorAll('[data-sel]').forEach((b) => { b.onclick = () => { sel = b.dataset.sel; draw(); }; });
       const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
@@ -261,6 +267,34 @@
       on('st-edit', () => openProductForm(p));
     };
     draw();
+  }
+
+  /** Changes only the photo of a product: pick, look at it, save. Everything else about the product is sent back as it is. */
+  function wirePhoto(p, back) {
+    const input = document.getElementById('sp-photo');
+    if (!input) return;
+    const ref = newRef();
+    input.onchange = async () => {
+      const file = (input.files || [])[0];
+      if (!file) return;
+      let photo;
+      try { photo = await FILES.compressImage(file); } catch (err) { APP.showToast(T('photoBad'), 5000); return; }
+      const act = document.getElementById('sp-act');
+      if (!act) return;
+      document.getElementById('sp-prev').innerHTML = `<img class="st-photo-big" src="${esc(photo.previewUrl)}" alt="" />`;
+      act.innerHTML = `<div style="display:flex;gap:8px;"><button id="sp-ok" class="btn btn-primary" style="flex:1;" type="button" data-busy>${esc(T('savePhoto'))}</button><button id="sp-no" class="btn btn-outline" type="button" data-busy>${esc(T('cancel'))}</button></div>`;
+      document.getElementById('sp-no').onclick = back;
+      document.getElementById('sp-ok').onclick = async () => {
+        const now = byId(p.productId) || p;
+        const res = await run('storeSaveProduct', { productId: now.productId, nameAr: now.nameAr, nameEn: now.nameEn, category: now.category, unit: now.unit, condition: now.condition, brand: now.brand, clientRef: ref,
+          photo: { fileName: photo.fileName, mimeType: photo.mimeType, base64Data: photo.base64Data } }, T('photoSaved'));
+        if (!res) return;
+        APP.closeModal();
+        // Stay at the same place in the list, so the next product without a photo is right there.
+        try { await fetchStore(); } catch (e) { APP.showToast(I18N.formatError(e.message)); }
+        if (APP.state.route === 'store' && st.tab === 'products') renderProducts();
+      };
+    };
   }
 
   function openCart() {
@@ -327,7 +361,7 @@
 
   function openProductForm(p) {
     const d = st.data;
-    const f = p ? { nameAr: p.nameAr, nameEn: p.nameEn, category: p.category, unit: p.unit, condition: p.condition, brand: p.brand } : { nameAr: '', nameEn: '', category: st.cat || 'Spare Parts', unit: 'EA', condition: 'New', brand: '' };
+    const f = p ? { nameAr: p.nameAr, nameEn: p.nameEn, category: p.category, unit: p.unit, condition: p.condition, brand: p.brand } : { nameAr: '', nameEn: '', category: st.cat && st.cat !== NO_PHOTO ? st.cat : 'Spare Parts', unit: 'EA', condition: 'New', brand: '' };
     const ref = newRef();
     let photo = null;
     const sel = (id, list, g, v) => `<select id="${id}" class="form-control">${list.map((x) => `<option value="${esc(x)}" ${v === x ? 'selected' : ''}>${esc(TM(g, x))}</option>`).join('')}</select>`;
