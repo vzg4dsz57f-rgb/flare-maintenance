@@ -907,3 +907,8 @@ input.form-control, select.form-control, textarea.form-control {
 .cl-pr { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12.5px; }
 .cl-pr input { width: 84px; min-height: 36px; padding: 4px 6px; text-align: center; }
 .cl-day { display: block; font-weight: 600; color: var(--navy); }
+
+/* Two jobs on one account */
+.two-jobs { margin-bottom: 14px; }
+.two-jobs .btn { min-height: 56px; font-size: 16px; }
+.job-n { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--danger); color: #fff; font-size: 13px; line-height: 22px; text-align: center; }

@@ -967,7 +967,7 @@
           <div class="card list-card ${u.isActive ? '' : 'is-inactive'}">
             <div>
               <strong>${esc(nm(u, 'name'))}</strong>
-              <div class="muted-sm">${esc(I18N.tMap('roles', u.role))}${u.jobTitle ? ' · ' + esc(I18N.tMap('jobTitles', u.jobTitle)) : ''}${(u.cleaningBranchIds || []).length ? ' · ' + a.branches.filter((b) => u.cleaningBranchIds.includes(b.branchId)).map((b) => esc(nm(b, 'name'))).join('، ') : ''}</div>
+              <div class="muted-sm">${esc(I18N.tMap('roles', u.role))}${isTechRole(u.role) && (u.cleaningBranchIds || []).length ? ' + ' + esc(I18N.tMap('roles', 'Cleaning Supervisor')) : ''}${u.jobTitle ? ' · ' + esc(I18N.tMap('jobTitles', u.jobTitle)) : ''}${(u.cleaningBranchIds || []).length ? ' · ' + a.branches.filter((b) => u.cleaningBranchIds.includes(b.branchId)).map((b) => esc(nm(b, 'name'))).join('، ') : ''}</div>
               <div class="muted-sm">${u.email ? esc(u.email) : ''}${u.email && u.phone ? ' · ' : ''}${u.phone ? esc(u.phone) : ''}</div>
               <div style="margin-top:4px;">
                 <span class="badge ${u.hasPin ? 'pay-paid' : 'pay-pending'}">${esc(I18N.t(u.hasPin ? 'hasPin' : 'noPin'))}</span>
@@ -1135,6 +1135,7 @@
     }
   }
 
+  const isTechRole = (r) => r === 'Technician' || r === 'Technician Supervisor';
   function openUserForm(u, role) {
     const a = ext.admin;
     const cur = u || { role: role || 'Branch Responsible', jobTitle: 'Branch Manager', isActive: true };
@@ -1146,6 +1147,7 @@
         <select id="u-role" class="form-control">${a.roles.map((r) => `<option value="${esc(r)}" ${r === cur.role ? 'selected' : ''}>${esc(I18N.tMap('roles', r))}</option>`).join('')}</select></div>
       <div class="form-group" id="u-jt-wrap"><label class="form-label" for="u-jobTitle">${esc(I18N.t('jobTitleLabel'))}</label>
         <select id="u-jobTitle" class="form-control">${a.jobTitles.map((j) => `<option value="${esc(j)}" ${j === cur.jobTitle ? 'selected' : ''}>${esc(I18N.tMap('jobTitles', j))}</option>`).join('')}</select></div>
+      <label class="check-row" id="u-too-wrap"><input id="u-too" type="checkbox" ${isTechRole(cur.role) && (cur.cleaningBranchIds || []).length ? 'checked' : ''} /> ${esc(I18N.t('cleanerToo'))}</label>
       <div class="form-group" id="u-cb-wrap"><div class="form-label">${esc(I18N.t('cleaningBranches'))}</div>
         ${a.branches.filter((b) => b.status === 'Active').map((b) => `<label class="check-row"><input type="checkbox" data-clean-branch="${esc(b.branchId)}" ${(cur.cleaningBranchIds || []).indexOf(b.branchId) !== -1 ? 'checked' : ''} /> ${esc(nm(b, 'name'))}</label>`).join('')}</div>
       ${field('u-email', I18N.t('emailLabel'), cur.email, 'type="email" dir="ltr" autocomplete="off"')}
@@ -1169,21 +1171,24 @@
         submitAdmin('adminDeleteUser', { userId: u.userId }).then(() => { delBtn.disabled = false; });
       };
     }
+    const cleans = () => val('u-role') === 'Cleaning Supervisor' || (isTechRole(val('u-role')) && document.getElementById('u-too').checked);
     const syncJt = () => {
       document.getElementById('u-jt-wrap').style.display = val('u-role') === 'Branch Responsible' ? '' : 'none';
-      document.getElementById('u-cb-wrap').style.display = val('u-role') === 'Cleaning Supervisor' ? '' : 'none';
+      document.getElementById('u-too-wrap').style.display = isTechRole(val('u-role')) ? '' : 'none';
+      document.getElementById('u-cb-wrap').style.display = cleans() ? '' : 'none';
     };
     document.getElementById('u-role').onchange = syncJt;
+    document.getElementById('u-too').onchange = syncJt;
     syncJt();
     document.getElementById('frm-cancel').onclick = APP.closeModal;
     document.getElementById('frm-save').onclick = () => {
       const pin = val('u-pin');
       if (pin && !/^\d{4,8}$/.test(pin)) { APP.showToast(I18N.formatError('PIN_INVALID_FORMAT')); return; }
-      if (val('u-role') === 'Cleaning Supervisor' && !document.querySelector('[data-clean-branch]:checked')) { APP.showToast(I18N.t('pickCleaningBranch')); return; }
+      if (cleans() && !document.querySelector('[data-clean-branch]:checked')) { APP.showToast(I18N.t('pickCleaningBranch')); return; }
       submitAdmin('adminSaveUser', {
         userId: u ? u.userId : '', nameAr: val('u-nameAr'), nameEn: val('u-nameEn'), role: val('u-role'), jobTitle: val('u-jobTitle'),
         email: val('u-email'), phone: val('u-phone'), isActive: document.getElementById('u-active').checked, pin,
-        cleaningBranchIds: Array.from(document.querySelectorAll('[data-clean-branch]')).filter((c) => c.checked).map((c) => c.dataset.cleanBranch)
+        cleaningBranchIds: Array.from(document.querySelectorAll('[data-clean-branch]')).filter((c) => cleans() && c.checked).map((c) => c.dataset.cleanBranch)
       });
     };
   }

@@ -42,6 +42,7 @@
     actionRequiredCount: 0,
     storeActionCount: 0,
     cleaningActionCount: 0,
+    cleaningToo: false,
     meta: { branches: [], categories: [], technicians: [] },
     currentDetail: null,
     filters: {
@@ -153,6 +154,9 @@
 
   // Cleaning supervisors and purchasing work on the cleaning supplies only.
   function isCleaner() { return !!state.session && ['Cleaning Supervisor', 'Purchasing Officer'].includes(state.session.role); }
+  // A technician who also supervises the cleaning of some branches keeps every technician screen and gets the cleaning one beside them.
+  function isBoth() { return !!state.session && ['Technician', 'Technician Supervisor'].includes(state.session.role) && !!state.cleaningToo; }
+  function canClean() { return isCleaner() || isBoth() || (!!state.session && state.session.role === 'GS Manager'); }
 
   // --- Topbar & Bottom Nav ---
   function renderChrome() {
@@ -181,7 +185,7 @@
     }
 
     topTitle.textContent = getUserDisplayName(state.session);
-    let sub = I18N.tMap('roles', state.session.role);
+    let sub = I18N.tMap('roles', state.session.role) + (isBoth() ? ' + ' + I18N.tMap('roles', 'Cleaning Supervisor') : '');
     if (state.session.role === 'Branch Responsible' && state.session.branches && state.session.branches.length > 0) {
       const bNames = state.session.branches.map((b) => I18N.localizedName(b)).join(' · ');
       const jt = state.session.jobTitle ? ` (${I18N.tMap('jobTitles', state.session.jobTitle)})` : '';
@@ -221,6 +225,7 @@
     if (seesReports || role === 'Finance') {
       navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
     }
+    if (isBoth()) navItems.splice(1, 0, cleaningItem);
     if (role === 'GS Manager') {
       navItems.splice(3, 0, cleaningItem);
       navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
@@ -271,6 +276,7 @@
     state.actionRequiredCount = data.actionRequiredCount || 0;
     if (data.storeActionCount !== undefined) state.storeActionCount = data.storeActionCount || 0;
     if (data.cleaningActionCount !== undefined) state.cleaningActionCount = data.cleaningActionCount || 0;
+    if (data.cleaningToo !== undefined) state.cleaningToo = !!data.cleaningToo;
     state.meta = data.meta || { branches: [], categories: [], technicians: [] };
   }
 
@@ -292,7 +298,7 @@
       state.listIsFiltered = filtered;
       if (!filtered) {
         state.listFetchedAt = Date.now();
-        API.cacheSet('list_' + state.session.userId, { requests: state.requests.slice(0, 150), actionRequiredCount: state.actionRequiredCount, meta: state.meta });
+        API.cacheSet('list_' + state.session.userId, { requests: state.requests.slice(0, 150), actionRequiredCount: state.actionRequiredCount, cleaningToo: state.cleaningToo, meta: state.meta });
       }
       renderChrome();
     } catch (e) {
@@ -323,6 +329,18 @@
   }
 
   // --- Navigation ---
+  /** Opens the cleaning screen, also for a technician who got the second role after signing in. */
+  async function openCleaning() {
+    if (!canClean()) {
+      hydrateRequestsFromCache();
+      state.route = 'home';
+      render();
+      await refreshRequests();
+    }
+    if (canClean()) navigate('cleaning');
+    else render();
+  }
+
   function navigate(route, params = {}) {
     if (isCleaner()) route = 'cleaning';
     state.route = route;
@@ -458,6 +476,8 @@
         pin: state.pinBuffer
       });
       state.session = data.session;
+      state.cleaningToo = !!data.session.cleaningToo;
+      state.cleaningActionCount = 0;
       API.setSession(data.session);
       state.pinBuffer = '';
       state.requests = [];
@@ -588,8 +608,13 @@
       `;
     }
 
+    // Two jobs on one account: both show first, then the technician's screen as usual.
+    const twoJobs = !isBoth() ? '' : `<div class="st-two two-jobs">
+        <button type="button" class="btn btn-primary" data-job="home">🔧 ${esc(I18N.t('maintenanceJob'))}${state.actionRequiredCount ? ` <span class="job-n">${state.actionRequiredCount}</span>` : ''}</button>
+        <button type="button" class="btn btn-outline" data-job="cleaning">🧹 ${esc(I18N.t('cleaningJob'))}${state.cleaningActionCount ? ` <span class="job-n">${state.cleaningActionCount}</span>` : ''}</button>
+      </div>`;
     root.innerHTML = `
-      ${tabsHtml}
+      ${twoJobs}${tabsHtml}
       <div id="home-list">
         ${listToShow.length ? listToShow.map(renderRequestCard).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
@@ -597,6 +622,7 @@
 
     const newBtn = document.getElementById('btn-home-new');
     if (newBtn) newBtn.onclick = () => navigate('new');
+    root.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => navigate(b.dataset.job); });
 
     root.querySelectorAll('.tab-btn').forEach((tb) => {
       tb.onclick = () => {
@@ -1607,6 +1633,7 @@
       return;
     }
     if (isCleaner()) state.route = 'cleaning';
+    if (state.route === 'cleaning' && !canClean()) state.route = 'home';
     if (state.route === 'new') renderNewRequest();
     else if (state.route === 'detail') renderDetail();
     else if (state.route === 'requests') renderRequestsList();
@@ -1794,7 +1821,7 @@
         const m = String(d.url || '').match(/#\/request\/(.+)$/);
         if (m) navigate('detail', { requestId: decodeURIComponent(m[1]) });
         else if (d.url === '#/store') navigate('store');
-        else if (d.url === '#/cleaning' || isCleaner()) navigate('cleaning');
+        else if (d.url === '#/cleaning' || isCleaner()) openCleaning();
         else { refreshRequests().then(render); }
       }
     });
@@ -1810,6 +1837,7 @@
     state.currentDetail = null;
     state.storeActionCount = 0;
     state.cleaningActionCount = 0;
+    state.cleaningToo = false;
     state.route = 'home';
     if (window.FLARE_STORE) window.FLARE_STORE.reset();
     if (window.FLARE_CLEANING) window.FLARE_CLEANING.reset();
@@ -1844,8 +1872,9 @@
       render();
     } else {
       const hash = window.location.hash || '';
-      if (isCleaner() || (hash === '#/cleaning' && state.session.role === 'GS Manager')) {
-        navigate('cleaning');
+      state.cleaningToo = !!state.session.cleaningToo;
+      if (isCleaner() || hash === '#/cleaning') {
+        await openCleaning();
         if (!isCleaner()) refreshRequests();
         syncPushSilently();
         return;
