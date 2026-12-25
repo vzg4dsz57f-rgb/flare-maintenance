@@ -208,6 +208,9 @@ window.FLARE_I18N = {
       delConfirmBtn: 'احذف نهائياً',
       delDone: 'تم حذف الطلبات',
       addUser: '+ إضافة مستخدم',
+      addCleaner: '+ مشرف نظافة',
+      addBuyer: '+ مسؤول مشتريات',
+      pickCleaningBranch: 'اختر فرعاً واحداً على الأقل لمشرف النظافة.',
       addBranch: '+ إضافة فرع',
       addCategory: '+ إضافة تصنيف',
       edit: 'تعديل',
@@ -272,7 +275,8 @@ window.FLARE_I18N = {
         'Engineer': 'مهندس',
         'Finance': 'المدير المالي',
         'Technician Supervisor': 'مراقب فنيين',
-        'Cleaning Supervisor': 'مشرف نظافة'
+        'Cleaning Supervisor': 'مشرف نظافة',
+        'Purchasing Officer': 'مسؤول المشتريات'
       },
       jobTitles: {
         'Branch Manager': 'مدير فرع',
@@ -525,6 +529,9 @@ window.FLARE_I18N = {
       delConfirmBtn: 'Delete permanently',
       delDone: 'Requests deleted',
       addUser: '+ Add User',
+      addCleaner: '+ Cleaning supervisor',
+      addBuyer: '+ Purchasing officer',
+      pickCleaningBranch: 'Choose at least one branch for the cleaning supervisor.',
       addBranch: '+ Add Branch',
       addCategory: '+ Add Category',
       edit: 'Edit',
@@ -589,7 +596,8 @@ window.FLARE_I18N = {
         'Engineer': 'Engineer',
         'Finance': 'Finance',
         'Technician Supervisor': 'Technician Supervisor',
-        'Cleaning Supervisor': 'Cleaning Supervisor'
+        'Cleaning Supervisor': 'Cleaning Supervisor',
+        'Purchasing Officer': 'Purchasing Officer'
       },
       jobTitles: {
         'Branch Manager': 'Branch Manager',

@@ -25,9 +25,15 @@
       board: 'المتابعة', buy: 'كشف الشراء', budgetTab: 'الميزانية', productsTab: 'الأصناف', month: 'الشهر', branch: 'الفرع', count: 'الجرد', order: 'الطلب', yes: 'تم', no: 'لم يتم', notSent: 'لم يُرسل', allBranches: 'كل الفروع', ordered: 'قيمة الطلبات',
       buyNone: 'لا توجد طلبات معتمدة لهذا الشهر.', buyPending: 'طلبات لم تُعتمد بعد ولا تظهر في الكشف', supplier: 'المورد', product: 'الصنف', unit: 'الوحدة', pack: 'التعبئة', qty: 'الكمية', value: 'القيمة', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.',
       year: 'السنة', yearTotal: 'إجمالي السنة', changeTotal: 'تغيير إجمالي السنة', changeTotalHint: 'يُوزع الإجمالي الجديد على كل الفروع والشهور بالنسب الحالية نفسها.', newTotal: 'الإجمالي الجديد (د.ك)', editBranch: 'اختر فرعاً لتعديل ميزانيته', budgetHint: 'اترك الخانة فارغة إذا لم تكن هناك ميزانية لهذا الشهر.', noYear: 'لا توجد ميزانية لهذه السنة بعد. اختر فرعاً وأدخل ميزانيته.',
-      newProduct: '+ صنف جديد', editProduct: 'تعديل الصنف', nameAr: 'الاسم بالعربية', nameEn: 'الاسم بالإنجليزية', section: 'القسم', visible: 'ظاهر في القائمة', hidden: 'مخفي', priceHint: 'السعر الجديد يُحسب في الطلبات القادمة فقط.', refreshed: 'تم تحديث الشاشة.',
+      newProduct: '+ صنف جديد', editProduct: 'تعديل الصنف', nameAr: 'الاسم بالعربية', nameEn: 'الاسم بالإنجليزية', section: 'القسم', visible: 'ظاهر في القائمة', hidden: 'مخفي', refreshed: 'تم تحديث الشاشة.',
+      suppliersTab: 'الموردون', logTab: 'سجل التعديلات', newSupplier: '+ شركة جديدة', editSupplier: 'تعديل الشركة', supplierName: 'اسم الشركة', supplierOn: 'تظهر عند اختيار المورد', supplierProducts: 'صنف', noSupplier: 'بدون مورد',
+      renameHint: 'الاسم الجديد يُكتب على أصناف هذه الشركة كلها.', was: 'كان', editLine: 'تعديل السعر والكمية', editLineHint: 'السعر الجديد يُطبق على طلبات كل الفروع المذكورة هنا.', alsoList: 'استخدم السعر الجديد في قائمة الأصناف أيضاً', wasTotal: 'كان الإجمالي', nowTotal: 'وأصبح',
+      tapEdit: 'اضغط على الصنف لتعديل سعره أو كميته.', lineClosed: 'تم استلام هذا الصنف، ولا يمكن تعديله.', orderNotes: 'ملاحظات الطلبات', buyChanged: 'عدّل مسؤول المشتريات هذا الطلب بعد موافقتك.', seenChange: 'اطلعت على التعديل', changedTag: 'عدّلته المشتريات', priceOrderHint: 'السعر هنا لهذا الطلب فقط. لتغيير سعر الطلبات القادمة عدّله من الأصناف.',
+      reportTab: 'التقرير', priceFrom: 'يبدأ السعر الجديد من تاريخ', priceFromHint: 'الطلبات المرسلة قبل هذا التاريخ تبقى بسعرها القديم.', priceHist: 'تاريخ السعر', fromDay: 'من', changedTo: 'تغير السعر من', willChange: 'سيتغير السعر من', cancelPlan: 'إلغاء', planned: 'لم يبدأ بعد', priceChanges: 'الأسعار التي تغيرت', noPriceChanges: 'لم يتغير أي سعر في هذه الفترة.', period: 'الفترة', bought: 'ما تم اعتماد شرائه', editToday: 'السعر الجديد في قائمة الأصناف يبدأ من اليوم.', oldPrice: 'السعر القديم', newPrice: 'السعر الجديد',
+      logNone: 'لا توجد تعديلات بعد.', from: 'من', to: 'إلى',
+      kinds: { PRICE: 'سعر الصنف', PRICE_CANCELLED: 'إلغاء سعر لم يبدأ', NAME: 'اسم الصنف', SECTION: 'قسم الصنف', UNIT: 'وحدة الصنف', PACK: 'تعبئة الصنف', SUPPLIER: 'مورد الصنف', SHOWN: 'إظهار صنف', HIDDEN: 'إخفاء صنف', NEW_PRODUCT: 'صنف جديد', NEW_SUPPLIER: 'شركة جديدة', SUPPLIER_NAME: 'اسم شركة', SUPPLIER_SHOWN: 'إظهار شركة', SUPPLIER_HIDDEN: 'إخفاء شركة', ORDER_PRICE: 'سعر في طلب', ORDER_QTY: 'كمية في طلب' },
       errors: { CLEAN_QTY_INVALID: 'إحدى الكميات غير صحيحة.', CLEAN_MONTH_INVALID: 'الشهر غير صحيح.', CLEAN_MONTH_CLOSED: 'بدأ شهر طلب جديد. تم تحديث الشاشة.', CLEAN_COUNT_EMPTY: 'اكتب كمية صنف واحد على الأقل.', CLEAN_COUNT_FIRST: 'احفظ الجرد أولاً.', CLEAN_ORDER_LOCKED: 'تم اعتماد طلب هذا الشهر، ولا يمكن تعديله الآن.', CLEAN_ORDER_EMPTY: 'اكتب كمية صنف واحد على الأقل.',
-        CLEAN_ORDER_CHANGED: 'تغير هذا الطلب. تم تحديث الشاشة.', CLEAN_ORDER_NOT_FOUND: 'الطلب غير موجود.', CLEAN_PRODUCT_NOT_FOUND: 'أحد الأصناف لم يعد في القائمة. تم تحديث الشاشة.', CLEAN_PRODUCT_EXISTS: 'هذا الصنف موجود في القائمة.', CLEAN_PRICE_REQUIRED: 'اكتب السعر.', CLEAN_RECEIVED_TOO_MANY: 'الكمية المستلمة أكبر من المعتمدة.', CLEAN_NO_BUDGET: 'لا توجد ميزانية لهذه السنة بعد.' }
+        CLEAN_ORDER_CHANGED: 'تغير هذا الطلب. تم تحديث الشاشة.', CLEAN_ORDER_NOT_FOUND: 'الطلب غير موجود.', CLEAN_PRODUCT_NOT_FOUND: 'أحد الأصناف لم يعد في القائمة. تم تحديث الشاشة.', CLEAN_PRODUCT_EXISTS: 'هذا الصنف موجود في القائمة.', CLEAN_PRICE_REQUIRED: 'اكتب السعر.', CLEAN_RECEIVED_TOO_MANY: 'الكمية المستلمة أكبر من المعتمدة.', CLEAN_NO_BUDGET: 'لا توجد ميزانية لهذه السنة بعد.', CLEAN_SUPPLIER_NAME: 'اكتب اسم الشركة.', CLEAN_DATE_INVALID: 'التاريخ غير صحيح.', CLEAN_DATE_PAST: 'اختر تاريخ اليوم أو بعده، حتى تبقى الطلبات السابقة بأسعارها.', CLEAN_ORDER_OLD: 'انتهى شهر هذا الطلب، ولا يمكن تعديل أسعاره أو كمياته.', CLEAN_PRICE_STARTED: 'بدأ هذا السعر بالفعل. حدّث الشاشة.', CLEAN_SUPPLIER_EXISTS: 'هذه الشركة موجودة في القائمة.', CLEAN_SUPPLIER_NOT_FOUND: 'الشركة غير موجودة. حدّث الشاشة.' }
     },
     en: {
       title: 'Cleaning supplies', refresh: 'Refresh', cancel: 'Cancel', close: 'Close', save: 'Save', saved: 'Saved', all: 'All', search: 'Search for an item', back: 'Back', total: 'Total', excel: 'Excel', done: 'Done', cur: 'KWD',
@@ -43,9 +49,15 @@
       board: 'Follow-up', buy: 'Purchase list', budgetTab: 'Budget', productsTab: 'Items', month: 'Month', branch: 'Branch', count: 'Count', order: 'Order', yes: 'Done', no: 'Not done', notSent: 'Not sent', allBranches: 'All branches', ordered: 'Value of orders',
       buyNone: 'No approved orders for this month.', buyPending: 'orders are not approved yet and are not in this list', supplier: 'Supplier', product: 'Item', unit: 'Unit', pack: 'Pack', qty: 'Quantity', value: 'Value', excelFail: 'Could not prepare the Excel file. Check the internet connection.',
       year: 'Year', yearTotal: 'Year total', changeTotal: 'Change the year total', changeTotalHint: 'The new total is spread over all branches and months in the same shares as now.', newTotal: 'New total (KWD)', editBranch: 'Choose a branch to edit its budget', budgetHint: 'Leave a box empty if there is no budget for that month.', noYear: 'No budget for this year yet. Choose a branch and enter its budget.',
-      newProduct: '+ New item', editProduct: 'Edit item', nameAr: 'Name in Arabic', nameEn: 'Name in English', section: 'Section', visible: 'Shown in the list', hidden: 'Hidden', priceHint: 'A new price counts only for coming orders.', refreshed: 'The screen was refreshed.',
+      newProduct: '+ New item', editProduct: 'Edit item', nameAr: 'Name in Arabic', nameEn: 'Name in English', section: 'Section', visible: 'Shown in the list', hidden: 'Hidden', refreshed: 'The screen was refreshed.',
+      suppliersTab: 'Suppliers', logTab: 'Change log', newSupplier: '+ New company', editSupplier: 'Edit company', supplierName: 'Company name', supplierOn: 'Shown when choosing a supplier', supplierProducts: 'items', noSupplier: 'No supplier',
+      renameHint: 'The new name is written on all items of this company.', was: 'was', editLine: 'Change price and quantity', editLineHint: 'The new price goes on the orders of all branches shown here.', alsoList: 'Use the new price in the item list too', wasTotal: 'The total was', nowTotal: 'and is now',
+      tapEdit: 'Tap an item to change its price or quantity.', lineClosed: 'This item was received and can no longer be changed.', orderNotes: 'Order notes', buyChanged: 'Purchasing changed this order after you approved it.', seenChange: 'I have seen the change', changedTag: 'Changed by purchasing', priceOrderHint: 'The price here is for this order only. To change it for coming orders, edit it in Items.',
+      reportTab: 'Report', priceFrom: 'The new price starts on', priceFromHint: 'Orders sent before this date keep the old price.', priceHist: 'Price history', fromDay: 'From', changedTo: 'Price changed from', willChange: 'Price will change from', cancelPlan: 'Cancel', planned: 'Not started yet', priceChanges: 'Prices that changed', noPriceChanges: 'No price changed in this period.', period: 'Period', bought: 'Approved purchases', editToday: 'The new price in the item list starts today.', oldPrice: 'Old price', newPrice: 'New price',
+      logNone: 'No changes yet.', from: 'from', to: 'to',
+      kinds: { PRICE: 'Item price', PRICE_CANCELLED: 'Planned price cancelled', NAME: 'Item name', SECTION: 'Item section', UNIT: 'Item unit', PACK: 'Item pack', SUPPLIER: 'Item supplier', SHOWN: 'Item shown', HIDDEN: 'Item hidden', NEW_PRODUCT: 'New item', NEW_SUPPLIER: 'New company', SUPPLIER_NAME: 'Company name', SUPPLIER_SHOWN: 'Company shown', SUPPLIER_HIDDEN: 'Company hidden', ORDER_PRICE: 'Price in an order', ORDER_QTY: 'Quantity in an order' },
       errors: { CLEAN_QTY_INVALID: 'One of the quantities is not valid.', CLEAN_MONTH_INVALID: 'The month is not valid.', CLEAN_MONTH_CLOSED: 'A new order month has started. The screen was refreshed.', CLEAN_COUNT_EMPTY: 'Enter a quantity for at least one item.', CLEAN_COUNT_FIRST: 'Save the count first.', CLEAN_ORDER_LOCKED: 'This month\'s order is approved and can no longer be changed.', CLEAN_ORDER_EMPTY: 'Enter a quantity for at least one item.',
-        CLEAN_ORDER_CHANGED: 'This order has changed. The screen was refreshed.', CLEAN_ORDER_NOT_FOUND: 'Order not found.', CLEAN_PRODUCT_NOT_FOUND: 'One of the items is no longer in the list. The screen was refreshed.', CLEAN_PRODUCT_EXISTS: 'This item is already in the list.', CLEAN_PRICE_REQUIRED: 'Enter the price.', CLEAN_RECEIVED_TOO_MANY: 'The received quantity is more than approved.', CLEAN_NO_BUDGET: 'No budget for this year yet.' }
+        CLEAN_ORDER_CHANGED: 'This order has changed. The screen was refreshed.', CLEAN_ORDER_NOT_FOUND: 'Order not found.', CLEAN_PRODUCT_NOT_FOUND: 'One of the items is no longer in the list. The screen was refreshed.', CLEAN_PRODUCT_EXISTS: 'This item is already in the list.', CLEAN_PRICE_REQUIRED: 'Enter the price.', CLEAN_RECEIVED_TOO_MANY: 'The received quantity is more than approved.', CLEAN_NO_BUDGET: 'No budget for this year yet.', CLEAN_SUPPLIER_NAME: 'Enter the company name.', CLEAN_DATE_INVALID: 'The date is not valid.', CLEAN_DATE_PAST: 'Choose today or a later date, so earlier orders keep their prices.', CLEAN_ORDER_OLD: 'The month of this order has ended. Its prices and quantities can no longer be changed.', CLEAN_PRICE_STARTED: 'This price has already started. Refresh the screen.', CLEAN_SUPPLIER_EXISTS: 'This company is already in the list.', CLEAN_SUPPLIER_NOT_FOUND: 'Company not found. Refresh the screen.' }
     }
   };
   ['ar', 'en'].forEach((l) => { Object.keys(TX[l].errors).forEach((k) => { I18N.dict[l].errors[k] = TX[l].errors[k]; }); });
@@ -58,7 +70,9 @@
   const SECTIONS = ['CLIENT', 'CLEANING'];
 
   // ---------------------------------------------------------------- state and small helpers
-  const fresh = () => ({ data: null, cycle: '', tab: 'board', branchId: '', mode: 'home', sec: 'CLIENT', search: '', draft: null, busy: false, year: 0, budget: null, budBranch: '', pSec: '', pSearch: '' });
+  const fresh = () => ({ data: null, cycle: '', tab: 'board', branchId: '', mode: 'home', sec: 'CLIENT', search: '', draft: null, busy: false, year: 0, budget: null, budBranch: '', pSec: '', pSearch: '', log: null });
+  const ARR = () => (I18N.lang === 'ar' ? '←' : '→');
+  const isMgr = () => st.data.isGS || st.data.isBuyer;
   let st = fresh();
   const root = () => document.getElementById('app-root');
   const $ = (id) => document.getElementById(id);
@@ -114,7 +128,7 @@
     if (who !== uid() || want !== st.cycle) return;
     st.data = data;
     if (data.cycle === data.currentCycle) API.cacheSet('clean_' + who, data);
-    if (!data.isGS && !branch()) st.branchId = data.branches.length ? data.branches[0].branchId : '';
+    if (!isMgr() && !branch()) st.branchId = data.branches.length ? data.branches[0].branchId : '';
     if (data.isGS && st.branchId && !branch()) st.branchId = '';
     APP.state.cleaningActionCount = data.actionCount || 0;
     APP.renderChrome();
@@ -124,7 +138,7 @@
     if (!APP.state.session) return;
     if (!st.data) {
       st.data = API.cacheGet('clean_' + uid());
-      if (st.data && !st.data.isGS && st.data.branches.length) st.branchId = st.data.branches[0].branchId;
+      if (st.data && !isMgr() && st.data.branches.length) st.branchId = st.data.branches[0].branchId;
     }
     render();
     try { await fetchData(); } catch (e) {
@@ -134,6 +148,7 @@
     // Never redraw under someone who is typing quantities.
     if (st.mode === 'home') render();
     if (st.data && st.data.isGS && st.tab === 'budget' && !st.branchId) loadBudget();
+    if (st.data && isMgr() && st.tab === 'log' && !st.branchId) loadLog();
   }
 
   // ---------------------------------------------------------------- screen
@@ -142,7 +157,9 @@
     const d = st.data;
     if (!d) { root().innerHTML = empty(I18N.t('loading')); return; }
     const inBranch = !!st.branchId && !!branch();
-    const tabs = d.isGS && !inBranch ? [['board', T('board')], ['buy', T('buy')], ['budget', T('budgetTab')], ['products', T('productsTab')]] : [];
+    const shared = [['products', T('productsTab')], ['suppliers', T('suppliersTab')], ['log', T('logTab')]];
+    if (d.isBuyer && ['board', 'budget', 'report'].includes(st.tab)) st.tab = 'buy';
+    const tabs = !isMgr() || inBranch ? [] : (d.isGS ? [['board', T('board')], ['buy', T('buy')], ['budget', T('budgetTab')], ['report', T('reportTab')]] : [['buy', T('buy')]]).concat(shared);
     root().innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
         <h2 class="page-title">${esc(T('title'))}</h2>
@@ -152,9 +169,12 @@
       <div id="cl-body"></div>`;
     if ($('cl-refresh')) $('cl-refresh').onclick = load;
     if ($('cl-back')) $('cl-back').onclick = () => { if (st.mode !== 'home') st.mode = 'home'; else st.branchId = ''; st.search = ''; render(); };
-    root().querySelectorAll('[data-cl-tab]').forEach((b) => { b.onclick = () => { st.tab = b.dataset.clTab; render(); if (st.tab === 'budget') loadBudget(); }; });
-    if (d.isGS && !inBranch) {
+    root().querySelectorAll('[data-cl-tab]').forEach((b) => { b.onclick = () => { st.tab = b.dataset.clTab; render(); if (st.tab === 'budget') loadBudget(); if (st.tab === 'log') loadLog(); }; });
+    if (isMgr() && !inBranch) {
       if (st.tab === 'buy') renderBuy();
+      else if (st.tab === 'suppliers') renderSuppliers();
+      else if (st.tab === 'log') renderLog();
+      else if (st.tab === 'report') renderReport();
       else if (st.tab === 'budget') renderBudget();
       else if (st.tab === 'products') renderProducts();
       else renderBoard();
@@ -188,17 +208,31 @@
         const extra = [];
         if (it.approved !== null && it.approved !== it.qty) extra.push(`${esc(T('asked'))} ${it.qty}`);
         if (it.received !== null && it.received !== it.approved) extra.push(`${esc(T('approvedQty'))} ${it.approved}`);
+        if (it.okQty !== null && it.okQty !== undefined && it.okQty !== it.approved) extra.push(`<span class="cl-chg">${esc(T('qty'))}: ${esc(T('was'))} ${it.okQty}</span>`);
+        if (it.okPrice !== null && it.okPrice !== undefined && it.okPrice !== it.price) extra.push(`<span class="cl-chg">${esc(T('price'))}: ${esc(T('was'))} ${it.okPrice}</span>`);
         const q = lineQty(it);
         return `<div class="list-row"><span>${esc(nm(p))}${extra.length ? `<div class="muted-sm">${extra.join(' · ')}</div>` : ''}</span><span class="st-nw"><strong>${q}</strong> ${esc(TM('units', p.unit))} · ${esc(money(q * it.price))}</span></div>`;
       }).join('')}</div>`;
     }).join('');
   }
 
+  const dayText = (d) => `\u2066${d.split('-').reverse().join('/')}\u2069`;
+  /** Orders for a month are sent from the 25th before it to the 24th. */
+  const windowOf = (c) => { const p = cyc(c); const two = (n) => String(n).padStart(2, '0'); const b = p.m === 1 ? { y: p.y - 1, m: 12 } : { y: p.y, m: p.m - 1 }; return { a: `${b.y}-${two(b.m)}-25`, z: `${p.y}-${two(p.m)}-24` }; };
+  const pricesIn = (c) => { const w = windowOf(c); return (st.data.prices || []).filter((x) => x.day >= w.a && x.day <= w.z); };
+  /** "Price changed from 26/12/2026: 6 to 6.5" for the open month, and a price that has not started yet. */
+  function priceNote(id) {
+    const now = pricesIn(st.data.cycle).filter((x) => x.productId === id && !x.planned).slice(-1);
+    const next = (st.data.prices || []).filter((x) => x.productId === id && x.planned).slice(0, 1);
+    return now.concat(next).map((x) => `<div class="cl-chg cl-day">${esc(T(x.planned ? 'willChange' : 'changedTo'))} ${dayText(x.day)}: ${x.from} ${ARR()} ${x.to}</div>`).join('');
+  }
+  const sumOf = (t) => r3(t.CLIENT + t.CLEANING);
   function orderCard(o, budget) {
     const sheet = !o.createdByUserId;
     return `<div class="st-order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(T('orderFor'))} ${esc(cycName(o.cycle))}</strong>${badge(o.status)}</div>
       <div class="muted-sm">${sheet ? esc(T('fromSheet')) : `${esc(o.orderId)} · ${esc(T('by'))} ${esc(nmB(o, 'createdByName'))} · ${esc(APP.formatDateShort(o.createdAt))}`}</div>
       ${budget ? bars(o.totals, budget) : `<div class="muted-sm">${SECTIONS.map((s) => `${esc(TM('sec', s))}: ${esc(money(o.totals[s]))}`).join(' · ')}</div>`}
+      ${o.changedFrom ? `<div class="alert alert-warning" style="margin:8px 0 0;">${esc(T('buyChanged'))}<div><strong>${esc(T('wasTotal'))} ${esc(money(sumOf(o.changedFrom)))} ${esc(T('nowTotal'))} ${esc(money(sumOf(o.totals)))}</strong></div></div>` : ''}
       ${o.note ? `<div class="muted-sm">📝 ${esc(o.note)}</div>` : ''}
       ${o.decisionNote ? `<div class="alert ${o.status === 'Returned' ? 'alert-warning' : 'alert-info'}" style="margin:8px 0 0;">${esc(o.decisionNote)}</div>` : ''}
       <details class="rep-more" style="margin:8px 0 0;" ${budget ? 'open' : ''}><summary><span>${esc(T('order'))}</span><span class="rep-more-n">${o.items.length} ${esc(T('items'))}</span></summary><div class="rep-more-body">${orderLines(o)}</div></details>
@@ -222,7 +256,8 @@
         ${o ? orderCard(o, b.budget) : (b.count ? bars({}, b.budget) : `${bars({}, b.budget)}<div class="muted-sm">🔒 ${esc(T('orderAfter'))}</div>`)}
         ${canWork && b.count && !(d.isGS && o && o.status === 'Pending') ? `<button id="cl-order" class="btn ${o && o.status === 'Pending' ? 'btn-outline' : 'btn-primary btn-big-cta'} btn-block" style="margin-top:10px;" type="button">${esc(T(o ? 'orderEdit' : 'orderStart'))}</button>` : ''}
         ${d.isGS && o && o.status === 'Pending' ? `<button id="cl-review" class="btn btn-success btn-block btn-big-cta" style="margin-top:10px;" type="button">${esc(T('approve'))}</button><button id="cl-return" class="btn btn-outline btn-block" style="margin-top:8px;" type="button">${esc(T('ret'))}</button>` : ''}
-        ${o && o.status === 'Approved' ? `<button id="cl-receive" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('receive'))}</button>${d.isGS ? `<button id="cl-review" class="btn btn-outline btn-block" style="margin-top:8px;" type="button">${esc(T('fixApproved'))}</button>` : ''}` : ''}</div>
+        ${d.isGS && o && o.changedFrom ? `<button id="cl-seen" class="btn btn-primary btn-block" style="margin-top:10px;" type="button" data-busy>${esc(T('seenChange'))}</button>` : ''}
+      ${o && o.status === 'Approved' ? `<button id="cl-receive" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('receive'))}</button>${d.isGS ? `<button id="cl-review" class="btn btn-outline btn-block" style="margin-top:8px;" type="button">${esc(T('fixApproved'))}</button>` : ''}` : ''}</div>
       ${hist.length ? `<div class="card"><h3 class="card-title">${esc(T('history'))}</h3>${hist.map((h) => orderCard(h, null)).join('')}</div>` : ''}`;
     root().querySelectorAll('[data-cl-b]').forEach((x) => { x.onclick = () => { st.branchId = x.dataset.clB; render(); }; });
     const on = (id, fn) => { if ($(id)) $(id).onclick = fn; };
@@ -231,6 +266,7 @@
     on('cl-review', () => openMode('review'));
     on('cl-return', () => APP.openReasonModal(T('ret'), true, async (note) => { const r = await run('cleaningDecide', { orderId: o.orderId, decision: 'return', seen: o.updatedAt, note }, T('done')); APP.closeModal(); if (r) load(); }));
     on('cl-receive', openReceive);
+    on('cl-seen', async () => { if (await run('cleaningSeen', { orderId: o.orderId, seen: o.updatedAt }, T('done'))) load(); });
   }
 
   function openMode(mode) {
@@ -239,8 +275,8 @@
     st.search = '';
     st.sec = 'CLIENT';
     if (mode === 'review') {
-      st.draft = { items: {} };
-      b.order.items.forEach((it) => { st.draft.items[it.productId] = it.approved === null ? it.qty : it.approved; });
+      st.draft = { items: {}, prices: {} };
+      b.order.items.forEach((it) => { st.draft.items[it.productId] = it.approved === null ? it.qty : it.approved; st.draft.prices[it.productId] = it.price; });
       if (!b.order.items.some((it) => it.section === 'CLIENT')) st.sec = 'CLEANING';
     } else {
       st.draft = API.cacheGet(draftKey(mode));
@@ -310,7 +346,7 @@
   };
 
   /** Rows with a quantity stepper, stock and last month's use. Used by the order and by the approval. */
-  function drawQtyRows(list, b, priceOf, onChange, askedOf) {
+  function drawQtyRows(list, b, priceOf, onChange, askedOf, priceEdit) {
     const el = $('cl-list');
     const u = b.used || {};
     el.innerHTML = list.length ? list.map((p) => {
@@ -322,7 +358,7 @@
       if (x && x.used !== null && x.used >= 0) facts.push(`${esc(T('used'))}: <strong>${x.used}</strong>`);
       if (askedOf) facts.push(`${esc(T('asked'))}: <strong>${askedOf(id)}</strong>`);
       const q = num(st.draft.items[id]);
-      return `<div class="st-line"><div class="st-line-main"><strong>${esc(nm(p))}</strong><div class="muted-sm">${unitText(p)} · ${esc(money(priceOf(id).price))}</div>${facts.length ? `<div class="muted-sm">${facts.join(' · ')}</div>` : ''}${x && x.used !== null && x.used < 0 ? `<div class="muted-sm" style="color:var(--danger);">${esc(T('recheck'))}</div>` : ''}</div>
+      return `<div class="st-line"><div class="st-line-main"><strong>${esc(nm(p))}</strong><div class="muted-sm">${unitText(p)}${priceEdit ? '' : ` · ${esc(money(priceOf(id).price))}`}</div>${facts.length ? `<div class="muted-sm">${facts.join(' · ')}</div>` : ''}${priceNote(id)}${x && x.used !== null && x.used < 0 ? `<div class="muted-sm" style="color:var(--danger);">${esc(T('recheck'))}</div>` : ''}${priceEdit ? `<label class="cl-pr">${esc(T('price'))} <input id="op-${id}" class="form-control" inputmode="decimal" autocomplete="off" dir="ltr" value="${esc(st.draft.prices[id])}" data-op="${id}" /> ${esc(T('cur'))}</label>` : ''}</div>
         <div class="cl-order-qty"><div class="st-step"><button type="button" class="btn btn-outline btn-sm" data-dec="${id}" aria-label="-">−</button><input id="oq-${id}" class="form-control" inputmode="decimal" autocomplete="off" aria-label="${esc(nm(p))}" value="${q || ''}" placeholder="0" data-oq="${id}" /><button type="button" class="btn btn-outline btn-sm" data-inc="${id}" aria-label="+">+</button></div><div class="cl-line-total" data-lt="${id}">${q ? esc(money(q * priceOf(id).price)) : ''}</div></div></div>`;
     }).join('') : `<div class="muted-sm" style="padding:10px 0;">${esc(T('noItems'))}</div>`;
     const set = (id, v) => {
@@ -340,6 +376,7 @@
       i.onchange = () => set(i.dataset.oq, num(i.value));
       i.onfocus = () => i.select();
     });
+    el.querySelectorAll('[data-op]').forEach((i) => { i.oninput = () => { st.draft.prices[i.dataset.op] = num(i.value); live(i.dataset.op); }; i.onchange = () => { i.value = clean(i.value); }; i.onfocus = () => i.select(); });
     el.querySelectorAll('[data-dec]').forEach((x) => { x.onclick = () => set(x.dataset.dec, num(st.draft.items[x.dataset.dec]) - stepOf(byId(x.dataset.dec))); });
     el.querySelectorAll('[data-inc]').forEach((x) => { x.onclick = () => set(x.dataset.inc, num(st.draft.items[x.dataset.inc]) + stepOf(byId(x.dataset.inc))); });
   }
@@ -396,22 +433,23 @@
     if (!o) { st.mode = 'home'; render(); return; }
     const line = {};
     o.items.forEach((it) => { line[it.productId] = it; });
-    const priceOf = (id) => line[id];
+    const priceOf = (id) => ({ section: line[id].section, price: num(st.draft.prices[id]) });
     const all = o.items.map((it) => Object.assign({}, byId(it.productId), { section: it.section }));
-    $('cl-body').innerHTML = `<div class="muted-sm" style="margin-bottom:6px;font-size:14px;"><strong>${esc(nm(b))}</strong> · ${esc(o.orderId)} · ${esc(nmB(o, 'createdByName'))}</div><div id="cl-bars" class="cl-sticky"></div>${b.usedFromPurchases ? `<div class="muted-sm" style="margin:0 0 8px;">${esc(T('usedNote'))}</div>` : ''}${secTabs(true)}
+    $('cl-body').innerHTML = `<div class="muted-sm" style="margin-bottom:6px;font-size:14px;"><strong>${esc(nm(b))}</strong> · ${esc(o.orderId)} · ${esc(nmB(o, 'createdByName'))}</div><div id="cl-bars" class="cl-sticky"></div>${b.usedFromPurchases ? `<div class="muted-sm" style="margin:0 0 8px;">${esc(T('usedNote'))}</div>` : ''}<div class="muted-sm" style="margin:0 0 8px;">${esc(T('priceOrderHint'))}</div>${secTabs(true)}
       <div class="card" id="cl-list" style="padding-top:4px;"></div>${o.note ? `<div class="alert alert-info">📝 ${esc(o.note)}</div>` : ''}
       <div class="st-cartbar"><button id="cl-ok2" class="btn btn-success btn-block btn-big-cta" type="button" data-busy>${esc(T(o.status === 'Pending' ? 'approve' : 'saveApproved'))}</button></div>`;
     const sync = () => {
       $('cl-bars').innerHTML = bars(totalsOf(st.draft.items, priceOf), b.budget);
       SECTIONS.forEach((s) => { root().querySelector(`[data-cl-n="${s}"]`).textContent = `(${all.filter((p) => p.section === s).length})`; });
     };
-    const draw = () => { drawQtyRows(visible(all), b, priceOf, sync, (id) => line[id].qty); sync(); };
+    const draw = () => { drawQtyRows(visible(all), b, priceOf, sync, (id) => line[id].qty, true); sync(); };
     wireSecTabs(draw);
     draw();
     $('cl-ok2').onclick = async () => {
       const approved = {};
-      all.forEach((p) => { approved[p.productId] = num(st.draft.items[p.productId]); });
-      const r = await run('cleaningDecide', { orderId: o.orderId, decision: 'approve', seen: o.updatedAt, approved }, T('done'));
+      const prices = {};
+      all.forEach((p) => { const id = p.productId; approved[id] = num(st.draft.items[id]); if (num(st.draft.prices[id]) !== line[id].price) prices[id] = num(st.draft.prices[id]); });
+      const r = await run('cleaningDecide', { orderId: o.orderId, decision: 'approve', seen: o.updatedAt, approved, prices }, T('done'));
       if (!r) return;
       st.mode = 'home';
       load();
@@ -444,12 +482,12 @@
     const d = st.data;
     // A branch without a budget, a count or an order has nothing to follow (the kitchen, for now).
     const list = d.branches.filter((b) => b.budget.CLIENT !== null || b.budget.CLEANING !== null || b.count || b.order);
-    const rank = (b) => (b.order && b.order.status === 'Pending' ? 0 : 1);
+    const rank = (b) => (b.order && (b.order.status === 'Pending' || b.order.changedFrom) ? 0 : 1);
     const sum = { t: { CLIENT: 0, CLEANING: 0 }, b: { CLIENT: null, CLEANING: null } };
     list.forEach((b) => SECTIONS.forEach((s) => { if (b.order && b.order.status !== 'Returned') sum.t[s] += b.order.totals[s]; if (b.budget[s] !== null) sum.b[s] = (sum.b[s] || 0) + b.budget[s]; }));
     $('cl-body').innerHTML = `${monthPicker()}<div class="card"><h3 class="card-title">${esc(T('allBranches'))}</h3>${bars(sum.t, sum.b)}</div>
       ${list.slice().sort((a, b) => rank(a) - rank(b)).map((b) => `<button type="button" class="card cl-branch" data-cl-open="${esc(b.branchId)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(nm(b))}</strong>${b.order ? badge(b.order.status) : `<span class="muted-sm">${esc(T('order'))}: ${esc(T('notSent'))}</span>`}</div>
-        <div class="muted-sm">${esc(T('count'))}: ${b.count ? `✅ ${esc(APP.formatDateShort(b.count.updatedAt))}` : esc(T('no'))}</div>${bars(b.order ? b.order.totals : {}, b.budget)}</button>`).join('')}`;
+        <div class="muted-sm">${esc(T('count'))}: ${b.count ? `✅ ${esc(APP.formatDateShort(b.count.updatedAt))}` : esc(T('no'))}</div>${b.order && b.order.changedFrom ? `<div class="cl-chg" style="font-size:12.5px;">⚠️ ${esc(T('changedTag'))}: ${esc(money(sumOf(b.order.changedFrom)))} ${ARR()} ${esc(money(sumOf(b.order.totals)))}</div>` : ''}${bars(b.order ? b.order.totals : {}, b.budget)}</button>`).join('')}`;
     wireMonth();
     root().querySelectorAll('[data-cl-open]').forEach((x) => { x.onclick = () => { st.branchId = x.dataset.clOpen; st.mode = 'home'; render(); window.scrollTo(0, 0); }; });
   }
@@ -463,15 +501,20 @@
       brs.push(b);
       b.order.items.forEach((it) => {
         const q = it.approved === null ? it.qty : it.approved;
-        if (!q) return;
+        // A line purchasing set to zero stays in the list, so it can be brought back.
+        const cut = it.okQty !== null && it.okQty !== undefined;
+        if (!q && !cut) return;
         const sup = it.supplier || '—';
         if (!by[sup]) by[sup] = {};
         const key = it.productId + '|' + it.price;
-        if (!by[sup][key]) by[sup][key] = { p: byId(it.productId), price: it.price, qty: 0, value: 0, branches: {} };
+        if (!by[sup][key]) by[sup][key] = { p: byId(it.productId), price: it.price, qty: 0, value: 0, branches: {}, orders: [], was: {}, wasPrice: null };
         const row = by[sup][key];
         row.qty = r3(row.qty + q);
         row.value = r3(row.value + q * it.price);
         row.branches[b.branchId] = q;
+        if (cut && it.okQty !== q) row.was[b.branchId] = it.okQty;
+        if (it.okPrice !== null && it.okPrice !== undefined && it.okPrice !== it.price) row.wasPrice = it.okPrice;
+        if (b.order.status === 'Approved') row.orders.push({ orderId: b.order.orderId, seen: b.order.updatedAt, branch: b, qty: q });
       });
     });
     const suppliers = Object.keys(by).sort().map((s) => {
@@ -484,14 +527,105 @@
   function renderBuy() {
     const d = st.data;
     const list = purchase(d);
-    const waiting = d.branches.filter((b) => b.order && b.order.status === 'Pending');
+    const waiting = d.branches.filter((b) => b.waiting || (b.order && b.order.status === 'Pending'));
+    const notes = list.branches.filter((b) => b.order.note);
+    const rows = [];
     $('cl-body').innerHTML = `${monthPicker()}
       ${waiting.length ? `<div class="alert alert-warning">${waiting.length} ${esc(T('buyPending'))}: ${waiting.map((b) => esc(nm(b))).join('، ')}</div>` : ''}
-      ${list.suppliers.length ? `<div class="card"><div class="list-row"><span>${esc(T('total'))}</span><strong>${esc(money(list.total))}</strong></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button></div>
+      ${list.suppliers.length ? `<div class="card"><div class="list-row"><span>${esc(T('total'))}</span><strong>${esc(money(list.total))}</strong></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button><div class="muted-sm" style="margin-top:8px;">${esc(T('tapEdit'))}</div></div>
+      ${notes.length ? `<div class="card"><h3 class="card-title">${esc(T('orderNotes'))}</h3>${notes.map((b) => `<div class="muted-sm">📝 <strong>${esc(nm(b))}</strong>: ${esc(b.order.note)}</div>`).join('')}</div>` : ''}
       ${list.suppliers.map((s) => `<div class="card"><h3 class="card-title">${esc(s.supplier)} · ${esc(money(s.total))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('qty'))}</th><th>${esc(T('price'))}</th><th>${esc(T('value'))}</th>${list.branches.map((b) => `<th>${esc(nm(b))}</th>`).join('')}</tr></thead><tbody>
-        ${s.rows.map((r) => `<tr><td class="st-wide">${esc(nm(r.p))}<div class="muted-sm">${unitText(r.p)}</div></td><td class="st-nw"><strong>${r.qty}</strong> ${esc(TM('units', r.p.unit))}</td><td>${r.price}</td><td class="st-nw">${r.value}</td>${list.branches.map((b) => `<td>${r.branches[b.branchId] || '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}` : empty(T('buyNone'))}`;
+        ${s.rows.map((r) => `<tr data-cl-row="${rows.push(r) - 1}" style="cursor:pointer;"><td class="st-wide"><button type="button" class="cl-link">✏️ ${esc(nm(r.p))}</button><div class="muted-sm">${unitText(r.p)}</div>${priceNote(r.p.productId)}</td><td class="st-nw"><strong>${r.qty}</strong> ${esc(TM('units', r.p.unit))}</td><td>${r.price}${r.wasPrice !== null ? `<div class="cl-chg">${esc(T('was'))} ${r.wasPrice}</div>` : ''}</td><td class="st-nw">${r.value}</td>${list.branches.map((b) => `<td>${r.branches[b.branchId] || (r.was[b.branchId] !== undefined ? 0 : '—')}${r.was[b.branchId] !== undefined ? `<div class="cl-chg">${esc(T('was'))} ${r.was[b.branchId]}</div>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}` : empty(T('buyNone'))}`;
     wireMonth();
     if ($('cl-excel')) $('cl-excel').onclick = exportExcel;
+    root().querySelectorAll('[data-cl-row]').forEach((x) => { x.onclick = () => openBuyEdit(rows[Number(x.dataset.clRow)], list.total); });
+  }
+
+  const reloadHere = async () => { APP.closeModal(); const y = window.scrollY; await load(); window.scrollTo(0, y); };
+
+  /** One item of the purchase list: its price for all branches that wait for it, and the quantity of each branch. */
+  function openBuyEdit(row, total) {
+    if (!row.orders.length) { APP.showToast(T('lineClosed')); return; }
+    const p = row.p;
+    APP.openModal(`<h3 class="card-title">${esc(T('editLine'))}</h3><div style="margin-bottom:8px;"><strong>${esc(nm(p))}</strong><div class="muted-sm">${unitText(p)}</div></div>
+      <div class="form-group"><label class="form-label" for="be-price">${esc(T('price'))} (${esc(T('cur'))})</label><input id="be-price" class="form-control" inputmode="decimal" dir="ltr" value="${row.price}" /></div>
+      ${row.orders.length > 1 ? `<div class="muted-sm" style="margin-bottom:8px;">${esc(T('editLineHint'))}</div>` : ''}
+      ${row.orders.map((o) => `<div class="st-line"><label class="st-line-main" for="be-${o.orderId}"><strong>${esc(nm(o.branch))}</strong></label><input id="be-${o.orderId}" class="form-control cl-qty" inputmode="decimal" data-be="${o.orderId}" value="${o.qty}" /></div>`).join('')}
+      <label class="check-row" style="margin-top:10px;"><input id="be-list" type="checkbox" checked /> ${esc(T('alsoList'))}</label><div class="muted-sm" style="margin:-4px 0 8px;">${esc(T('editToday'))}</div>
+      <div class="muted-sm" id="be-sum"></div>${footer('cl-ok', T('save'))}`);
+    wireClose();
+    const sync = () => {
+      const open = row.orders.reduce((a, o) => a + o.qty, 0);
+      const now = row.orders.reduce((a, o) => a + num($('be-' + o.orderId).value), 0) * num($('be-price').value);
+      $('be-sum').innerHTML = `${esc(T('total'))}: ${esc(money(total))} ${ARR()} <strong>${esc(money(total - open * row.price + now))}</strong>`;
+    };
+    [$('be-price')].concat(row.orders.map((o) => $('be-' + o.orderId))).forEach((i) => { i.oninput = sync; i.onfocus = () => i.select(); });
+    sync();
+    $('cl-ok').onclick = async () => {
+      const r = await run('cleaningEditBuy', { cycle: st.data.cycle, productId: p.productId, oldPrice: row.price, price: clean($('be-price').value), updateList: $('be-list').checked && num($('be-price').value) !== row.price, orders: row.orders.map((o) => ({ orderId: o.orderId, seen: o.seen, qty: clean($('be-' + o.orderId).value) })) }, T('saved'));
+      if (r) reloadHere();
+    };
+  }
+
+  // ---------------------------------------------------------------- GS manager: the month's report
+  const changesTable = (list) => (list.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('fromDay'))}</th><th>${esc(T('oldPrice'))}</th><th>${esc(T('newPrice'))}</th><th>${esc(T('by'))}</th></tr></thead><tbody>${list.map((x) => `<tr><td class="st-wide">${esc(nm(byId(x.productId)))}</td><td class="st-nw">${dayText(x.day)}${x.planned ? `<div class="muted-sm">${esc(T('planned'))}</div>` : ''}</td><td>${x.from}</td><td><strong>${x.to}</strong></td><td>${esc(nmB(x, 'byName'))}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T('noPriceChanges'))}</div>`);
+  function renderReport() {
+    const d = st.data;
+    const list = purchase(d);
+    const w = windowOf(d.cycle);
+    const zero = () => ({ CLIENT: 0, CLEANING: 0 });
+    const sum = zero();
+    const bud = { CLIENT: null, CLEANING: null };
+    d.branches.forEach((b) => SECTIONS.forEach((s) => { if (b.budget[s] !== null) bud[s] = (bud[s] || 0) + b.budget[s]; }));
+    list.branches.forEach((b) => SECTIONS.forEach((s) => { sum[s] += b.order.totals[s]; }));
+    const budOf = (b) => (b.budget.CLIENT === null && b.budget.CLEANING === null ? null : (b.budget.CLIENT || 0) + (b.budget.CLEANING || 0));
+    const all = [];
+    list.suppliers.forEach((s) => s.rows.filter((r) => r.qty).forEach((r) => all.push(r)));
+    const n = (v) => r3(v).toLocaleString('en-US');
+    $('cl-body').innerHTML = `${monthPicker()}<div class="muted-sm" style="margin-bottom:8px;">${esc(T('period'))}: ${dayText(w.a)} — ${dayText(w.z)}</div>
+      <div class="card"><h3 class="card-title">${esc(T('bought'))}: ${esc(money(list.total))}</h3>${bars(sum, bud)}
+      ${list.branches.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${SECTIONS.map((s) => `<th>${esc(TM('sec', s))}</th>`).join('')}<th>${esc(T('total'))}</th><th>${esc(T('budget'))}</th><th>${esc(T('left'))}</th></tr></thead><tbody>${list.branches.map((b) => { const t = sumOf(b.order.totals); const g = budOf(b); return `<tr><td>${esc(nm(b))}</td>${SECTIONS.map((s) => `<td>${n(b.order.totals[s])}</td>`).join('')}<td><strong>${n(t)}</strong></td><td>${g === null ? '—' : n(g)}</td><td class="${g !== null && r3(t - g) > 0 ? 'cl-chg' : ''}">${g === null ? '—' : `<span dir="ltr">${n(g - t)}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T('buyNone'))}</div>`}</div>
+      <div class="card" id="cr-prices"><h3 class="card-title">${esc(T('priceChanges'))}</h3>${changesTable(pricesIn(d.cycle))}</div>
+      ${all.length ? `<div class="card"><h3 class="card-title">${esc(T('productsTab'))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('qty'))}</th><th>${esc(T('price'))}</th><th>${esc(T('value'))}</th></tr></thead><tbody>${all.map((r) => `<tr><td class="st-wide">${esc(nm(r.p))}${priceNote(r.p.productId)}</td><td class="st-nw">${r.qty} ${esc(TM('units', r.p.unit))}</td><td>${r.price}</td><td>${n(r.value)}</td></tr>`).join('')}</tbody></table></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button></div>` : ''}`;
+    wireMonth();
+    if ($('cl-excel')) $('cl-excel').onclick = exportExcel;
+  }
+
+  // ---------------------------------------------------------------- supplier companies
+  function renderSuppliers() {
+    const d = st.data;
+    const list = d.suppliers || [];
+    const n = (s) => d.products.filter((p) => p.supplier.toLowerCase() === s.name.toLowerCase()).length;
+    $('cl-body').innerHTML = `<button id="cs-new" class="btn btn-primary btn-block" style="margin-bottom:10px;" type="button">${esc(T('newSupplier'))}</button>
+      <div class="card" style="padding-top:4px;">${list.map((s, i) => `<button type="button" class="cl-prod" data-cs="${i}"><span class="st-line-main"><strong>${esc(s.name)}</strong>${s.isActive ? '' : ` <span class="badge">${esc(T('hidden'))}</span>`}</span><span class="muted-sm">${n(s)} ${esc(T('supplierProducts'))}</span></button>`).join('')}</div>`;
+    $('cs-new').onclick = () => openSupplierForm(null);
+    root().querySelectorAll('[data-cs]').forEach((b) => { b.onclick = () => openSupplierForm(list[Number(b.dataset.cs)]); });
+  }
+  function openSupplierForm(s) {
+    APP.openModal(`<h3 class="card-title">${esc(T(s ? 'editSupplier' : 'newSupplier'))}</h3><div class="form-group"><label class="form-label" for="cs-name">${esc(T('supplierName'))}</label><input id="cs-name" class="form-control" maxlength="60" value="${esc(s ? s.name : '')}" /></div>
+      ${s ? `<div class="muted-sm" style="margin-bottom:10px;">${esc(T('renameHint'))}</div><label class="check-row"><input id="cs-on" type="checkbox" ${s.isActive ? 'checked' : ''} /> ${esc(T('supplierOn'))}</label>` : ''}${footer('cl-ok', T('save'))}`);
+    wireClose();
+    $('cl-ok').onclick = async () => {
+      const r = await run('cleaningSaveSupplier', { current: s ? s.name : '', name: $('cs-name').value.trim(), isActive: s ? $('cs-on').checked : true }, T('saved'));
+      if (r) reloadHere();
+    };
+  }
+
+  // ---------------------------------------------------------------- who changed what
+  async function loadLog() {
+    try { const r = await API.call('cleaningGetLog', {}); st.log = r.rows; } catch (e) { APP.showToast(I18N.formatError(e.message)); }
+    if (st.data && st.tab === 'log' && !st.branchId) render();
+  }
+  function renderLog() {
+    if (!st.log) { $('cl-body').innerHTML = empty(I18N.t('loading')); return; }
+    const val = (r, v) => (r.kind === 'UNIT' ? TM('units', v) : r.kind === 'SECTION' ? TM('sec', v) : v === '' ? '—' : String(v));
+    $('cl-body').innerHTML = st.log.length ? `<div class="card" style="padding-top:4px;">${st.log.map((r) => {
+      const b = st.data.branches.find((x) => x.branchId === r.branchId);
+      const p = r.productId ? nm(byId(r.productId)) : '';
+      const day = /^D\d/.test(r.ref) ? ` · ${T('fromDay')} ${dayText(r.ref.slice(1))}` : '';
+      const what = r.from !== '' ? `${T('from')} ${val(r, r.from)} ${T('to')} ${val(r, r.to)}` : (r.to !== '' ? val(r, r.to) : '');
+      return `<div class="st-line"><div class="st-line-main"><strong>${esc(TM('kinds', r.kind))}${p ? `: ${esc(p)}` : ''}</strong><div>${esc(what + day)}</div><div class="muted-sm">${esc(nmB(r, 'byName'))} · ${esc(APP.formatDateShort(r.at))}${b ? ` · ${esc(nm(b))}` : ''}</div></div></div>`;
+    }).join('')}</div>` : empty(T('logNone'));
   }
 
   function buildWorkbook(ExcelJS) {
@@ -512,7 +646,8 @@
       ws.addRow(heads).eachCell((c) => { c.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E79' } }; c.border = box; c.alignment = { wrapText: true }; });
       const nb = list.branches.length;
       const col = (i) => ws.getColumn(i).letter;
-      s.rows.forEach((r) => {
+      const lines = s.rows.filter((r) => r.qty);
+      lines.forEach((r) => {
         const row = ws.addRow([nm(r.p), TM('units', r.p.unit), r.p.pack].concat(list.branches.map((b) => r.branches[b.branchId] || ''), [r.qty, r.price, r.value]));
         const n = row.number;
         row.getCell(nb + 4).value = { formula: `SUM(${col(4)}${n}:${col(nb + 3)}${n})`, result: r.qty };
@@ -523,11 +658,19 @@
       });
       const tr = ws.addRow([T('total')]);
       const vc = col(nb + 6);
-      tr.getCell(nb + 6).value = { formula: `SUM(${vc}3:${vc}${s.rows.length + 2})`, result: s.total };
+      tr.getCell(nb + 6).value = { formula: `SUM(${vc}3:${vc}${lines.length + 2})`, result: s.total };
       tr.getCell(nb + 6).numFmt = '0.000';
       tr.eachCell((c) => { c.font = { name: 'Arial', bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
       [40, 10, 16].concat(list.branches.map(() => 14), [11, 11, 13]).forEach((w, i) => { ws.getColumn(i + 1).width = w; });
     });
+    const ch = pricesIn(st.data.cycle);
+    if (ch.length) {
+      const ws = wb.addWorksheet(T('priceChanges').substring(0, 31), { views: [{ rightToLeft: L === 'ar', state: 'frozen', ySplit: 1 }] });
+      ws.addRow([T('product'), T('fromDay'), T('oldPrice'), T('newPrice'), T('by')]).eachCell((c) => { c.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E79' } }; c.border = box; });
+      ch.forEach((x) => ws.addRow([nm(byId(x.productId)), x.day.split('-').reverse().join('/'), x.from, x.to, nmB(x, 'byName')]).eachCell((c) => { c.font = { name: 'Arial', size: 10 }; c.border = box; }));
+      [3, 4].forEach((i) => { ws.getColumn(i).numFmt = '0.000'; });
+      [40, 14, 13, 13, 24].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    }
     return wb;
   }
   async function exportExcel() {
@@ -593,7 +736,7 @@
     const draw = () => {
       const words = st.pSearch.toLowerCase().split(/\s+/).filter(Boolean);
       const list = d.products.filter((p) => (!st.pSec || p.section === st.pSec) && words.every((w) => `${p.nameAr} ${p.nameEn} ${p.supplier}`.toLowerCase().includes(w)));
-      $('cp-list').innerHTML = list.length ? list.map((p) => `<button type="button" class="cl-prod" data-cp="${p.productId}"><span class="st-line-main"><strong>${esc(nm(p))}</strong>${p.isActive ? '' : ` <span class="badge">${esc(T('hidden'))}</span>`}<span class="muted-sm" style="display:block;">${esc(TM('sec', p.section))} · ${unitText(p)} · ${esc(p.supplier)}</span></span><strong class="st-nw">${esc(money(p.price))}</strong></button>`).join('') : `<div class="muted-sm" style="padding:10px 0;">${esc(T('noItems'))}</div>`;
+      $('cp-list').innerHTML = list.length ? list.map((p) => `<button type="button" class="cl-prod" data-cp="${p.productId}"><span class="st-line-main"><strong>${esc(nm(p))}</strong>${p.isActive ? '' : ` <span class="badge">${esc(T('hidden'))}</span>`}<span class="muted-sm" style="display:block;">${esc(TM('sec', p.section))} · ${unitText(p)} · ${esc(p.supplier)}</span>${priceNote(p.productId)}</span><strong class="st-nw">${esc(money(p.price))}</strong></button>`).join('') : `<div class="muted-sm" style="padding:10px 0;">${esc(T('noItems'))}</div>`;
       $('cp-list').querySelectorAll('[data-cp]').forEach((b) => { b.onclick = () => openProductForm(byId(b.dataset.cp)); });
     };
     $('cp-new').onclick = () => openProductForm(null);
@@ -604,24 +747,26 @@
 
   function openProductForm(p) {
     const cur = p || { nameAr: '', nameEn: '', section: st.pSec || 'CLEANING', supplier: '', unit: 'EA', pack: '', price: '', isActive: true };
-    const sups = [...new Set(st.data.products.map((x) => x.supplier).filter(Boolean))].sort();
+    const hist = p ? (st.data.prices || []).filter((x) => x.productId === p.productId).reverse() : [];
+    const sups = (st.data.suppliers || []).filter((s) => s.isActive || s.name === cur.supplier).map((s) => [s.name, s.name]);
+    if (cur.supplier && !sups.some((s) => s[0] === cur.supplier)) sups.push([cur.supplier, cur.supplier]);
     const fld = (id, label, v, attrs) => `<div class="form-group"><label class="form-label" for="${id}">${esc(label)}</label><input id="${id}" class="form-control" value="${esc(v)}" ${attrs || ''} /></div>`;
     const sel = (id, label, opts, v) => `<div class="form-group"><label class="form-label" for="${id}">${esc(label)}</label><select id="${id}" class="form-control">${opts.map(([k, l]) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
     APP.openModal(`<h3 class="card-title">${esc(T(p ? 'editProduct' : 'newProduct'))}</h3>${fld('cp-ar', T('nameAr'), cur.nameAr, 'dir="rtl" maxlength="120"')}${fld('cp-en', T('nameEn'), cur.nameEn, 'dir="ltr" maxlength="120"')}
       ${sel('cp-section', T('section'), SECTIONS.map((s) => [s, TM('sec', s)]), cur.section)}
       <div class="st-two">${sel('cp-unit', T('unit'), st.data.units.map((u) => [u, TM('units', u)]), cur.unit)}${fld('cp-price', `${T('price')} (${T('cur')})`, cur.price, 'inputmode="decimal" dir="ltr"')}</div>
-      <div class="st-two">${fld('cp-pack', T('pack'), cur.pack, 'dir="ltr" maxlength="60"')}${fld('cp-sup', T('supplier'), cur.supplier, 'list="cp-sups" dir="ltr" maxlength="60"')}</div><datalist id="cp-sups">${sups.map((s) => `<option value="${esc(s)}"></option>`).join('')}</datalist>
-      <div class="muted-sm" style="margin-bottom:10px;">${esc(T('priceHint'))}</div>
-      <label class="check-row"><input id="cp-active" type="checkbox" ${cur.isActive ? 'checked' : ''} /> ${esc(T('visible'))}</label>${footer('cl-ok', T('save'))}`);
+      <div class="st-two">${fld('cp-pack', T('pack'), cur.pack, 'dir="ltr" maxlength="60"')}${sel('cp-sup', T('supplier'), [['', T('noSupplier')]].concat(sups, [['+', T('newSupplier')]]), cur.supplier)}</div><div id="cp-supnew-w" style="display:none;">${fld('cp-supnew', T('supplierName'), '', 'maxlength="60"')}</div>
+      ${p ? `<div id="cp-day-w" class="form-group" style="display:none;"><label class="form-label" for="cp-day">${esc(T('priceFrom'))}</label><input id="cp-day" class="form-control" type="date" min="${esc(st.data.today || '')}" value="${esc(st.data.today || '')}" /><div class="muted-sm">${esc(T('priceFromHint'))}</div></div>` : ''}
+      <label class="check-row"><input id="cp-active" type="checkbox" ${cur.isActive ? 'checked' : ''} /> ${esc(T('visible'))}</label>${hist.length ? `<div class="rep-section" style="margin:10px 0;"><h4>${esc(T('priceHist'))}</h4>${hist.map((x) => `<div class="list-row"><span>${esc(T('fromDay'))} ${dayText(x.day)}: <strong>${x.from} ${ARR()} ${x.to}</strong><div class="muted-sm">${esc(nmB(x, 'byName'))}${x.planned ? ` · ${esc(T('planned'))}` : ''}</div></span>${x.planned ? `<button type="button" class="btn btn-outline btn-sm" data-cp-cancel="${esc(x.priceId)}" data-busy>${esc(T('cancelPlan'))}</button>` : ''}</div>`).join('')}</div>` : ''}${footer('cl-ok', T('save'))}`);
     wireClose();
     const v = (id) => $(id).value.trim();
+    if (p) $('cp-price').oninput = () => { $('cp-day-w').style.display = num(v('cp-price')) !== p.price ? '' : 'none'; };
+    document.querySelectorAll('[data-cp-cancel]').forEach((b) => { b.onclick = async () => { if (await run('cleaningCancelPrice', { priceId: b.dataset.cpCancel }, T('done'))) reloadHere(); }; });
+    $('cp-sup').onchange = () => { $('cp-supnew-w').style.display = $('cp-sup').value === '+' ? '' : 'none'; };
     $('cl-ok').onclick = async () => {
-      const r = await run('cleaningSaveProduct', { productId: p ? p.productId : '', nameAr: v('cp-ar'), nameEn: v('cp-en'), section: v('cp-section'), unit: v('cp-unit'), price: clean(v('cp-price')), pack: v('cp-pack'), supplier: v('cp-sup'), isActive: $('cp-active').checked }, T('saved'));
-      if (!r) return;
-      APP.closeModal();
-      const y = window.scrollY;
-      await load();
-      window.scrollTo(0, y);
+      if (v('cp-sup') === '+' && !v('cp-supnew')) { APP.showToast(I18N.formatError('CLEAN_SUPPLIER_NAME')); return; }
+      const r = await run('cleaningSaveProduct', { productId: p ? p.productId : '', nameAr: v('cp-ar'), nameEn: v('cp-en'), section: v('cp-section'), unit: v('cp-unit'), price: clean(v('cp-price')), priceFrom: p && $('cp-day').value ? $('cp-day').value : '', pack: v('cp-pack'), supplier: v('cp-sup') === '+' ? v('cp-supnew') : v('cp-sup'), isActive: $('cp-active').checked }, T('saved'));
+      if (r) reloadHere();
     };
   }
 

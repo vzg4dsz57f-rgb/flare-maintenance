@@ -151,7 +151,8 @@
     modal.innerHTML = '';
   }
 
-  function isCleaner() { return !!state.session && state.session.role === 'Cleaning Supervisor'; }
+  // Cleaning supervisors and purchasing work on the cleaning supplies only.
+  function isCleaner() { return !!state.session && ['Cleaning Supervisor', 'Purchasing Officer'].includes(state.session.role); }
 
   // --- Topbar & Bottom Nav ---
   function renderChrome() {
@@ -207,7 +208,6 @@
     };
 
     const role = state.session.role;
-    // A cleaning supervisor works on the cleaning supplies only.
     const cleaningItem = { id: 'cleaning', icon: '🧹', label: I18N.t('cleaning'), badge: state.cleaningActionCount };
     const navItems = cleaningOnly ? [cleaningItem] : [
       { id: 'home', icon: '🏠', label: I18N.t('home') },

@@ -959,14 +959,15 @@
 
     let body = '';
     if (ext.adminTab === 'users') {
-      const order = ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician Supervisor', 'Technician', 'Branch Responsible'];
+      const order = ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician Supervisor', 'Technician', 'Cleaning Supervisor', 'Purchasing Officer', 'Branch Responsible'];
       const users = a.users.slice().sort((x, y) => order.indexOf(x.role) - order.indexOf(y.role));
-      body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addUser'))}</button>` +
+      body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addUser'))}</button>
+        <div class="st-two" style="margin-bottom:12px;"><button class="btn btn-outline" data-add-role="Cleaning Supervisor" type="button">${esc(I18N.t('addCleaner'))}</button><button class="btn btn-outline" data-add-role="Purchasing Officer" type="button">${esc(I18N.t('addBuyer'))}</button></div>` +
         users.map((u) => `
           <div class="card list-card ${u.isActive ? '' : 'is-inactive'}">
             <div>
               <strong>${esc(nm(u, 'name'))}</strong>
-              <div class="muted-sm">${esc(I18N.tMap('roles', u.role))}${u.jobTitle ? ' · ' + esc(I18N.tMap('jobTitles', u.jobTitle)) : ''}</div>
+              <div class="muted-sm">${esc(I18N.tMap('roles', u.role))}${u.jobTitle ? ' · ' + esc(I18N.tMap('jobTitles', u.jobTitle)) : ''}${(u.cleaningBranchIds || []).length ? ' · ' + a.branches.filter((b) => u.cleaningBranchIds.includes(b.branchId)).map((b) => esc(nm(b, 'name'))).join('، ') : ''}</div>
               <div class="muted-sm">${u.email ? esc(u.email) : ''}${u.email && u.phone ? ' · ' : ''}${u.phone ? esc(u.phone) : ''}</div>
               <div style="margin-top:4px;">
                 <span class="badge ${u.hasPin ? 'pay-paid' : 'pay-pending'}">${esc(I18N.t(u.hasPin ? 'hasPin' : 'noPin'))}</span>
@@ -1052,6 +1053,7 @@
     root().querySelectorAll('[data-atab]').forEach((b) => { b.onclick = () => { ext.adminTab = b.dataset.atab; renderAdmin(); }; });
     const add = document.getElementById('adm-add');
     if (add) add.onclick = () => (ext.adminTab === 'users' ? openUserForm(null) : ext.adminTab === 'branches' ? openBranchForm(null) : openCategoryForm(null));
+    root().querySelectorAll('[data-add-role]').forEach((b) => { b.onclick = () => openUserForm(null, b.dataset.addRole); });
     root().querySelectorAll('[data-edit-user]').forEach((b) => { b.onclick = () => openUserForm(a.users.find((u) => u.userId === b.dataset.editUser)); });
     root().querySelectorAll('[data-edit-branch]').forEach((b) => { b.onclick = () => openBranchForm(a.branches.find((x) => x.branchId === b.dataset.editBranch)); });
     root().querySelectorAll('[data-resp-branch]').forEach((b) => { b.onclick = () => openResponsiblesForm(a.branches.find((x) => x.branchId === b.dataset.respBranch)); });
@@ -1133,9 +1135,9 @@
     }
   }
 
-  function openUserForm(u) {
+  function openUserForm(u, role) {
     const a = ext.admin;
-    const cur = u || { role: 'Branch Responsible', jobTitle: 'Branch Manager', isActive: true };
+    const cur = u || { role: role || 'Branch Responsible', jobTitle: 'Branch Manager', isActive: true };
     APP.openModal(`
       <h3 class="card-title">${esc(I18N.t(u ? 'edit' : 'addUser'))}</h3>
       ${field('u-nameAr', I18N.t('nameAr'), cur.nameAr, 'dir="rtl"')}
@@ -1177,6 +1179,7 @@
     document.getElementById('frm-save').onclick = () => {
       const pin = val('u-pin');
       if (pin && !/^\d{4,8}$/.test(pin)) { APP.showToast(I18N.formatError('PIN_INVALID_FORMAT')); return; }
+      if (val('u-role') === 'Cleaning Supervisor' && !document.querySelector('[data-clean-branch]:checked')) { APP.showToast(I18N.t('pickCleaningBranch')); return; }
       submitAdmin('adminSaveUser', {
         userId: u ? u.userId : '', nameAr: val('u-nameAr'), nameEn: val('u-nameEn'), role: val('u-role'), jobTitle: val('u-jobTitle'),
         email: val('u-email'), phone: val('u-phone'), isActive: document.getElementById('u-active').checked, pin,
