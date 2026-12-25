@@ -958,11 +958,14 @@
     if (!a) { root().innerHTML = loadingCard(); return; }
 
     let body = '';
-    if (ext.adminTab === 'users') {
+    if (ext.adminTab === 'users' && ext.userOrder) {
+      body = renderUserOrder(a);
+    } else if (ext.adminTab === 'users') {
       const order = ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician Supervisor', 'Technician', 'Cleaning Supervisor', 'Purchasing Officer', 'Branch Responsible'];
-      const users = a.users.slice().sort((x, y) => order.indexOf(x.role) - order.indexOf(y.role));
+      const users = a.customUserOrder ? a.users.slice() : a.users.slice().sort((x, y) => order.indexOf(x.role) - order.indexOf(y.role));
       body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addUser'))}</button>
-        <div class="st-two" style="margin-bottom:12px;"><button class="btn btn-outline" data-add-role="Cleaning Supervisor" type="button">${esc(I18N.t('addCleaner'))}</button><button class="btn btn-outline" data-add-role="Purchasing Officer" type="button">${esc(I18N.t('addBuyer'))}</button></div>` +
+        <div class="st-two" style="margin-bottom:12px;"><button class="btn btn-outline" data-add-role="Cleaning Supervisor" type="button">${esc(I18N.t('addCleaner'))}</button><button class="btn btn-outline" data-add-role="Purchasing Officer" type="button">${esc(I18N.t('addBuyer'))}</button></div>
+        <button id="uo-start" class="btn btn-outline btn-block" style="margin-bottom:12px;" type="button">↕️ ${esc(I18N.t('uoStart'))}</button>` +
         users.map((u) => `
           <div class="card list-card ${u.isActive ? '' : 'is-inactive'}">
             <div>
@@ -1050,7 +1053,10 @@
       ${body}
     `;
 
-    root().querySelectorAll('[data-atab]').forEach((b) => { b.onclick = () => { ext.adminTab = b.dataset.atab; renderAdmin(); }; });
+    root().querySelectorAll('[data-atab]').forEach((b) => { b.onclick = () => { ext.adminTab = b.dataset.atab; ext.userOrder = null; renderAdmin(); }; });
+    const uoStart = document.getElementById('uo-start');
+    if (uoStart) uoStart.onclick = () => { ext.userOrder = uoCurrentIds(a); renderAdmin(); };
+    if (ext.adminTab === 'users' && ext.userOrder) bindUserOrder(a);
     const add = document.getElementById('adm-add');
     if (add) add.onclick = () => (ext.adminTab === 'users' ? openUserForm(null) : ext.adminTab === 'branches' ? openBranchForm(null) : openCategoryForm(null));
     root().querySelectorAll('[data-add-role]').forEach((b) => { b.onclick = () => openUserForm(null, b.dataset.addRole); });
@@ -1119,6 +1125,115 @@
       <button id="frm-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button></div>`;
   }
   function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  // ---- user order (GS Manager): drag by the handle or use the arrows, then save
+  const UO_ROLE_ORDER = ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician Supervisor', 'Technician', 'Cleaning Supervisor', 'Purchasing Officer', 'Branch Responsible'];
+  function uoCurrentIds(a) {
+    const list = a.customUserOrder ? a.users.slice() : a.users.slice().sort((x, y) => UO_ROLE_ORDER.indexOf(x.role) - UO_ROLE_ORDER.indexOf(y.role));
+    return list.map((u) => u.userId);
+  }
+  function renderUserOrder(a) {
+    const byId = {};
+    a.users.forEach((u) => { byId[u.userId] = u; });
+    const ids = ext.userOrder.filter((id) => byId[id]);
+    a.users.forEach((u) => { if (ids.indexOf(u.userId) === -1) ids.push(u.userId); });
+    ext.userOrder = ids;
+    const n = ids.length;
+    const rows = ids.map((id, i) => {
+      const u = byId[id];
+      return `<div class="card uo-row ${u.isActive ? '' : 'is-inactive'}" data-uo="${esc(id)}">
+          <span class="uo-handle" data-uo-handle="${esc(id)}" title="${esc(I18N.t('uoDrag'))}" aria-label="${esc(I18N.t('uoDrag'))}">☰</span>
+          <span class="uo-num">${i + 1}</span>
+          <div class="uo-name"><strong>${esc(nm(u, 'name'))}</strong><div class="muted-sm">${esc(I18N.tMap('roles', u.role))}${u.isActive ? '' : ' · ' + esc(I18N.t('inactive'))}</div></div>
+          <button class="btn btn-outline btn-sm uo-btn" data-uo-up="${esc(id)}" type="button" aria-label="${esc(I18N.t('uoUp'))}" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button class="btn btn-outline btn-sm uo-btn" data-uo-down="${esc(id)}" type="button" aria-label="${esc(I18N.t('uoDown'))}" ${i === n - 1 ? 'disabled' : ''}>▼</button>
+        </div>`;
+    }).join('');
+    return `<div class="card muted-sm" style="margin-bottom:12px;">${esc(I18N.t('uoHint'))}</div>
+      <div id="uo-list">${rows}</div>
+      <div class="uo-bar st-two"><button id="uo-save" class="btn btn-primary" type="button">${esc(I18N.t('uoSave'))}</button><button id="uo-cancel" class="btn btn-outline" type="button">${esc(I18N.t('uoCancel'))}</button></div>`;
+  }
+  function uoMove(id, step) {
+    const ids = ext.userOrder;
+    const i = ids.indexOf(id);
+    const j = i + step;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    ids.splice(i, 1);
+    ids.splice(j, 0, id);
+    renderAdmin();
+    const row = Array.prototype.slice.call(root().querySelectorAll('[data-uo]')).find((r) => r.dataset.uo === id);
+    if (row) {
+      row.classList.add('uo-moved');
+      if (row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function uoDrag(handle, ev) {
+    const row = handle.closest('[data-uo]');
+    const list = document.getElementById('uo-list');
+    if (!row || !list) return;
+    if (ev.button !== undefined && ev.button > 0) return;
+    ev.preventDefault();
+    row.classList.add('uo-drag');
+    try { handle.setPointerCapture(ev.pointerId); } catch (e) { /* older browsers */ }
+    let lastY = ev.clientY;
+    const place = (y) => {
+      const rows = Array.prototype.slice.call(list.querySelectorAll('[data-uo]'));
+      const others = rows.filter((r) => r !== row);
+      if (!others.length) return;
+      if (y < others[0].getBoundingClientRect().top) { list.insertBefore(row, others[0]); return; }
+      const lastB = others[others.length - 1].getBoundingClientRect();
+      if (y > lastB.bottom) { list.appendChild(row); return; }
+      for (const r of rows) {
+        if (r === row) continue;
+        const b = r.getBoundingClientRect();
+        if (y >= b.top && y <= b.bottom) {
+          if (y < b.top + b.height / 2) list.insertBefore(row, r);
+          else list.insertBefore(row, r.nextSibling);
+          break;
+        }
+      }
+    };
+    const timer = setInterval(() => {
+      const h = window.innerHeight || 700;
+      if (lastY < 90) window.scrollBy(0, -14);
+      else if (lastY > h - 150) window.scrollBy(0, 14);
+      else return;
+      place(lastY);
+    }, 30);
+    const move = (e) => { lastY = e.clientY; place(lastY); };
+    const end = () => {
+      clearInterval(timer);
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+      row.classList.remove('uo-drag');
+      ext.userOrder = Array.prototype.slice.call(list.querySelectorAll('[data-uo]')).map((r) => r.dataset.uo);
+      renderAdmin();
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  }
+  function bindUserOrder(a) {
+    root().querySelectorAll('[data-uo-up]').forEach((b) => { b.onclick = () => uoMove(b.dataset.uoUp, -1); });
+    root().querySelectorAll('[data-uo-down]').forEach((b) => { b.onclick = () => uoMove(b.dataset.uoDown, 1); });
+    root().querySelectorAll('[data-uo-handle]').forEach((h) => { h.onpointerdown = (ev) => uoDrag(h, ev); });
+    const cancel = document.getElementById('uo-cancel');
+    if (cancel) cancel.onclick = () => { ext.userOrder = null; renderAdmin(); };
+    const save = document.getElementById('uo-save');
+    if (save) save.onclick = async () => {
+      save.disabled = true;
+      try {
+        await API.call('adminSaveUserOrder', { userIds: ext.userOrder.slice() });
+        ext.userOrder = null;
+        APP.showToast(I18N.t('uoSaved'));
+        await loadAdmin();
+      } catch (e) {
+        APP.showToast(I18N.formatError(e.message), 4500);
+        save.disabled = false;
+      }
+    };
+  }
 
   async function submitAdmin(action, payload) {
     const btn = document.getElementById('frm-save');

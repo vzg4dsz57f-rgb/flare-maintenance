@@ -917,3 +917,13 @@ input.form-control, select.form-control, textarea.form-control {
 .st-del { color: var(--danger); border-color: var(--danger); }
 .st-diff { display: flex; gap: 12px; margin-top: 4px; }
 .st-diff > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+/* user order */
+.uo-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 8px; user-select: none; -webkit-user-select: none; }
+.uo-handle { touch-action: none; cursor: grab; font-size: 22px; line-height: 1; padding: 8px 6px; color: var(--text-muted, #64748b); }
+.uo-num { min-width: 22px; text-align: center; font-weight: 700; color: var(--primary); }
+.uo-name { flex: 1; min-width: 0; }
+.uo-btn { min-width: 40px; min-height: 40px; padding: 4px 8px; font-size: 16px; }
+.uo-row.uo-drag { opacity: .85; box-shadow: 0 6px 18px rgba(0,0,0,.18); outline: 2px solid var(--primary); }
+.uo-row.uo-moved { outline: 2px solid var(--primary); }
+.uo-bar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--bg); padding: 8px 0; }
