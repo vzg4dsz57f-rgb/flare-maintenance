@@ -17,7 +17,7 @@
       out: 'غير متوفر', add: 'أضف إلى الطلب', qty: 'العدد', fromStore: 'من أي مخزن؟', cart: 'الطلب', cartItems: 'صنف', review: 'مراجعة وإرسال', send: 'إرسال الطلب',
       branch: 'الفرع', chooseBranch: 'اختر الفرع', note: 'ملاحظة (اختياري)', remove: 'حذف', cartTitle: 'مراجعة الطلب', sent: 'تم إرسال الطلب', sentReady: 'تم تسجيل الطلب وتجهيزه',
       noProducts: 'لا توجد منتجات مطابقة.', noOrders: 'لا توجد طلبات.', emptyStore: 'لم تتم إضافة منتجات إلى المخزن بعد.', newProduct: '+ منتج جديد', addStock: 'إضافة كمية للمخزن', adjust: 'تصحيح الرصيد بعد الجرد', edit: 'تعديل المنتج',
-      nameAr: 'الاسم بالعربية', nameEn: 'الاسم بالإنجليزية', category: 'القسم', unit: 'الوحدة', brand: 'الماركة', condition: 'الحالة', photo: 'صورة المنتج', pickPhoto: 'التقاط صورة أو اختيارها', store: 'المخزن', openingQty: 'العدد الموجود الآن',
+      nameAr: 'الاسم بالعربية', nameEn: 'الاسم بالإنجليزية', category: 'القسم', unit: 'الوحدة', brand: 'الماركة', condition: 'الحالة', photo: 'صورة المنتج', takePhoto: 'التقاط صورة', fromFiles: 'اختيار من الملفات', snap: 'التقاط', camTitle: 'تصوير المنتج', camWait: 'جارٍ فتح الكاميرا...', camDenied: 'الكاميرا غير مسموح بها. اسمح للمتصفح باستخدام الكاميرا لهذا الموقع ثم حاول مرة أخرى.', camNone: 'لا توجد كاميرا متصلة بهذا الجهاز. اختر صورة من الملفات.', camFail: 'تعذر فتح الكاميرا. أغلق أي برنامج يستخدمها ثم حاول مرة أخرى.', store: 'المخزن', openingQty: 'العدد الموجود الآن',
       visible: 'ظاهر في القائمة', hidden: 'مخفي', save: 'حفظ', cancel: 'إلغاء', close: 'إغلاق', newQty: 'العدد الصحيح الآن', reason: 'السبب', saved: 'تم الحفظ', noteAdd: 'ملاحظة، مثل رقم الفاتورة (اختياري)',
       prepare: 'تم التجهيز', decline: 'اعتذار عن الطلب', receive: 'تأكيد الاستلام', cancelOrder: 'إلغاء الطلب', openOrders: 'المفتوحة', closedOrders: 'المنتهية', by: 'مقدم الطلب', preparedBy: 'جهّزه', declinedBy: 'اعتذر عنه', receivedBy: 'استلمه', forRequest: 'لطلب الصيانة',
       receiveTitle: 'تأكيد الاستلام', receiveHint: 'اكتب العدد الذي وصل فعلاً. هذا العدد يُخصم من رصيد المخزن.', asked: 'المطلوب', receivedQty: 'المستلم', done: 'تم', confirmPrepare: 'هل تم تجهيز هذا الطلب؟', prepareHint: 'يصل تنبيه إلى مقدم الطلب بأن طلبه جاهز. الرصيد يُخصم عند تأكيد الاستلام.', declineTitle: 'سبب الاعتذار عن الطلب',
@@ -39,7 +39,7 @@
       out: 'Out of stock', add: 'Add to order', qty: 'Quantity', fromStore: 'From which store?', cart: 'Order', cartItems: 'items', review: 'Review and send', send: 'Send order',
       branch: 'Branch', chooseBranch: 'Choose the branch', note: 'Note (optional)', remove: 'Remove', cartTitle: 'Review the order', sent: 'Order sent', sentReady: 'Order recorded as prepared',
       noProducts: 'No matching products.', noOrders: 'No orders.', emptyStore: 'No products have been added to the store yet.', newProduct: '+ New product', addStock: 'Add quantity to the store', adjust: 'Correct the balance after a count', edit: 'Edit product',
-      nameAr: 'Name in Arabic', nameEn: 'Name in English', category: 'Category', unit: 'Unit', brand: 'Brand', condition: 'Condition', photo: 'Product photo', pickPhoto: 'Take or choose a photo', store: 'Store', openingQty: 'Quantity there now',
+      nameAr: 'Name in Arabic', nameEn: 'Name in English', category: 'Category', unit: 'Unit', brand: 'Brand', condition: 'Condition', photo: 'Product photo', takePhoto: 'Take photo', fromFiles: 'Choose from files', snap: 'Capture', camTitle: 'Product photo', camWait: 'Opening the camera...', camDenied: 'The camera is not allowed. Allow this site to use the camera in your browser, then try again.', camNone: 'No camera is connected to this device. Choose a photo from files.', camFail: 'The camera could not be opened. Close any program that is using it, then try again.', store: 'Store', openingQty: 'Quantity there now',
       visible: 'Shown in the list', hidden: 'Hidden', save: 'Save', cancel: 'Cancel', close: 'Close', newQty: 'Correct quantity now', reason: 'Reason', saved: 'Saved', noteAdd: 'Note, such as the invoice number (optional)',
       prepare: 'Prepared', decline: 'Decline', receive: 'Confirm receipt', cancelOrder: 'Cancel order', openOrders: 'Open', closedOrders: 'Finished', by: 'Ordered by', preparedBy: 'Prepared by', declinedBy: 'Declined by', receivedBy: 'Received by', forRequest: 'For maintenance request',
       receiveTitle: 'Confirm receipt', receiveHint: 'Enter the quantity that really arrived. That quantity is taken off the store balance.', asked: 'Ordered', receivedQty: 'Received', done: 'Done', confirmPrepare: 'Is this order prepared?', prepareHint: 'Whoever ordered is told that it is ready. The balance goes down when receipt is confirmed.', declineTitle: 'Reason for declining the order',
@@ -297,7 +297,7 @@
       const max = sel ? avail(p, sel) - inCart(p.productId, sel) : 0;
       APP.openModal(`
         <div id="sp-prev" style="text-align:center;">${img(p.photoUrl, 'st-photo-big')}</div>
-        ${perms.canEditProduct ? `<div id="sp-act" style="margin-top:8px;"><label class="btn btn-outline btn-block" style="cursor:pointer;">📷 ${esc(T(p.photoUrl ? 'changePhoto' : 'addPhoto'))}<input id="sp-photo" type="file" accept="image/*" style="display:none;" /></label></div>` : ''}
+        ${perms.canEditProduct ? `<div id="sp-act" style="margin-top:8px;"><div class="form-label">${esc(T(p.photoUrl ? 'changePhoto' : 'addPhoto'))}</div>${photoButtons('sp-photo')}</div>` : ''}
         <h3 class="card-title" style="margin:10px 0 2px;">${esc(nm(p))}</h3>
         ${p.nameAr !== p.nameEn ? `<div class="muted-sm" dir="${I18N.lang === 'ar' ? 'ltr' : 'rtl'}" style="text-align:start;">${esc(I18N.lang === 'ar' ? p.nameEn : p.nameAr)}</div>` : ''}
         <div class="muted-sm">${esc(TM('cats', p.category))} · ${esc(unit(p.unit))} · ${esc(TM('conds', p.condition))}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
@@ -334,14 +334,83 @@
     draw();
   }
 
+  // ---------------------------------------------------------------- product photo: camera or files
+  // A phone or tablet opens its own camera app from a file input with "capture".
+  // A computer ignores "capture" and shows the file window, so there the webcam is opened inside the app.
+  const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const hasWebcam = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+  function photoButtons(id) {
+    const cam = isMobile()
+      ? `<label class="btn btn-primary" style="cursor:pointer;">📷 ${esc(T('takePhoto'))}<input id="${id}-cam" type="file" accept="image/*" capture="environment" style="display:none;" /></label>`
+      : hasWebcam() ? `<button id="${id}-cam" class="btn btn-primary" type="button">📷 ${esc(T('takePhoto'))}</button>` : '';
+    return `<div class="${cam ? 'st-two' : ''}">${cam}<label class="btn btn-outline ${cam ? '' : 'btn-block'}" style="cursor:pointer;text-align:center;">🖼️ ${esc(T('fromFiles'))}<input id="${id}" type="file" accept="image/*" style="display:none;" /></label></div>`;
+  }
+
+  function wirePhotoButtons(id, onFile) {
+    const wire = (input) => {
+      input.onchange = () => {
+        const file = (input.files || [])[0];
+        input.value = ''; // the same picture can be chosen again
+        if (file) onFile(file);
+      };
+    };
+    wire(document.getElementById(id));
+    const cam = document.getElementById(id + '-cam');
+    if (cam && cam.tagName === 'INPUT') wire(cam);
+    else if (cam) cam.onclick = () => openWebcam(onFile);
+  }
+
+  /** The computer's camera with a live picture, over the open window, so nothing typed in the form is lost. */
+  async function openWebcam(onFile) {
+    if (document.getElementById('st-cam')) return;
+    const box = document.createElement('div');
+    box.id = 'st-cam'; box.className = 'st-cam';
+    box.innerHTML = `<div class="st-cam-box"><h3 class="card-title">${esc(T('camTitle'))}</h3>
+      <video id="st-cam-v" playsinline muted autoplay></video><div id="st-cam-msg" class="muted-sm">${esc(T('camWait'))}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;"><button id="st-cam-ok" class="btn btn-primary" style="flex:1;" type="button" disabled>📷 ${esc(T('snap'))}</button><button id="st-cam-x" class="btn btn-outline" type="button">${esc(T('cancel'))}</button></div></div>`;
+    document.body.appendChild(box);
+    const $ = (x) => document.getElementById(x);
+    let stream = null, closed = false;
+    const stop = (s) => s && s.getTracks().forEach((t) => t.stop());
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const close = () => { closed = true; stop(stream); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', close); box.remove(); };
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('hashchange', close);
+    $('st-cam-x').onclick = close;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (closed) { stop(s); return; }
+      stream = s;
+      const v = $('st-cam-v');
+      v.srcObject = s;
+      await v.play();
+      if (closed) return;
+      $('st-cam-msg').textContent = '';
+      $('st-cam-ok').disabled = false;
+      $('st-cam-ok').onclick = () => {
+        if (!v.videoWidth) return;
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        c.toBlob((blob) => { close(); if (blob) onFile(new File([blob], 'photo.jpg', { type: 'image/jpeg' })); else APP.showToast(T('photoBad'), 5000); }, 'image/jpeg', 0.92);
+      };
+    } catch (err) {
+      if (closed) return;
+      stop(stream);
+      const n = (err && err.name) || '';
+      $('st-cam-msg').textContent = T(n === 'NotAllowedError' || n === 'SecurityError' ? 'camDenied' : n === 'NotFoundError' ? 'camNone' : 'camFail');
+      $('st-cam-msg').className = 'alert alert-warning';
+      $('st-cam-v').style.display = 'none';
+      $('st-cam-ok').style.display = 'none';
+    }
+  }
+
   /** Changes only the photo of a product: pick, look at it, save. Everything else about the product is sent back as it is. */
   function wirePhoto(p, back) {
-    const input = document.getElementById('sp-photo');
-    if (!input) return;
+    if (!document.getElementById('sp-photo')) return;
     const ref = newRef();
-    input.onchange = async () => {
-      const file = (input.files || [])[0];
-      if (!file) return;
+    wirePhotoButtons('sp-photo', async (file) => {
       let photo;
       try { photo = await FILES.compressImage(file); } catch (err) { APP.showToast(T('photoBad'), 5000); return; }
       const act = document.getElementById('sp-act');
@@ -359,7 +428,7 @@
         try { await fetchStore(); } catch (e) { APP.showToast(I18N.formatError(e.message)); }
         if (APP.state.route === 'store' && st.tab === 'products') renderProducts();
       };
-    };
+    });
   }
 
   function openCart() {
@@ -434,7 +503,7 @@
     APP.openModal(`
       <h3 class="card-title">${esc(p ? T('edit') : T('newProduct').replace('+ ', ''))}</h3>
       <div class="form-group"><label class="form-label">${esc(T('photo'))}</label><div id="pf-prev" style="margin-bottom:8px;">${p ? img(p.photoUrl, 'st-photo-big') : ''}</div>
-        <label class="btn btn-outline btn-block" style="cursor:pointer;">${esc(T('pickPhoto'))}<input id="pf-photo" type="file" accept="image/*" style="display:none;" /></label></div>
+        ${photoButtons('pf-photo')}</div>
       ${row('pf-ar', T('nameAr'), `<input id="pf-ar" class="form-control" dir="rtl" maxlength="160" value="${esc(f.nameAr)}" />`)}
       ${row('pf-en', T('nameEn'), `<input id="pf-en" class="form-control" dir="ltr" maxlength="160" value="${esc(f.nameEn)}" />`)}
       ${row('pf-cat', T('category'), sel('pf-cat', d.categories, 'cats', f.category))}
@@ -446,12 +515,14 @@
         : `<div class="st-two">${row('pf-store', T('store'), `<select id="pf-store" class="form-control">${storeOptions('')}</select>`)}${row('pf-qty', T('openingQty'), '<input id="pf-qty" class="form-control" inputmode="numeric" />')}</div>`}
       ${footer('pf-ok', T('save'))}`);
     wireClose();
-    document.getElementById('pf-photo').onchange = async (e) => {
-      const file = (e.target.files || [])[0];
-      if (!file) return;
-      try { photo = await FILES.compressImage(file); } catch (err) { APP.showToast(I18N.formatError('STORE_PHOTO_REQUIRED')); return; }
-      document.getElementById('pf-prev').innerHTML = `<img class="st-photo-big" src="${esc(photo.previewUrl)}" alt="" />`;
-    };
+    wirePhotoButtons('pf-photo', async (file) => {
+      let next;
+      try { next = await FILES.compressImage(file); } catch (err) { APP.showToast(T('photoBad'), 5000); return; }
+      const prev = document.getElementById('pf-prev');
+      if (!prev) return;
+      photo = next;
+      prev.innerHTML = `<img class="st-photo-big" src="${esc(photo.previewUrl)}" alt="" />`;
+    });
     const v = (id) => document.getElementById(id).value.trim();
     // Only the quantities that were really changed are sent. An empty box means the product is not in that store.
     const counts = () => [...modal().querySelectorAll('[data-count]')].map((i) => ({ storeId: i.dataset.count, seen: p.stock[i.dataset.count] ? p.stock[i.dataset.count].qty : 0, listed: !!p.stock[i.dataset.count], qty: digits(i.value) }))
