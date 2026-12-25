@@ -16,6 +16,20 @@
   // Photos a new request can carry (the server allows the same number).
   const MAX_REQUEST_PHOTOS = 15;
 
+  // The kitchen asks for kitchen equipment; every other branch for gym equipment (the server checks the same).
+  const KITCHEN_BRANCH = 'BR-07';
+  const KITCHEN_CAT = 'CAT-KITCHEN';
+  const GYM_CAT = 'CAT-GYM';
+  const GYM_TYPES = ['Rower', 'Ski Erg', 'Bike', 'Other'];
+  const KITCHEN_TYPES = ['Fridge', 'Freezer', 'Oven', 'Cooker', 'Hood', 'Dishwasher', 'Blender', 'Other'];
+  function categoriesForBranch(categories, branchId) {
+    if (branchId !== KITCHEN_BRANCH) return categories.filter((c) => c.categoryId !== KITCHEN_CAT);
+    const kitchenFirst = (c) => (c.categoryId === KITCHEN_CAT ? 0 : 1);
+    return categories.filter((c) => c.categoryId !== GYM_CAT).sort((a, b) => kitchenFirst(a) - kitchenFirst(b));
+  }
+  function equipmentTypesFor(categoryId) { return categoryId === KITCHEN_CAT ? KITCHEN_TYPES : GYM_TYPES; }
+  function eqLabel(categoryId, type) { return categoryId === KITCHEN_CAT ? I18N.tMap('kitchenTypes', type) : type; }
+
   const state = {
     session: API.getCachedSession(),
     loginUsers: [],
@@ -26,6 +40,7 @@
     homeTab: 'inbox', // 'inbox' | 'all' | 'paid'
     requests: [],
     actionRequiredCount: 0,
+    storeActionCount: 0,
     meta: { branches: [], categories: [], technicians: [] },
     currentDetail: null,
     filters: {
@@ -189,7 +204,8 @@
     const role = state.session.role;
     const navItems = [
       { id: 'home', icon: '🏠', label: I18N.t('home') },
-      { id: 'requests', icon: '📋', label: I18N.t('requests') }
+      { id: 'requests', icon: '📋', label: I18N.t('requests') },
+      { id: 'store', icon: '📦', label: I18N.t('store'), badge: state.storeActionCount }
     ];
     const seesReports = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(role) !== -1;
     if (seesReports || role === 'Finance') {
@@ -204,7 +220,7 @@
 
     nav.innerHTML = navItems.map((item) => `
       <button type="button" class="nav-item ${state.route === item.id ? 'active' : ''} ${item.disabled ? 'disabled-phase' : ''}" data-nav="${item.id}" data-disabled="${item.disabled ? '1' : '0'}">
-        <span>${item.icon}</span>
+        <span class="nav-icon">${item.icon}${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}</span>
         <span>${esc(item.label)}</span>
       </button>
     `).join('');
@@ -245,6 +261,7 @@
   function applyListData(data) {
     state.requests = data.requests || [];
     state.actionRequiredCount = data.actionRequiredCount || 0;
+    if (data.storeActionCount !== undefined) state.storeActionCount = data.storeActionCount || 0;
     state.meta = data.meta || { branches: [], categories: [], technicians: [] };
   }
 
@@ -316,6 +333,12 @@
       if (window.FLARE_EXT) window.FLARE_EXT.load(route);
       return;
     }
+    if (route === 'store') {
+      window.location.hash = '#/store';
+      render();
+      if (window.FLARE_STORE) window.FLARE_STORE.load();
+      return;
+    }
     if (route === 'home' || route === 'requests') {
       window.location.hash = '#/' + route;
       hydrateRequestsFromCache();
@@ -328,9 +351,10 @@
 
   function initNewRequestDraft() {
     const branches = state.meta.branches || [];
-    const categories = state.meta.categories || [];
+    const onlyBranch = branches.length === 1 ? branches[0].branchId : '';
+    const categories = categoriesForBranch(state.meta.categories || [], onlyBranch);
     state.newReqDraft = {
-      branchId: branches.length === 1 ? branches[0].branchId : '',
+      branchId: onlyBranch,
       categoryId: categories.length > 0 ? categories[0].categoryId : '',
       equipmentType: '',
       equipmentCode: '',
@@ -439,7 +463,7 @@
   function renderRequestCard(req) {
     const branchName = I18N.localizedName(req.branch);
     const catName = I18N.localizedName(req.category);
-    const eqInfo = req.equipmentType ? ` · ${req.equipmentType}${req.equipmentCode ? ' #' + req.equipmentCode : ''}` : '';
+    const eqInfo = req.equipmentType ? ` · ${eqLabel(req.categoryId, req.equipmentType)}${req.equipmentCode ? ' #' + req.equipmentCode : ''}` : '';
     const techsStr = (req.assignedTechs && req.assignedTechs.length > 0)
       ? req.assignedTechs.map((t) => getUserDisplayName(t)).join(', ')
       : I18N.t('notAssigned');
@@ -571,7 +595,12 @@
     const root = document.getElementById('app-root');
     const draft = state.newReqDraft;
     const branches = state.meta.branches || [];
-    const categories = state.meta.categories || [];
+    const categories = categoriesForBranch(state.meta.categories || [], draft.branchId);
+    if (!categories.some((c) => c.categoryId === draft.categoryId)) {
+      // Moving between the kitchen and another branch swaps gym and kitchen equipment.
+      draft.categoryId = categories.length ? categories[0].categoryId : '';
+      draft.equipmentType = '';
+    }
     const selCat = categories.find((c) => c.categoryId === draft.categoryId);
 
     root.innerHTML = `
@@ -601,14 +630,14 @@
             <div class="form-group">
               <label class="form-label">${esc(I18N.t('equipmentType'))}</label>
               <div class="pill-group">
-                ${['Rower', 'Ski Erg', 'Bike', 'Other'].map((eq) => `
-                  <button type="button" class="pill-option ${draft.equipmentType === eq ? 'selected' : ''}" data-eq="${eq}">${esc(eq)}</button>
+                ${equipmentTypesFor(selCat.categoryId).map((eq) => `
+                  <button type="button" class="pill-option ${draft.equipmentType === eq ? 'selected' : ''}" data-eq="${eq}">${esc(eqLabel(selCat.categoryId, eq))}</button>
                 `).join('')}
               </div>
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">${esc(I18N.t('equipmentCode'))}</label>
-              <input id="nr-eq-code" class="form-control" value="${esc(draft.equipmentCode)}" placeholder="e.g. Rower-04" />
+              <label class="form-label">${esc(I18N.t(selCat.categoryId === KITCHEN_CAT ? 'equipmentCodeOptional' : 'equipmentCode'))}</label>
+              <input id="nr-eq-code" class="form-control" value="${esc(draft.equipmentCode)}" placeholder="${selCat.categoryId === KITCHEN_CAT ? '' : 'e.g. Rower-04'}" />
             </div>
           </div>
         ` : ''}
@@ -650,8 +679,8 @@
     `;
 
     document.getElementById('btn-back-home').onclick = () => navigate('home');
-    document.getElementById('nr-branch').onchange = (e) => { draft.branchId = e.target.value; };
-    document.getElementById('nr-category').onchange = (e) => { draft.categoryId = e.target.value; renderNewRequest(); };
+    document.getElementById('nr-branch').onchange = (e) => { draft.branchId = e.target.value; renderNewRequest(); };
+    document.getElementById('nr-category').onchange = (e) => { draft.categoryId = e.target.value; draft.equipmentType = ''; renderNewRequest(); };
     const eqInput = document.getElementById('nr-eq-code');
     if (eqInput) eqInput.oninput = (e) => { draft.equipmentCode = e.target.value; };
     document.getElementById('nr-desc').oninput = (e) => { draft.description = e.target.value; };
@@ -928,7 +957,7 @@
           </div>
           <div class="kv-item">
             <div class="kv-label">${esc(I18N.t('category'))}</div>
-            <div class="kv-value">${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(req.equipmentType)} (${esc(req.equipmentCode)})` : ''}</div>
+            <div class="kv-value">${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
           </div>
           <div class="kv-item">
             <div class="kv-label">${esc(I18N.t('openedBy'))}</div>
@@ -1055,6 +1084,8 @@
         </div>
       ` : ''}
 
+      <div id="parts-slot"></div>
+
       ${actions.length > 0 ? `
         <div class="card">
           <h3 class="card-title">${esc(I18N.t('actionsTitle'))}</h3>
@@ -1088,6 +1119,8 @@
       img.onclick = () => openLightbox(img.dataset.lightbox);
     });
 
+    if (window.FLARE_STORE) window.FLARE_STORE.renderParts(document.getElementById('parts-slot'), detail, () => loadDetail(req.requestId));
+
     // Quotation card buttons
     root.querySelectorAll('[data-rec-quote]').forEach((b) => {
       b.onclick = () => execTransition({ action: 'RECOMMEND_TO_OWNER', quotationId: b.dataset.recQuote });
@@ -1108,7 +1141,7 @@
   }
 
   function openEditRequestModal(req) {
-    const categories = (state.meta && state.meta.categories) || [];
+    const categories = categoriesForBranch((state.meta && state.meta.categories) || [], req.branchId);
     const er = {
       categoryId: req.categoryId,
       equipmentType: req.equipmentType || '',
@@ -1135,11 +1168,11 @@
           <div class="form-group">
             <label class="form-label">${esc(I18N.t('equipmentType'))}</label>
             <div class="pill-group">
-              ${['Rower', 'Ski Erg', 'Bike', 'Other'].map((eq) => `<button type="button" class="pill-option ${er.equipmentType === eq ? 'selected' : ''}" data-er-eq="${eq}">${esc(eq)}</button>`).join('')}
+              ${equipmentTypesFor(selCat.categoryId).map((eq) => `<button type="button" class="pill-option ${er.equipmentType === eq ? 'selected' : ''}" data-er-eq="${eq}">${esc(eqLabel(selCat.categoryId, eq))}</button>`).join('')}
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">${esc(I18N.t('equipmentCode'))}</label>
+            <label class="form-label">${esc(I18N.t(selCat.categoryId === KITCHEN_CAT ? 'equipmentCodeOptional' : 'equipmentCode'))}</label>
             <input id="er-eq-code" class="form-control" value="${esc(er.equipmentCode)}" />
           </div>
         ` : ''}
@@ -1171,7 +1204,7 @@
       `);
       const root = document.getElementById('modal-root');
       document.getElementById('er-cancel').onclick = closeModal;
-      document.getElementById('er-category').onchange = (e) => { er.categoryId = e.target.value; draw(); };
+      document.getElementById('er-category').onchange = (e) => { er.categoryId = e.target.value; er.equipmentType = ''; draw(); };
       document.getElementById('er-desc').oninput = (e) => { er.description = e.target.value; };
       const eqc = document.getElementById('er-eq-code');
       if (eqc) eqc.oninput = (e) => { er.equipmentCode = e.target.value; };
@@ -1560,6 +1593,7 @@
     if (state.route === 'new') renderNewRequest();
     else if (state.route === 'detail') renderDetail();
     else if (state.route === 'requests') renderRequestsList();
+    else if (state.route === 'store' && window.FLARE_STORE) window.FLARE_STORE.render();
     else if (['dashboard', 'reports', 'admin'].includes(state.route) && window.FLARE_EXT) window.FLARE_EXT.render(state.route);
     else renderHome();
   }
@@ -1567,7 +1601,7 @@
   // Shared helpers for the Dashboard / Reports / Admin module (ext.js)
   window.FLARE_APP = {
     state, esc, showToast, openModal, closeModal, navigate, render,
-    formatKwd, formatDateShort, statusClass, refreshRequests
+    formatKwd, formatDateShort, statusClass, refreshRequests, renderChrome, smallThumb, openLightbox, openReasonModal
   };
 
   // --- Global Events & Boot ---
@@ -1741,6 +1775,7 @@
       if (d.type === 'flare-open' && state.session) {
         const m = String(d.url || '').match(/#\/request\/(.+)$/);
         if (m) navigate('detail', { requestId: decodeURIComponent(m[1]) });
+        else if (d.url === '#/store') navigate('store');
         else { refreshRequests().then(render); }
       }
     });
@@ -1754,6 +1789,8 @@
     state.requests = [];
     state.listFetchedAt = 0;
     state.currentDetail = null;
+    state.storeActionCount = 0;
+    if (window.FLARE_STORE) window.FLARE_STORE.reset();
     loadLoginUsers().then(render);
   };
 
@@ -1791,6 +1828,12 @@
           navigate('detail', { requestId: rid });
           return;
         }
+      }
+      if (hash === '#/store') {
+        navigate('store');
+        refreshRequests();
+        syncPushSilently();
+        return;
       }
       hydrateRequestsFromCache();
       render();
