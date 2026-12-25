@@ -41,6 +41,7 @@
     requests: [],
     actionRequiredCount: 0,
     storeActionCount: 0,
+    cleaningActionCount: 0,
     meta: { branches: [], categories: [], technicians: [] },
     currentDetail: null,
     filters: {
@@ -150,6 +151,8 @@
     modal.innerHTML = '';
   }
 
+  function isCleaner() { return !!state.session && state.session.role === 'Cleaning Supervisor'; }
+
   // --- Topbar & Bottom Nav ---
   function renderChrome() {
     const topTitle = document.getElementById('topbar-title');
@@ -195,14 +198,18 @@
     btnNotify.title = I18N.t('notifyBtn');
     btnNotify.setAttribute('aria-label', I18N.t('notifyBtn'));
     btnCounter.classList.remove('hidden');
-    counterNum.textContent = String(state.actionRequiredCount || 0);
+    const cleaningOnly = isCleaner();
+    counterNum.textContent = String((cleaningOnly ? state.cleaningActionCount : state.actionRequiredCount) || 0);
     btnCounter.onclick = () => {
+      if (cleaningOnly) { navigate('cleaning'); return; }
       state.homeTab = 'inbox';
       navigate('home');
     };
 
     const role = state.session.role;
-    const navItems = [
+    // A cleaning supervisor works on the cleaning supplies only.
+    const cleaningItem = { id: 'cleaning', icon: '🧹', label: I18N.t('cleaning'), badge: state.cleaningActionCount };
+    const navItems = cleaningOnly ? [cleaningItem] : [
       { id: 'home', icon: '🏠', label: I18N.t('home') },
       { id: 'requests', icon: '📋', label: I18N.t('requests') },
       { id: 'store', icon: '📦', label: I18N.t('store'), badge: state.storeActionCount }
@@ -215,6 +222,7 @@
       navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
     }
     if (role === 'GS Manager') {
+      navItems.splice(3, 0, cleaningItem);
       navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
     }
 
@@ -262,6 +270,7 @@
     state.requests = data.requests || [];
     state.actionRequiredCount = data.actionRequiredCount || 0;
     if (data.storeActionCount !== undefined) state.storeActionCount = data.storeActionCount || 0;
+    if (data.cleaningActionCount !== undefined) state.cleaningActionCount = data.cleaningActionCount || 0;
     state.meta = data.meta || { branches: [], categories: [], technicians: [] };
   }
 
@@ -315,7 +324,14 @@
 
   // --- Navigation ---
   function navigate(route, params = {}) {
+    if (isCleaner()) route = 'cleaning';
     state.route = route;
+    if (route === 'cleaning') {
+      window.location.hash = '#/cleaning';
+      render();
+      if (window.FLARE_CLEANING) window.FLARE_CLEANING.load();
+      return;
+    }
     if (route === 'detail' && params.requestId) {
       state.selectedRequestId = params.requestId;
       state.currentDetail = null;
@@ -1590,10 +1606,12 @@
       renderLogin();
       return;
     }
+    if (isCleaner()) state.route = 'cleaning';
     if (state.route === 'new') renderNewRequest();
     else if (state.route === 'detail') renderDetail();
     else if (state.route === 'requests') renderRequestsList();
     else if (state.route === 'store' && window.FLARE_STORE) window.FLARE_STORE.render();
+    else if (state.route === 'cleaning' && window.FLARE_CLEANING) window.FLARE_CLEANING.render();
     else if (['dashboard', 'reports', 'admin'].includes(state.route) && window.FLARE_EXT) window.FLARE_EXT.render(state.route);
     else renderHome();
   }
@@ -1776,6 +1794,7 @@
         const m = String(d.url || '').match(/#\/request\/(.+)$/);
         if (m) navigate('detail', { requestId: decodeURIComponent(m[1]) });
         else if (d.url === '#/store') navigate('store');
+        else if (d.url === '#/cleaning' || isCleaner()) navigate('cleaning');
         else { refreshRequests().then(render); }
       }
     });
@@ -1790,7 +1809,10 @@
     state.listFetchedAt = 0;
     state.currentDetail = null;
     state.storeActionCount = 0;
+    state.cleaningActionCount = 0;
+    state.route = 'home';
     if (window.FLARE_STORE) window.FLARE_STORE.reset();
+    if (window.FLARE_CLEANING) window.FLARE_CLEANING.reset();
     loadLoginUsers().then(render);
   };
 
@@ -1822,6 +1844,12 @@
       render();
     } else {
       const hash = window.location.hash || '';
+      if (isCleaner() || (hash === '#/cleaning' && state.session.role === 'GS Manager')) {
+        navigate('cleaning');
+        if (!isCleaner()) refreshRequests();
+        syncPushSilently();
+        return;
+      }
       if (hash.startsWith('#/request/')) {
         const rid = hash.replace('#/request/', '').trim();
         if (rid) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flare-cmms-v31-pages';
+const CACHE_NAME = 'flare-cmms-v32-pages';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const SHELL_ASSETS = [
   'app.js',
   'ext.js',
   'store.js',
+  'cleaning.js',
   'logo.png',
   'icon-192.png'
 ];

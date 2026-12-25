@@ -881,3 +881,24 @@ input.form-control, select.form-control, textarea.form-control {
 .st-order { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 10px; }
 .st-nw { white-space: nowrap; }
 .st-wide { min-width: 170px; }
+
+/* ===================== Cleaning supplies ===================== */
+.cl-buds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.cl-bud { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px; background: var(--surface); min-width: 0; font-size: 12.5px; text-align: start; }
+.cl-bud.is-over { border-color: var(--danger); background: var(--danger-soft); }
+.cl-bud-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-bottom: 6px; }
+.cl-bud .bar-track { width: 100%; }
+.cl-bud-note { margin-top: 5px; font-size: 12px; color: var(--text-muted); }
+.cl-bud.is-over .cl-bud-note { color: var(--danger); font-weight: 700; }
+.cl-sticky { position: sticky; top: 62px; z-index: 20; background: var(--bg); padding: 2px 0; }
+.cl-qty { flex: 0 0 92px; width: 92px; text-align: center; }
+.cl-order-qty { flex: 0 0 156px; }
+.cl-order-qty .st-step { margin-top: 0; gap: 4px; }
+.cl-order-qty .st-step .btn { min-width: 38px; padding-inline: 6px; }
+.cl-order-qty .st-step input { min-width: 0; padding: 6px 2px; }
+.cl-line-total { text-align: center; font-size: 12.5px; font-weight: 700; min-height: 18px; color: var(--navy); }
+.cl-branch { display: block; width: 100%; text-align: start; font-family: inherit; font-size: 14px; color: var(--text); cursor: pointer; }
+.cl-prod { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; background: none; border: none; border-bottom: 1px solid var(--border); font-family: inherit; font-size: 13.5px; color: var(--text); text-align: start; cursor: pointer; }
+.cl-budgrid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 8px; align-items: center; font-size: 13.5px; }
+.cl-budgrid > * { min-width: 0; }
+.cl-n { font-size: 11.5px; opacity: .8; }

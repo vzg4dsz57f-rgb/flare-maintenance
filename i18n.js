@@ -66,6 +66,8 @@ window.FLARE_I18N = {
       equipmentCodeOptional: 'رقم الجهاز أو اسمه (اختياري)',
       kitchenTypes: { 'Fridge': 'ثلاجة', 'Freezer': 'فريزر', 'Oven': 'فرن', 'Cooker': 'بوتاجاز', 'Hood': 'شفاط', 'Dishwasher': 'غسالة أطباق', 'Blender': 'خلاط', 'Other': 'أخرى' },
       store: 'المخزن',
+      cleaning: 'النظافة',
+      cleaningBranches: 'فروع مشرف النظافة',
       priority: 'الأولوية',
       description: 'وصف العطل',
       beforePhotos: 'صور العطل (من 1 إلى 15 صورة، صورة واحدة على الأقل)',
@@ -269,7 +271,8 @@ window.FLARE_I18N = {
         'Owner': 'صاحب الشركة',
         'Engineer': 'مهندس',
         'Finance': 'المدير المالي',
-        'Technician Supervisor': 'مراقب فنيين'
+        'Technician Supervisor': 'مراقب فنيين',
+        'Cleaning Supervisor': 'مشرف نظافة'
       },
       jobTitles: {
         'Branch Manager': 'مدير فرع',
@@ -380,6 +383,8 @@ window.FLARE_I18N = {
       equipmentCodeOptional: 'Equipment number or name (optional)',
       kitchenTypes: { 'Fridge': 'Fridge', 'Freezer': 'Freezer', 'Oven': 'Oven', 'Cooker': 'Cooker', 'Hood': 'Extractor hood', 'Dishwasher': 'Dishwasher', 'Blender': 'Blender', 'Other': 'Other' },
       store: 'Store',
+      cleaning: 'Cleaning',
+      cleaningBranches: 'Branches of the cleaning supervisor',
       priority: 'Priority',
       description: 'Issue Description',
       beforePhotos: 'Issue Photos (1 to 15 — at least 1 required)',
@@ -583,7 +588,8 @@ window.FLARE_I18N = {
         'Owner': 'Owner',
         'Engineer': 'Engineer',
         'Finance': 'Finance',
-        'Technician Supervisor': 'Technician Supervisor'
+        'Technician Supervisor': 'Technician Supervisor',
+        'Cleaning Supervisor': 'Cleaning Supervisor'
       },
       jobTitles: {
         'Branch Manager': 'Branch Manager',

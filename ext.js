@@ -1144,6 +1144,8 @@
         <select id="u-role" class="form-control">${a.roles.map((r) => `<option value="${esc(r)}" ${r === cur.role ? 'selected' : ''}>${esc(I18N.tMap('roles', r))}</option>`).join('')}</select></div>
       <div class="form-group" id="u-jt-wrap"><label class="form-label" for="u-jobTitle">${esc(I18N.t('jobTitleLabel'))}</label>
         <select id="u-jobTitle" class="form-control">${a.jobTitles.map((j) => `<option value="${esc(j)}" ${j === cur.jobTitle ? 'selected' : ''}>${esc(I18N.tMap('jobTitles', j))}</option>`).join('')}</select></div>
+      <div class="form-group" id="u-cb-wrap"><div class="form-label">${esc(I18N.t('cleaningBranches'))}</div>
+        ${a.branches.filter((b) => b.status === 'Active').map((b) => `<label class="check-row"><input type="checkbox" data-clean-branch="${esc(b.branchId)}" ${(cur.cleaningBranchIds || []).indexOf(b.branchId) !== -1 ? 'checked' : ''} /> ${esc(nm(b, 'name'))}</label>`).join('')}</div>
       ${field('u-email', I18N.t('emailLabel'), cur.email, 'type="email" dir="ltr" autocomplete="off"')}
       ${field('u-phone', I18N.t('phoneLabel'), cur.phone, 'type="tel" dir="ltr" autocomplete="off"')}
       ${field('u-pin', I18N.t(u && u.hasPin ? 'pinChange' : 'pinNew'), '', 'type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" dir="ltr"')}
@@ -1165,7 +1167,10 @@
         submitAdmin('adminDeleteUser', { userId: u.userId }).then(() => { delBtn.disabled = false; });
       };
     }
-    const syncJt = () => { document.getElementById('u-jt-wrap').style.display = val('u-role') === 'Branch Responsible' ? '' : 'none'; };
+    const syncJt = () => {
+      document.getElementById('u-jt-wrap').style.display = val('u-role') === 'Branch Responsible' ? '' : 'none';
+      document.getElementById('u-cb-wrap').style.display = val('u-role') === 'Cleaning Supervisor' ? '' : 'none';
+    };
     document.getElementById('u-role').onchange = syncJt;
     syncJt();
     document.getElementById('frm-cancel').onclick = APP.closeModal;
@@ -1174,7 +1179,8 @@
       if (pin && !/^\d{4,8}$/.test(pin)) { APP.showToast(I18N.formatError('PIN_INVALID_FORMAT')); return; }
       submitAdmin('adminSaveUser', {
         userId: u ? u.userId : '', nameAr: val('u-nameAr'), nameEn: val('u-nameEn'), role: val('u-role'), jobTitle: val('u-jobTitle'),
-        email: val('u-email'), phone: val('u-phone'), isActive: document.getElementById('u-active').checked, pin
+        email: val('u-email'), phone: val('u-phone'), isActive: document.getElementById('u-active').checked, pin,
+        cleaningBranchIds: Array.from(document.querySelectorAll('[data-clean-branch]')).filter((c) => c.checked).map((c) => c.dataset.cleanBranch)
       });
     };
   }
