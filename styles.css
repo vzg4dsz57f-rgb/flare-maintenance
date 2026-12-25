@@ -912,3 +912,8 @@ input.form-control, select.form-control, textarea.form-control {
 .two-jobs { margin-bottom: 14px; }
 .two-jobs .btn { min-height: 56px; font-size: 16px; }
 .job-n { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--danger); color: #fff; font-size: 13px; line-height: 22px; text-align: center; }
+
+/* Store: delete button */
+.st-del { color: var(--danger); border-color: var(--danger); }
+.st-diff { display: flex; gap: 12px; margin-top: 4px; }
+.st-diff > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }

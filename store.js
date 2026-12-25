@@ -22,15 +22,17 @@
       approve: 'موافقة', reject: 'رفض', receive: 'تأكيد الاستلام', cancelOrder: 'إلغاء الطلب', openOrders: 'المفتوحة', closedOrders: 'المنتهية', by: 'مقدم الطلب', decidedBy: 'قرار', receivedBy: 'استلمه', forRequest: 'لطلب الصيانة',
       receiveTitle: 'تأكيد الاستلام', receiveHint: 'اكتب العدد الذي وصل فعلاً. هذا العدد يُخصم من رصيد المخزن.', asked: 'المطلوب', receivedQty: 'المستلم', done: 'تم', confirmApprove: 'الموافقة على هذا الطلب؟', approveHint: 'الرصيد يُخصم عند تأكيد الاستلام.',
       partsTitle: 'قطع غيار من المخزن', partsBtn: 'طلب قطعة غيار من المخزن', partsPick: 'اختر قطع الغيار', partsNone: 'لم تُطلب قطع غيار لهذا الطلب.', partsHint: 'اختر العدد أمام كل قطعة ثم أرسل. تُخصم من المخزن عند تأكيد الاستلام.', partsEmpty: 'اختر قطعة واحدة على الأقل.',
-      repTitle: 'تقرير المخزن', month: 'الشهر', year: 'السنة', wholeYear: 'السنة كاملة', now: 'الموجود الآن', withdrawn: 'المسحوب', changes: 'الإضافات والتصحيحات', perMonth: 'المسحوب كل شهر', nothingOut: 'لم يُسحب شيء في هذه الفترة.', nothingChanged: 'لا توجد إضافات أو تصحيحات في هذه الفترة.',
+      repTitle: 'تقرير المخزن', month: 'الشهر', year: 'السنة', wholeYear: 'السنة كاملة', now: 'الموجود الآن', withdrawn: 'المسحوب', changes: 'الإضافات والتعديلات والحذف', perMonth: 'المسحوب كل شهر', nothingOut: 'لم يُسحب شيء في هذه الفترة.', nothingChanged: 'لا توجد إضافات أو تعديلات في هذه الفترة.',
       kProducts: 'منتج في القائمة', kOutOfStock: 'رصيده صفر', kUnits: 'وحدة مسحوبة', kOrders: 'عملية سحب', excel: 'Excel', product: 'المنتج', date: 'التاريخ', order: 'رقم الطلب', total: 'الإجمالي', type: 'النوع', person: 'بواسطة', change: 'التغيير', maintenance: 'طلب الصيانة',
-      tAdd: 'إضافة', tAdjust: 'تصحيح', showAll: 'عرض الكل', byBranch: 'المسحوب لكل فرع', noPhoto: 'بدون صورة', addPhoto: 'إضافة صورة', changePhoto: 'تغيير الصورة', savePhoto: 'حفظ الصورة', photoSaved: 'تم حفظ الصورة', photoBad: 'تعذر فتح هذه الصورة. جرّب صورة أخرى.', zeroHidden: 'رصيد صفر', refresh: 'تحديث', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.', piece: 'وحدة',
+      tAdd: 'إضافة', tAdjust: 'تصحيح', showAll: 'عرض الكل', byBranch: 'المسحوب لكل فرع', noPhoto: 'بدون صورة', addPhoto: 'إضافة صورة', changePhoto: 'تغيير الصورة', savePhoto: 'حفظ الصورة', photoSaved: 'تم حفظ الصورة', photoBad: 'تعذر فتح هذه الصورة. جرّب صورة أخرى.',
+      delTitle: 'حذف منتج من المخزن', delPick: 'من أي مخزن؟', delHint: 'يختفي المنتج من القائمة ومن الموجود الآن. تبقى الحركات السابقة في التقارير، ويُسجَّل اسمك ووقت الحذف.', delGo: 'تأكيد الحذف', delNote: 'ملاحظة، مثل: غير موجود فعلياً (اختياري)', delDone: 'تم حذف المنتج من المخزن', delNone: 'اختر مخزناً واحداً على الأقل.', delHeld: 'محجوز لطلب مفتوح. أنهِ الطلب أو ألغِه أولاً:', balance: 'الرصيد',
+      deleted: 'المحذوفة', deletedBy: 'حذفه', restore: 'إرجاع إلى المخزن', restoreTitle: 'إرجاع المنتج؟', restoreHint: 'يعود المنتج إلى القائمة بالرصيد الذي كان عليه عند الحذف.', restored: 'تم إرجاع المنتج', tDelete: 'حذف', tEdit: 'تعديل', editBtn: 'تعديل', delBtn: 'حذف', details: 'التفاصيل', counted: 'العدد الموجود فعلياً', countWhy: 'سبب تغيير العدد', editHint: 'يُسجَّل كل تعديل بالقيمة القديمة والجديدة واسمك ووقته.', photoWas: 'القديمة', photoNow: 'الجديدة', photoDiff: 'تغيرت الصورة', empty: 'فارغ', tRestore: 'إرجاع', zeroHidden: 'رصيد صفر', refresh: 'تحديث', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.', piece: 'وحدة',
       cats: { 'Accessories': 'إكسسوارات', 'Free Weights': 'أوزان حرة', 'Strength': 'أجهزة قوة', 'Cardio': 'أجهزة كارديو', 'Pool': 'المسبح', 'Spare Parts': 'قطع غيار', 'Other': 'أخرى' },
       units: { EA: 'حبة', PAIR: 'زوج', SET: 'طقم', FT: 'قدم' }, conds: { New: 'جديد', Used: 'مستعمل' },
       st: { Pending: 'بانتظار الموافقة', Approved: 'بانتظار الاستلام', Received: 'تم الاستلام', Rejected: 'مرفوض', Cancelled: 'ملغي' },
       errors: { STORE_QTY_INVALID: 'اكتب عدداً صحيحاً.', STORE_NOT_ENOUGH: 'العدد المطلوب أكبر من المتاح في المخزن. تم تحديث الأرصدة.', STORE_ITEMS_REQUIRED: 'أضف منتجاً واحداً على الأقل.', STORE_TOO_MANY_ITEMS: 'الحد الأقصى 40 صنفاً في الطلب الواحد.', STORE_PRODUCT_NOT_FOUND: 'هذا المنتج لم يعد في القائمة.', STORE_LOCATION_REQUIRED: 'اختر المخزن.',
         STORE_ORDER_NOT_FOUND: 'الطلب غير موجود.', STORE_ORDER_CHANGED: 'تغيرت حالة هذا الطلب. تم تحديث الشاشة.', STORE_RECEIVED_TOO_MANY: 'العدد المستلم أكبر من المطلوب.', STORE_RECEIVED_NOTHING: 'اكتب عدد ما وصل. إذا لم يصل شيء فألغِ الطلب.', STORE_REQUEST_FINISHED: 'لا يمكن طلب قطع غيار لطلب صيانة منتهٍ.',
-        STORE_BELOW_RESERVED: 'توجد طلبات مفتوحة على هذا المنتج أكبر من هذا الرصيد. أنهِها أو ألغِها أولاً.', STORE_NAME_REQUIRED: 'اكتب اسم المنتج.', STORE_PHOTO_REQUIRED: 'أضف صورة المنتج.', STORE_PRODUCT_EXISTS: 'هذا المنتج موجود في القائمة. استخدم زر إضافة كمية للمخزن.', BRANCH_REQUIRED: 'اختر الفرع.', NO_CHANGES: 'لم يتغير شيء.', INVALID_VALUE: 'إحدى القيم غير صحيحة.' }
+        STORE_BELOW_RESERVED: 'توجد طلبات مفتوحة على هذا المنتج أكبر من هذا الرصيد. أنهِها أو ألغِها أولاً.', STORE_NAME_REQUIRED: 'اكتب اسم المنتج.', STORE_PHOTO_REQUIRED: 'أضف صورة المنتج.', STORE_PRODUCT_EXISTS: 'هذا المنتج موجود في القائمة. استخدم زر إضافة كمية للمخزن.', BRANCH_REQUIRED: 'اختر الفرع.', NO_CHANGES: 'لم يتغير شيء.', STORE_DELETE_HELD: 'المنتج محجوز لطلب مفتوح. أنهِ الطلب أو ألغِه أولاً.', STORE_BALANCE_CHANGED: 'تغير رصيد المنتج منذ فتح الشاشة. تم تحديثها، راجع الرصيد ثم أعد المحاولة.', INVALID_VALUE: 'إحدى القيم غير صحيحة.' }
     },
     en: {
       products: 'Products', orders: 'Orders', report: 'Report', search: 'Search for a product', all: 'All', available: 'Available', inStore: 'In the store', held: 'Held for orders',
@@ -42,14 +44,16 @@
       approve: 'Approve', reject: 'Reject', receive: 'Confirm receipt', cancelOrder: 'Cancel order', openOrders: 'Open', closedOrders: 'Finished', by: 'Ordered by', decidedBy: 'Decision by', receivedBy: 'Received by', forRequest: 'For maintenance request',
       receiveTitle: 'Confirm receipt', receiveHint: 'Enter the quantity that really arrived. That quantity is taken off the store balance.', asked: 'Ordered', receivedQty: 'Received', done: 'Done', confirmApprove: 'Approve this order?', approveHint: 'The balance goes down when receipt is confirmed.',
       partsTitle: 'Spare parts from the store', partsBtn: 'Request a spare part from the store', partsPick: 'Choose spare parts', partsNone: 'No spare parts have been requested for this request.', partsHint: 'Set the quantity next to each part, then send. They are taken off the stock when receipt is confirmed.', partsEmpty: 'Choose at least one part.',
-      repTitle: 'Store report', month: 'Month', year: 'Year', wholeYear: 'Whole year', now: 'In the store now', withdrawn: 'Withdrawn', changes: 'Additions and corrections', perMonth: 'Withdrawn each month', nothingOut: 'Nothing was withdrawn in this period.', nothingChanged: 'No additions or corrections in this period.',
+      repTitle: 'Store report', month: 'Month', year: 'Year', wholeYear: 'Whole year', now: 'In the store now', withdrawn: 'Withdrawn', changes: 'Additions, edits, deletions', perMonth: 'Withdrawn each month', nothingOut: 'Nothing was withdrawn in this period.', nothingChanged: 'No additions or edits in this period.',
       kProducts: 'products listed', kOutOfStock: 'at zero balance', kUnits: 'units withdrawn', kOrders: 'withdrawals', excel: 'Excel', product: 'Product', date: 'Date', order: 'Order no.', total: 'Total', type: 'Type', person: 'By', change: 'Change', maintenance: 'Maintenance request',
-      tAdd: 'Added', tAdjust: 'Correction', showAll: 'Show all', byBranch: 'Withdrawn per branch', noPhoto: 'No photo', addPhoto: 'Add photo', changePhoto: 'Change photo', savePhoto: 'Save photo', photoSaved: 'Photo saved', photoBad: 'This photo could not be opened. Try another one.', zeroHidden: 'Zero balance', refresh: 'Refresh', excelFail: 'Could not prepare the Excel file. Check the internet connection.', piece: 'units',
+      tAdd: 'Added', tAdjust: 'Correction', showAll: 'Show all', byBranch: 'Withdrawn per branch', noPhoto: 'No photo', addPhoto: 'Add photo', changePhoto: 'Change photo', savePhoto: 'Save photo', photoSaved: 'Photo saved', photoBad: 'This photo could not be opened. Try another one.',
+      delTitle: 'Delete a product from the store', delPick: 'From which store?', delHint: 'The product leaves the list and the current stock. Past movements stay in the reports, and your name and the time are recorded.', delGo: 'Confirm deletion', delNote: 'Note, such as: not really there (optional)', delDone: 'Product deleted from the store', delNone: 'Choose at least one store.', delHeld: 'Held for an open order. Finish or cancel it first:', balance: 'Balance',
+      deleted: 'Deleted', deletedBy: 'Deleted by', restore: 'Bring back to the store', restoreTitle: 'Bring this product back?', restoreHint: 'The product returns to the list with the balance it had when it was deleted.', restored: 'Product is back', tDelete: 'Deleted', tEdit: 'Edited', editBtn: 'Edit', delBtn: 'Delete', details: 'Details', counted: 'Quantity really there', countWhy: 'Reason for the new quantity', editHint: 'Every edit is recorded with the old and new value, your name and the time.', photoWas: 'Old', photoNow: 'New', photoDiff: 'Photo changed', empty: 'empty', tRestore: 'Brought back', zeroHidden: 'Zero balance', refresh: 'Refresh', excelFail: 'Could not prepare the Excel file. Check the internet connection.', piece: 'units',
       cats: {}, units: { EA: 'pc', PAIR: 'pair', SET: 'set', FT: 'ft' }, conds: {},
       st: { Pending: 'Waiting for approval', Approved: 'Waiting for receipt', Received: 'Received', Rejected: 'Rejected', Cancelled: 'Cancelled' },
       errors: { STORE_QTY_INVALID: 'Enter a whole number.', STORE_NOT_ENOUGH: 'The quantity is more than what is available in the store. Balances were refreshed.', STORE_ITEMS_REQUIRED: 'Add at least one product.', STORE_TOO_MANY_ITEMS: 'Maximum 40 items per order.', STORE_PRODUCT_NOT_FOUND: 'This product is no longer in the list.', STORE_LOCATION_REQUIRED: 'Choose the store.',
         STORE_ORDER_NOT_FOUND: 'Order not found.', STORE_ORDER_CHANGED: 'This order has changed. The screen was refreshed.', STORE_RECEIVED_TOO_MANY: 'The received quantity is more than ordered.', STORE_RECEIVED_NOTHING: 'Enter what arrived. If nothing arrived, cancel the order.', STORE_REQUEST_FINISHED: 'Spare parts cannot be requested for a finished maintenance request.',
-        STORE_BELOW_RESERVED: 'Open orders on this product need more than this balance. Finish or cancel them first.', STORE_NAME_REQUIRED: 'Enter the product name.', STORE_PHOTO_REQUIRED: 'Add a product photo.', STORE_PRODUCT_EXISTS: 'This product is already in the list. Use Add quantity to the store.', BRANCH_REQUIRED: 'Choose the branch.', NO_CHANGES: 'Nothing changed.', INVALID_VALUE: 'One of the values is not valid.' }
+        STORE_BELOW_RESERVED: 'Open orders on this product need more than this balance. Finish or cancel them first.', STORE_NAME_REQUIRED: 'Enter the product name.', STORE_PHOTO_REQUIRED: 'Add a product photo.', STORE_PRODUCT_EXISTS: 'This product is already in the list. Use Add quantity to the store.', BRANCH_REQUIRED: 'Choose the branch.', NO_CHANGES: 'Nothing changed.', STORE_DELETE_HELD: 'The product is held for an open order. Finish or cancel the order first.', STORE_BALANCE_CHANGED: 'The balance changed since the screen was opened. It was refreshed, so check the balance and try again.', INVALID_VALUE: 'One of the values is not valid.' }
     }
   };
   ['ar', 'en'].forEach((l) => {
@@ -65,6 +69,8 @@
 
   // ---------------------------------------------------------------- state
   const NO_PHOTO = '__nophoto';
+  const DELETED = '__deleted';
+  const moveType = (t) => T({ ADJUST: 'tAdjust', DELETE: 'tDelete', RESTORE: 'tRestore', EDIT: 'tEdit' }[t] || 'tAdd');
   const kw = new Date(Date.now() + 3 * 3600000);
   const fresh = () => ({ data: null, tab: 'products', search: '', cat: '', cart: [], branchId: '', note: '', ref: '', ordTab: 'open', rep: null, repYear: kw.getUTCFullYear(), repMonth: kw.getUTCMonth() + 1, repAll: false, busy: false });
   let st = fresh();
@@ -96,7 +102,7 @@
       return res || {};
     } catch (e) {
       APP.showToast(I18N.formatError(e.message), 5000);
-      if (['STORE_NOT_ENOUGH', 'STORE_ORDER_CHANGED', 'STORE_PRODUCT_NOT_FOUND'].includes(e.message)) load();
+      if (['STORE_NOT_ENOUGH', 'STORE_ORDER_CHANGED', 'STORE_PRODUCT_NOT_FOUND', 'STORE_DELETE_HELD', 'STORE_BALANCE_CHANGED'].includes(e.message)) load();
       return null;
     } finally {
       st.busy = false;
@@ -167,6 +173,8 @@
     const cats = d.categories.filter((c) => d.products.some((p) => p.category === c));
     const bare = d.perms.canEditProduct ? d.products.filter((p) => !p.photoUrl).length : 0;
     if (st.cat === NO_PHOTO && !bare) st.cat = '';
+    const gone = (d.deleted || []).length;
+    if (st.cat === DELETED && !gone) st.cat = '';
     const body = document.getElementById('st-body');
     body.innerHTML = `
       ${d.perms.canAdd ? `<button id="st-new" class="btn btn-outline btn-block" style="margin-bottom:10px;" type="button">${esc(T('newProduct'))}</button>` : ''}
@@ -174,6 +182,7 @@
       <div class="st-chips">
         <button type="button" class="pill-option ${st.cat ? '' : 'selected'}" data-st-cat="">${esc(T('all'))}</button>
         ${bare ? `<button type="button" class="pill-option ${st.cat === NO_PHOTO ? 'selected' : ''}" data-st-cat="${NO_PHOTO}">📷 ${esc(T('noPhoto'))} (${bare})</button>` : ''}
+        ${gone ? `<button type="button" class="pill-option ${st.cat === DELETED ? 'selected' : ''}" data-st-cat="${DELETED}">🗑️ ${esc(T('deleted'))} (${gone})</button>` : ''}
         ${cats.map((c) => `<button type="button" class="pill-option ${st.cat === c ? 'selected' : ''}" data-st-cat="${esc(c)}">${esc(TM('cats', c))}</button>`).join('')}
       </div>
       <div id="st-grid"></div>
@@ -189,6 +198,7 @@
   function drawGrid() {
     const g = document.getElementById('st-grid');
     if (!g || !st.data) return;
+    if (st.cat === DELETED) { drawDeleted(g); return; }
     const list = filterProducts(st.data.products, st.search, st.cat);
     // Products that can be ordered now come first.
     const has = (p) => Object.keys(p.stock).some((s) => p.stock[s].available > 0) ? 0 : 1;
@@ -204,6 +214,58 @@
       </button>`;
     }).join('')}</div>` : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(T(st.data.products.length ? 'noProducts' : 'emptyStore'))}</div>`;
     g.querySelectorAll('[data-st-p]').forEach((b) => { b.onclick = () => openProduct(byId(b.dataset.stP)); });
+  }
+
+  /** What was deleted, by whom and when. Only the GS manager gets this list from the server. */
+  function drawDeleted(g) {
+    const list = filterProducts(st.data.deleted || [], st.search, '');
+    g.innerHTML = list.length ? list.map((x, i) => `<div class="card st-del-card"><div class="st-line">${img(x.photoUrl, 'st-thumb')}
+        <div class="st-line-main"><strong>${esc(nm(x))}</strong><div class="muted-sm">${esc(storeName(x.storeId))} · ${esc(T('balance'))} ${x.qty} ${esc(unit(x.unit))}</div>
+        <div class="muted-sm">${esc(T('deletedBy'))}: ${esc(nmB(x, 'byName'))} · ${esc(APP.formatDateShort(x.at))}</div>${x.note ? `<div class="muted-sm">💬 ${esc(x.note)}</div>` : ''}</div></div>
+        <button type="button" class="btn btn-outline btn-block" style="margin-top:8px;" data-back="${i}">${esc(T('restore'))}</button></div>`).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(T('noProducts'))}</div>`;
+    g.querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => openRestore(list[Number(b.dataset.back)]); });
+  }
+
+  function openRestore(x) {
+    APP.openModal(`<h3 class="card-title">${esc(T('restoreTitle'))}</h3>
+      <div class="st-line">${img(x.photoUrl, 'st-thumb')}<div class="st-line-main"><strong>${esc(nm(x))}</strong><div class="muted-sm">${esc(storeName(x.storeId))} · ${esc(T('balance'))} ${x.qty} ${esc(unit(x.unit))}</div></div></div>
+      <div class="muted-sm" style="margin-top:8px;">${esc(T('restoreHint'))}</div>${footer('st-go', T('restore'))}`);
+    wireClose();
+    document.getElementById('st-go').onclick = async () => {
+      const r = await run('storeRestoreProduct', { productId: x.productId, storeId: x.storeId, moveId: x.moveId }, T('restored'));
+      APP.closeModal();
+      if (r) load();
+    };
+  }
+
+  /** Deletes a product from the stores that are ticked. A store where an open order holds it cannot be ticked. */
+  function openDelete(p) {
+    const ids = Object.keys(p.stock);
+    const held = (s) => p.stock[s].reserved > 0;
+    const free = ids.filter((s) => !held(s));
+    APP.openModal(`<h3 class="card-title">${esc(T('delTitle'))}</h3>
+      <div style="text-align:center;">${img(p.photoUrl, 'st-photo-big')}</div>
+      <div style="font-weight:700;margin:8px 0;">${esc(nm(p))}</div>
+      ${ids.length > 1 ? `<div class="form-label">${esc(T('delPick'))}</div>` : ''}
+      ${ids.map((s) => `<label class="check-row"><input type="checkbox" data-del-s="${esc(s)}" ${held(s) ? 'disabled' : (ids.length === 1 ? 'checked' : '')} /> <span>${esc(storeName(s))} · ${esc(T('balance'))}: <strong>${p.stock[s].qty}</strong> ${esc(unit(p.unit))}</span></label>
+        ${held(s) ? `<div class="alert alert-warning" style="margin:4px 0 8px;font-size:12.5px;">${esc(T('delHeld'))} ${(p.stock[s].heldBy || []).map((o) => `<bdi style="white-space:nowrap;">${esc(o)}</bdi>`).join('، ')}</div>` : ''}`).join('')}
+      ${free.length ? `<div class="muted-sm" style="margin:8px 0;">${esc(T('delHint'))}</div>
+        <div class="form-group"><input id="sd-note" class="form-control" maxlength="300" aria-label="${esc(T('delNote'))}" placeholder="${esc(T('delNote'))}" /></div>
+        ${footer('sd-ok', T('delGo'), 'btn-danger')}` : `<button id="st-x" class="btn btn-outline btn-block" style="margin-top:10px;" type="button">${esc(T('close'))}</button>`}`);
+    wireClose();
+    const ok = document.getElementById('sd-ok');
+    if (ok) ok.onclick = async () => {
+      const items = [...modal().querySelectorAll('[data-del-s]')].filter((c) => c.checked && !c.disabled).map((c) => ({ storeId: c.dataset.delS, qty: p.stock[c.dataset.delS].qty }));
+      if (!items.length) { APP.showToast(T('delNone')); return; }
+      const r = await run('storeDeleteProduct', { productId: p.productId, items, note: document.getElementById('sd-note').value.trim() }, T('delDone'));
+      APP.closeModal();
+      if (!r) return;
+      // Stay at the same place in the list.
+      st.cart = st.cart.filter((c) => !(c.productId === p.productId && items.some((x) => x.storeId === c.storeId)));
+      st.ref = newRef();
+      try { await fetchStore(); } catch (e) { APP.showToast(I18N.formatError(e.message)); }
+      if (APP.state.route === 'store' && st.tab === 'products') renderProducts();
+    };
   }
 
   function drawCartBar() {
@@ -240,14 +302,16 @@
         ${p.nameAr !== p.nameEn ? `<div class="muted-sm" dir="${I18N.lang === 'ar' ? 'ltr' : 'rtl'}" style="text-align:start;">${esc(I18N.lang === 'ar' ? p.nameEn : p.nameAr)}</div>` : ''}
         <div class="muted-sm">${esc(TM('cats', p.category))} · ${esc(unit(p.unit))} · ${esc(TM('conds', p.condition))}${p.brand ? ' · ' + esc(p.brand) : ''}</div>
         <div class="st-table">${ids.map((s) => `<div class="list-row"><span>${esc(storeName(s))}</span><span>${esc(T('available'))}: <strong>${p.stock[s].available}</strong>${p.stock[s].reserved ? ` <span class="muted-sm">(${esc(T('inStore'))} ${p.stock[s].qty} · ${esc(T('held'))} ${p.stock[s].reserved})</span>` : ''}</span></div>`).join('')}</div>
+        ${perms.canEditProduct || perms.canDelete ? `<div class="st-two" style="margin:12px 0;">
+          ${perms.canEditProduct ? `<button id="st-edit" class="btn btn-primary" type="button">✏️ ${esc(T('editBtn'))}</button>` : ''}
+          ${perms.canDelete && ids.length ? `<button id="st-del" class="btn btn-outline st-del" type="button">🗑️ ${esc(T('delBtn'))}</button>` : ''}</div>` : ''}
         ${perms.canOrder && p.isActive ? (can.length ? `
           ${can.length > 1 ? `<div class="form-group"><label class="form-label">${esc(T('fromStore'))}</label><div class="pill-group">${can.map((s) => `<button type="button" class="pill-option ${sel === s ? 'selected' : ''}" data-sel="${s}">${esc(storeName(s))}</button>`).join('')}</div></div>` : ''}
           <div class="form-group"><label class="form-label">${esc(T('qty'))} (${esc(unit(p.unit))})</label>${stepper('st-q', 1, max)}</div>
           <button id="st-add" class="btn btn-primary btn-block btn-big-cta" type="button">${esc(T('add'))}</button>` : `<div class="alert alert-warning">${esc(T('out'))}</div>`) : ''}
         ${perms.canAdd ? `<div class="st-admin">
           <button id="st-stock" class="btn btn-outline btn-block" type="button">${esc(T('addStock'))}</button>
-          ${perms.canAdjust ? `<button id="st-adjust" class="btn btn-outline btn-block" type="button">${esc(T('adjust'))}</button>` : ''}
-          ${perms.canEditProduct ? `<button id="st-edit" class="btn btn-outline btn-block" type="button">${esc(T('edit'))}</button>` : ''}</div>` : ''}
+          ${perms.canAdjust ? `<button id="st-adjust" class="btn btn-outline btn-block" type="button">${esc(T('adjust'))}</button>` : ''}</div>` : ''}
         <button id="st-x" class="btn btn-outline btn-block" style="margin-top:10px;" type="button">${esc(T('close'))}</button>`);
       wireClose();
       wirePhoto(p, draw);
@@ -265,6 +329,7 @@
       on('st-stock', () => openStockForm(p, false));
       on('st-adjust', () => openStockForm(p, true));
       on('st-edit', () => openProductForm(p));
+      on('st-del', () => openDelete(p));
     };
     draw();
   }
@@ -361,7 +426,7 @@
 
   function openProductForm(p) {
     const d = st.data;
-    const f = p ? { nameAr: p.nameAr, nameEn: p.nameEn, category: p.category, unit: p.unit, condition: p.condition, brand: p.brand } : { nameAr: '', nameEn: '', category: st.cat && st.cat !== NO_PHOTO ? st.cat : 'Spare Parts', unit: 'EA', condition: 'New', brand: '' };
+    const f = p ? { nameAr: p.nameAr, nameEn: p.nameEn, category: p.category, unit: p.unit, condition: p.condition, brand: p.brand } : { nameAr: '', nameEn: '', category: st.cat && st.cat !== NO_PHOTO && st.cat !== DELETED ? st.cat : 'Spare Parts', unit: 'EA', condition: 'New', brand: '' };
     const ref = newRef();
     let photo = null;
     const sel = (id, list, g, v) => `<select id="${id}" class="form-control">${list.map((x) => `<option value="${esc(x)}" ${v === x ? 'selected' : ''}>${esc(TM(g, x))}</option>`).join('')}</select>`;
@@ -375,7 +440,9 @@
       ${row('pf-cat', T('category'), sel('pf-cat', d.categories, 'cats', f.category))}
       <div class="st-two">${row('pf-unit', T('unit'), sel('pf-unit', d.units, 'units', f.unit))}${row('pf-cond', T('condition'), sel('pf-cond', d.conditions, 'conds', f.condition))}</div>
       ${row('pf-brand', T('brand'), `<input id="pf-brand" class="form-control" maxlength="60" value="${esc(f.brand)}" />`)}
-      ${p ? `<label class="check-row"><input id="pf-act" type="checkbox" ${p.isActive ? 'checked' : ''} /> ${esc(T('visible'))}</label>`
+      ${p ? `<div class="form-label">${esc(T('counted'))}</div><div class="st-two">${d.stores.map((s) => row('pf-c-' + s.storeId, nm(s), `<input id="pf-c-${esc(s.storeId)}" class="form-control" inputmode="numeric" data-count="${esc(s.storeId)}" placeholder="—" value="${p.stock[s.storeId] ? p.stock[s.storeId].qty : ''}" />`)).join('')}</div>
+          <div id="pf-why-box" style="display:none;">${row('pf-why', T('countWhy'), '<input id="pf-why" class="form-control" maxlength="300" />')}</div>
+          <label class="check-row"><input id="pf-act" type="checkbox" ${p.isActive ? 'checked' : ''} /> ${esc(T('visible'))}</label><div class="muted-sm" style="margin-top:8px;">${esc(T('editHint'))}</div>`
         : `<div class="st-two">${row('pf-store', T('store'), `<select id="pf-store" class="form-control">${storeOptions('')}</select>`)}${row('pf-qty', T('openingQty'), '<input id="pf-qty" class="form-control" inputmode="numeric" />')}</div>`}
       ${footer('pf-ok', T('save'))}`);
     wireClose();
@@ -386,14 +453,29 @@
       document.getElementById('pf-prev').innerHTML = `<img class="st-photo-big" src="${esc(photo.previewUrl)}" alt="" />`;
     };
     const v = (id) => document.getElementById(id).value.trim();
+    // Only the quantities that were really changed are sent. An empty box means the product is not in that store.
+    const counts = () => [...modal().querySelectorAll('[data-count]')].map((i) => ({ storeId: i.dataset.count, seen: p.stock[i.dataset.count] ? p.stock[i.dataset.count].qty : 0, listed: !!p.stock[i.dataset.count], qty: digits(i.value) }))
+      .filter((c) => (c.listed ? c.qty === '' || num(c.qty) !== c.seen : num(c.qty) > 0));
+    modal().querySelectorAll('[data-count]').forEach((i) => { i.oninput = () => { document.getElementById('pf-why-box').style.display = counts().length ? '' : 'none'; }; });
     document.getElementById('pf-ok').onclick = async () => {
       if (!v('pf-ar') && !v('pf-en')) { APP.showToast(I18N.formatError('STORE_NAME_REQUIRED')); return; }
       if (!p && !photo) { APP.showToast(I18N.formatError('STORE_PHOTO_REQUIRED')); return; }
       if (!p && digits(v('pf-qty')) === '') { APP.showToast(I18N.formatError('STORE_QTY_INVALID')); return; }
       const body = { nameAr: v('pf-ar'), nameEn: v('pf-en'), category: v('pf-cat'), unit: v('pf-unit'), condition: v('pf-cond'), brand: v('pf-brand'), clientRef: ref };
       if (photo) body.photo = { fileName: photo.fileName, mimeType: photo.mimeType, base64Data: photo.base64Data };
-      if (p) { body.productId = p.productId; body.isActive = document.getElementById('pf-act').checked; } else { body.storeId = v('pf-store'); body.qty = digits(v('pf-qty')); }
-      if (await run('storeSaveProduct', body, T('saved'))) { APP.closeModal(); load(); }
+      if (p) {
+        const cs = counts();
+        if (cs.some((c) => c.qty === '')) { APP.showToast(I18N.formatError('STORE_QTY_INVALID')); return; }
+        if (cs.length && !v('pf-why')) { APP.showToast(I18N.formatError('REASON_REQUIRED')); document.getElementById('pf-why').focus(); return; }
+        body.productId = p.productId; body.isActive = document.getElementById('pf-act').checked;
+        body.counts = cs.map((c) => ({ storeId: c.storeId, seen: c.seen, qty: c.qty })); body.reason = v('pf-why');
+      } else { body.storeId = v('pf-store'); body.qty = digits(v('pf-qty')); }
+      if (!await run('storeSaveProduct', body, T('saved'))) return;
+      APP.closeModal();
+      if (!p) { load(); return; }
+      // Stay at the same place in the list.
+      try { await fetchStore(); } catch (e) { APP.showToast(I18N.formatError(e.message)); }
+      if (APP.state.route === 'store' && st.tab === 'products') renderProducts();
     };
   }
 
@@ -564,6 +646,21 @@
     return Object.keys(m).map((k) => m[k]).sort((a, b) => b.qty - a.qty);
   }
 
+  /** The changed details of an EDIT line: label, old value, new value. Photos come as links. */
+  function editLines(x) {
+    const show = (f, v) => {
+      if (f === 'isActive') return T(v ? 'visible' : 'hidden');
+      if (v === '' || v === undefined || v === null) return T('empty');
+      return f === 'category' ? TM('cats', v) : f === 'unit' ? unit(v) : f === 'condition' ? TM('conds', v) : String(v);
+    };
+    const label = { nameAr: 'nameAr', nameEn: 'nameEn', category: 'category', brand: 'brand', unit: 'unit', condition: 'condition', photoUrl: 'photo', isActive: 'visible' };
+    return (x.edits || []).map((e) => ({ field: e[0], label: e[0] === 'isActive' ? '' : T(label[e[0]] || e[0]), was: e[0] === 'photoUrl' ? e[1] : show(e[0], e[1]), now: e[0] === 'photoUrl' ? e[2] : show(e[0], e[2]) }));
+  }
+  const editHtml = (x) => editLines(x).map((e) => (e.field === 'photoUrl'
+    ? `<div>${esc(T('photoDiff'))}:</div><div class="st-diff"><span>${img(e.was, 'st-thumb')}<span class="muted-sm">${esc(T('photoWas'))}</span></span><span>${img(e.now, 'st-thumb')}<span class="muted-sm">${esc(T('photoNow'))}</span></span></div>`
+    : `<div>${e.label ? esc(e.label) + ': ' : ''}<bdi><s class="muted-sm">${esc(e.was)}</s></bdi> ${I18N.lang === 'ar' ? '←' : '→'} <bdi><strong>${esc(e.now)}</strong></bdi></div>`)).join('');
+  const editText = (x) => editLines(x).map((e) => (e.field === 'photoUrl' ? T('photoDiff') : `${e.label ? e.label + ': ' : ''}${e.was} ${I18N.lang === 'ar' ? '←' : '→'} ${e.now}`)).join('\n');
+
   function renderReport(loading) {
     if (APP.state.route !== 'store' || st.tab !== 'report') return;
     const body = document.getElementById('st-body');
@@ -597,8 +694,8 @@
             ${shown.map((p) => `<tr><td>${img(p.photoUrl, 'st-thumb')}</td><td class="st-wide">${esc(nm(p))}<div class="muted-sm">${esc(TM('cats', p.category))} · ${esc(unit(p.unit))} · ${esc(TM('conds', p.condition))}</div></td>${rep.stores.map((s) => `<td>${p.stock[s.storeId] === undefined ? '—' : p.stock[s.storeId]}</td>`).join('')}<td><strong${p.total ? '' : ' style="color:var(--danger);"'}>${p.total}</strong></td><td>${p.reserved || '—'}</td></tr>`).join('')}</tbody></table></div>
           ${shown.length < stock.length ? `<button id="sr-all" class="btn btn-outline btn-block" style="margin-top:10px;" type="button">${esc(T('showAll'))} (${stock.length})</button>` : ''}</div>
         <div class="card"><h3 class="card-title">${esc(T('changes'))} — ${esc(periodLabel(rep, L))}</h3>
-          ${rep.changes.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr>${[T('date'), T('type'), T('product'), T('store'), T('change'), T('person'), T('reason')].map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
-            ${rep.changes.map((x) => `<tr><td class="st-nw">${esc(APP.formatDateShort(x.at))}</td><td>${esc(T(x.type === 'ADJUST' ? 'tAdjust' : 'tAdd'))}</td><td class="st-wide">${esc(nm(x))}</td><td class="st-nw">${esc(storeName2(x.storeId))}</td><td dir="ltr">${x.qty > 0 ? '+' : ''}${x.qty}</td><td>${esc(nmB(x, 'byName'))}</td><td class="st-wide">${esc(x.note)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T('nothingChanged'))}</div>`}</div>`;
+          ${rep.changes.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr>${[T('date'), T('type'), T('product'), T('store'), T('change'), T('person'), T('details')].map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+            ${rep.changes.map((x) => `<tr><td class="st-nw">${esc(APP.formatDateShort(x.at))}</td><td>${esc(moveType(x.type))}</td><td class="st-wide">${esc(nm(x))}</td><td class="st-nw">${esc(x.storeId ? storeName2(x.storeId) : '—')}</td><td dir="ltr">${x.type === 'EDIT' ? '—' : (x.qty > 0 ? '+' : '') + x.qty}</td><td>${esc(nmB(x, 'byName'))}</td><td class="st-wide">${x.type === 'EDIT' ? editHtml(x) : esc(x.note)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T('nothingChanged'))}</div>`}</div>`;
     }
     body.innerHTML = html;
     document.getElementById('sr-month').onchange = (e) => { st.repMonth = Number(e.target.value); loadReport(); };
@@ -643,8 +740,8 @@
     sheet(T('byBranch'), `Flare Fitness — ${T('byBranch')} — ${P}`, [T('branch'), T('product'), T('unit'), T('qty')], rows, [24, 50, 10, 12], 4);
     const brs = rep.branches.filter((b) => rep.months.some((m) => m.byBranch[b.branchId]));
     sheet(T('perMonth'), `Flare Fitness — ${T('perMonth')} — ${rep.period.year}`, [T('month')].concat(brs.map(nm), [T('total')]), rep.months.map((m) => [MONTHS[L][m.month - 1]].concat(brs.map((b) => m.byBranch[b.branchId] || 0), [m.qty])), [14].concat(brs.map(() => 18), [12]), brs.length + 2);
-    sheet(T('changes'), `Flare Fitness — ${T('changes')} — ${P}`, [T('date'), T('type'), T('product'), T('store'), T('change'), T('person'), T('reason')],
-      rep.changes.map((x) => [day(x.at), T(x.type === 'ADJUST' ? 'tAdjust' : 'tAdd'), nm(x), storeName2(x.storeId), x.qty, nmB(x, 'byName'), x.note]), [13, 12, 46, 22, 10, 20, 34]);
+    sheet(T('changes'), `Flare Fitness — ${T('changes')} — ${P}`, [T('date'), T('type'), T('product'), T('store'), T('change'), T('person'), T('details')],
+      rep.changes.map((x) => [day(x.at), moveType(x.type), nm(x), x.storeId ? storeName2(x.storeId) : '', x.type === 'EDIT' ? '' : x.qty, nmB(x, 'byName'), x.type === 'EDIT' ? editText(x) : x.note]), [13, 12, 46, 22, 10, 20, 46]);
     return wb;
   }
 
