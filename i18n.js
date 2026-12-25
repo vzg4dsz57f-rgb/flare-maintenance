@@ -277,6 +277,7 @@ window.FLARE_I18N = {
         'Owner': 'صاحب الشركة',
         'Engineer': 'مهندس',
         'Finance': 'المدير المالي',
+        'Accountant': 'محاسب',
         'Technician Supervisor': 'مراقب فنيين',
         'Cleaning Supervisor': 'مشرف نظافة',
         'Purchasing Officer': 'مسؤول المشتريات'
@@ -293,6 +294,7 @@ window.FLARE_I18N = {
         'Rejected': 'مرفوض'
       },
       errors: {
+        PAYMENT_ALREADY_LOGGED: 'تم تسجيل دفع هذا الطلب من قبل. تم تحديث الشاشة.',
         INVALID_DATE_RANGE: 'اختر تاريخ بداية ونهاية صحيحين.',
         DELETE_CONFIRM_REQUIRED: 'اكتب DELETE للتأكيد.',
         NO_REQUESTS_SELECTED: 'اختر طلباً واحداً على الأقل.',
@@ -601,6 +603,7 @@ window.FLARE_I18N = {
         'Owner': 'Owner',
         'Engineer': 'Engineer',
         'Finance': 'Finance',
+        'Accountant': 'Accountant',
         'Technician Supervisor': 'Technician Supervisor',
         'Cleaning Supervisor': 'Cleaning Supervisor',
         'Purchasing Officer': 'Purchasing Officer'
@@ -617,6 +620,7 @@ window.FLARE_I18N = {
         'Rejected': 'Rejected'
       },
       errors: {
+        PAYMENT_ALREADY_LOGGED: 'This payment has already been recorded. The screen was refreshed.',
         INVALID_DATE_RANGE: 'Please choose a valid start and end date.',
         DELETE_CONFIRM_REQUIRED: 'Type DELETE to confirm.',
         NO_REQUESTS_SELECTED: 'Select at least one request.',
@@ -661,6 +665,8 @@ window.FLARE_I18N = {
     return d[key] !== undefined ? d[key] : key;
   },
 
+  /** The title people see: an accountant works with the Finance role. */
+  roleOf(u) { return this.tMap('roles', u.role === 'Finance' && u.jobTitle === 'Accountant' ? 'Accountant' : u.role); },
   tMap(group, key) {
     const d = this.dict[this.lang] || this.dict.ar;
     return (d[group] && d[group][key]) ? d[group][key] : key;

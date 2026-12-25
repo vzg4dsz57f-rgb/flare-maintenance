@@ -30,8 +30,9 @@
       renameHint: 'الاسم الجديد يُكتب على أصناف هذه الشركة كلها.', was: 'كان', editLine: 'تعديل السعر والكمية', editLineHint: 'السعر الجديد يُطبق على طلبات كل الفروع المذكورة هنا.', alsoList: 'استخدم السعر الجديد في قائمة الأصناف أيضاً', wasTotal: 'كان الإجمالي', nowTotal: 'وأصبح',
       tapEdit: 'اضغط على الصنف لتعديل سعره أو كميته.', lineClosed: 'تم استلام هذا الصنف، ولا يمكن تعديله.', orderNotes: 'ملاحظات الطلبات', buyChanged: 'عدّل مسؤول المشتريات هذا الطلب بعد موافقتك.', seenChange: 'اطلعت على التعديل', changedTag: 'عدّلته المشتريات', priceOrderHint: 'السعر هنا لهذا الطلب فقط. لتغيير سعر الطلبات القادمة عدّله من الأصناف.',
       reportTab: 'التقرير', priceFrom: 'يبدأ السعر الجديد من تاريخ', priceFromHint: 'الطلبات المرسلة قبل هذا التاريخ تبقى بسعرها القديم.', priceHist: 'تاريخ السعر', fromDay: 'من', changedTo: 'تغير السعر من', willChange: 'سيتغير السعر من', cancelPlan: 'إلغاء', planned: 'لم يبدأ بعد', priceChanges: 'الأسعار التي تغيرت', noPriceChanges: 'لم يتغير أي سعر في هذه الفترة.', period: 'الفترة', bought: 'ما تم اعتماد شرائه', editToday: 'السعر الجديد في قائمة الأصناف يبدأ من اليوم.', oldPrice: 'السعر القديم', newPrice: 'السعر الجديد',
+      mark: 'تم الشراء', markTitle: 'تسجيل الشراء', markHint: 'راجع الأسعار والكميات أولاً. بعد التأكيد يصل الطلب إلى الماليات للاطلاع.', marked: 'تم تسجيل الشراء', notBought: 'لم يُسجل شراؤه بعد', boughtBy: 'اشتراه', pickOne: 'اختر طلباً واحداً على الأقل.', finTab: 'طلبات الشراء', finNone: 'لا توجد طلبات تم شراؤها لهذا الشهر.', finChanged: 'تغيّر الإجمالي بعد الشراء.', finBought: 'ما تم شراؤه', finSheet: 'التغييرات بعد الشراء',
       logNone: 'لا توجد تعديلات بعد.', from: 'من', to: 'إلى',
-      kinds: { PRICE: 'سعر الصنف', PRICE_CANCELLED: 'إلغاء سعر لم يبدأ', NAME: 'اسم الصنف', SECTION: 'قسم الصنف', UNIT: 'وحدة الصنف', PACK: 'تعبئة الصنف', SUPPLIER: 'مورد الصنف', SHOWN: 'إظهار صنف', HIDDEN: 'إخفاء صنف', NEW_PRODUCT: 'صنف جديد', NEW_SUPPLIER: 'شركة جديدة', SUPPLIER_NAME: 'اسم شركة', SUPPLIER_SHOWN: 'إظهار شركة', SUPPLIER_HIDDEN: 'إخفاء شركة', ORDER_PRICE: 'سعر في طلب', ORDER_QTY: 'كمية في طلب' },
+      kinds: { PRICE: 'سعر الصنف', PRICE_CANCELLED: 'إلغاء سعر لم يبدأ', NAME: 'اسم الصنف', SECTION: 'قسم الصنف', UNIT: 'وحدة الصنف', PACK: 'تعبئة الصنف', SUPPLIER: 'مورد الصنف', SHOWN: 'إظهار صنف', HIDDEN: 'إخفاء صنف', NEW_PRODUCT: 'صنف جديد', NEW_SUPPLIER: 'شركة جديدة', SUPPLIER_NAME: 'اسم شركة', SUPPLIER_SHOWN: 'إظهار شركة', SUPPLIER_HIDDEN: 'إخفاء شركة', ORDER_PRICE: 'سعر في طلب', ORDER_QTY: 'كمية في طلب', BOUGHT: 'تم شراء طلب بقيمة' },
       errors: { CLEAN_QTY_INVALID: 'إحدى الكميات غير صحيحة.', CLEAN_MONTH_INVALID: 'الشهر غير صحيح.', CLEAN_MONTH_CLOSED: 'بدأ شهر طلب جديد. تم تحديث الشاشة.', CLEAN_COUNT_EMPTY: 'اكتب كمية صنف واحد على الأقل.', CLEAN_COUNT_FIRST: 'احفظ الجرد أولاً.', CLEAN_ORDER_LOCKED: 'تم اعتماد طلب هذا الشهر، ولا يمكن تعديله الآن.', CLEAN_ORDER_EMPTY: 'اكتب كمية صنف واحد على الأقل.',
         CLEAN_ORDER_CHANGED: 'تغير هذا الطلب. تم تحديث الشاشة.', CLEAN_ORDER_NOT_FOUND: 'الطلب غير موجود.', CLEAN_PRODUCT_NOT_FOUND: 'أحد الأصناف لم يعد في القائمة. تم تحديث الشاشة.', CLEAN_PRODUCT_EXISTS: 'هذا الصنف موجود في القائمة.', CLEAN_PRICE_REQUIRED: 'اكتب السعر.', CLEAN_RECEIVED_TOO_MANY: 'الكمية المستلمة أكبر من المعتمدة.', CLEAN_NO_BUDGET: 'لا توجد ميزانية لهذه السنة بعد.', CLEAN_SUPPLIER_NAME: 'اكتب اسم الشركة.', CLEAN_DATE_INVALID: 'التاريخ غير صحيح.', CLEAN_DATE_PAST: 'اختر تاريخ اليوم أو بعده، حتى تبقى الطلبات السابقة بأسعارها.', CLEAN_ORDER_OLD: 'انتهى شهر هذا الطلب، ولا يمكن تعديل أسعاره أو كمياته.', CLEAN_PRICE_STARTED: 'بدأ هذا السعر بالفعل. حدّث الشاشة.', CLEAN_SUPPLIER_EXISTS: 'هذه الشركة موجودة في القائمة.', CLEAN_SUPPLIER_NOT_FOUND: 'الشركة غير موجودة. حدّث الشاشة.' }
     },
@@ -54,8 +55,9 @@
       renameHint: 'The new name is written on all items of this company.', was: 'was', editLine: 'Change price and quantity', editLineHint: 'The new price goes on the orders of all branches shown here.', alsoList: 'Use the new price in the item list too', wasTotal: 'The total was', nowTotal: 'and is now',
       tapEdit: 'Tap an item to change its price or quantity.', lineClosed: 'This item was received and can no longer be changed.', orderNotes: 'Order notes', buyChanged: 'Purchasing changed this order after you approved it.', seenChange: 'I have seen the change', changedTag: 'Changed by purchasing', priceOrderHint: 'The price here is for this order only. To change it for coming orders, edit it in Items.',
       reportTab: 'Report', priceFrom: 'The new price starts on', priceFromHint: 'Orders sent before this date keep the old price.', priceHist: 'Price history', fromDay: 'From', changedTo: 'Price changed from', willChange: 'Price will change from', cancelPlan: 'Cancel', planned: 'Not started yet', priceChanges: 'Prices that changed', noPriceChanges: 'No price changed in this period.', period: 'Period', bought: 'Approved purchases', editToday: 'The new price in the item list starts today.', oldPrice: 'Old price', newPrice: 'New price',
+      mark: 'Bought', markTitle: 'Record the purchase', markHint: 'Check prices and quantities first. Once confirmed, the order goes to Finance to view.', marked: 'Purchase recorded', notBought: 'Not recorded as bought yet', boughtBy: 'Bought by', pickOne: 'Choose at least one order.', finTab: 'Purchase orders', finNone: 'No orders were bought for this month.', finChanged: 'The total changed after buying.', finBought: 'Bought', finSheet: 'Changes after buying',
       logNone: 'No changes yet.', from: 'from', to: 'to',
-      kinds: { PRICE: 'Item price', PRICE_CANCELLED: 'Planned price cancelled', NAME: 'Item name', SECTION: 'Item section', UNIT: 'Item unit', PACK: 'Item pack', SUPPLIER: 'Item supplier', SHOWN: 'Item shown', HIDDEN: 'Item hidden', NEW_PRODUCT: 'New item', NEW_SUPPLIER: 'New company', SUPPLIER_NAME: 'Company name', SUPPLIER_SHOWN: 'Company shown', SUPPLIER_HIDDEN: 'Company hidden', ORDER_PRICE: 'Price in an order', ORDER_QTY: 'Quantity in an order' },
+      kinds: { PRICE: 'Item price', PRICE_CANCELLED: 'Planned price cancelled', NAME: 'Item name', SECTION: 'Item section', UNIT: 'Item unit', PACK: 'Item pack', SUPPLIER: 'Item supplier', SHOWN: 'Item shown', HIDDEN: 'Item hidden', NEW_PRODUCT: 'New item', NEW_SUPPLIER: 'New company', SUPPLIER_NAME: 'Company name', SUPPLIER_SHOWN: 'Company shown', SUPPLIER_HIDDEN: 'Company hidden', ORDER_PRICE: 'Price in an order', ORDER_QTY: 'Quantity in an order', BOUGHT: 'Order bought, total' },
       errors: { CLEAN_QTY_INVALID: 'One of the quantities is not valid.', CLEAN_MONTH_INVALID: 'The month is not valid.', CLEAN_MONTH_CLOSED: 'A new order month has started. The screen was refreshed.', CLEAN_COUNT_EMPTY: 'Enter a quantity for at least one item.', CLEAN_COUNT_FIRST: 'Save the count first.', CLEAN_ORDER_LOCKED: 'This month\'s order is approved and can no longer be changed.', CLEAN_ORDER_EMPTY: 'Enter a quantity for at least one item.',
         CLEAN_ORDER_CHANGED: 'This order has changed. The screen was refreshed.', CLEAN_ORDER_NOT_FOUND: 'Order not found.', CLEAN_PRODUCT_NOT_FOUND: 'One of the items is no longer in the list. The screen was refreshed.', CLEAN_PRODUCT_EXISTS: 'This item is already in the list.', CLEAN_PRICE_REQUIRED: 'Enter the price.', CLEAN_RECEIVED_TOO_MANY: 'The received quantity is more than approved.', CLEAN_NO_BUDGET: 'No budget for this year yet.', CLEAN_SUPPLIER_NAME: 'Enter the company name.', CLEAN_DATE_INVALID: 'The date is not valid.', CLEAN_DATE_PAST: 'Choose today or a later date, so earlier orders keep their prices.', CLEAN_ORDER_OLD: 'The month of this order has ended. Its prices and quantities can no longer be changed.', CLEAN_PRICE_STARTED: 'This price has already started. Refresh the screen.', CLEAN_SUPPLIER_EXISTS: 'This company is already in the list.', CLEAN_SUPPLIER_NOT_FOUND: 'Company not found. Refresh the screen.' }
     }
@@ -72,7 +74,7 @@
   // ---------------------------------------------------------------- state and small helpers
   const fresh = () => ({ data: null, cycle: '', tab: 'board', branchId: '', mode: 'home', sec: 'CLIENT', search: '', draft: null, busy: false, year: 0, budget: null, budBranch: '', pSec: '', pSearch: '', log: null });
   const ARR = () => (I18N.lang === 'ar' ? '←' : '→');
-  const isMgr = () => st.data.isGS || st.data.isBuyer;
+  const isMgr = () => st.data.isGS || st.data.isBuyer || st.data.isFinance;
   let st = fresh();
   const root = () => document.getElementById('app-root');
   const $ = (id) => document.getElementById(id);
@@ -159,7 +161,8 @@
     const inBranch = !!st.branchId && !!branch();
     const shared = [['products', T('productsTab')], ['suppliers', T('suppliersTab')], ['log', T('logTab')]];
     if (d.isBuyer && ['board', 'budget', 'report'].includes(st.tab)) st.tab = 'buy';
-    const tabs = !isMgr() || inBranch ? [] : (d.isGS ? [['board', T('board')], ['buy', T('buy')], ['budget', T('budgetTab')], ['report', T('reportTab')]] : [['buy', T('buy')]]).concat(shared);
+    if (d.isFinance && st.tab !== 'report') st.tab = 'buy';
+    const tabs = !isMgr() || inBranch ? [] : d.isFinance ? [['buy', T('finTab')], ['report', T('reportTab')]] : (d.isGS ? [['board', T('board')], ['buy', T('buy')], ['budget', T('budgetTab')], ['report', T('reportTab')]] : [['buy', T('buy')]]).concat(shared);
     root().innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
         <h2 class="page-title">${esc(T('title'))}</h2>
@@ -227,6 +230,7 @@
     return now.concat(next).map((x) => `<div class="cl-chg cl-day">${esc(T(x.planned ? 'willChange' : 'changedTo'))} ${dayText(x.day)}: ${x.from} ${ARR()} ${x.to}</div>`).join('');
   }
   const sumOf = (t) => r3(t.CLIENT + t.CLEANING);
+  const boughtText = (o) => `${T('boughtBy')}: ${nmB(o, 'boughtBy')} · ${APP.formatDateShort(o.boughtAt)}`;
   function orderCard(o, budget) {
     const sheet = !o.createdByUserId;
     return `<div class="st-order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(T('orderFor'))} ${esc(cycName(o.cycle))}</strong>${badge(o.status)}</div>
@@ -236,6 +240,7 @@
       ${o.note ? `<div class="muted-sm">📝 ${esc(o.note)}</div>` : ''}
       ${o.decisionNote ? `<div class="alert ${o.status === 'Returned' ? 'alert-warning' : 'alert-info'}" style="margin:8px 0 0;">${esc(o.decisionNote)}</div>` : ''}
       <details class="rep-more" style="margin:8px 0 0;" ${budget ? 'open' : ''}><summary><span>${esc(T('order'))}</span><span class="rep-more-n">${o.items.length} ${esc(T('items'))}</span></summary><div class="rep-more-body">${orderLines(o)}</div></details>
+      ${o.boughtAt ? `<div class="muted-sm" style="margin-top:6px;">${esc(boughtText(o))}</div>` : ''}
       ${!sheet && o.receivedAt ? `<div class="muted-sm" style="margin-top:6px;">${esc(T('receivedBy'))}: ${esc(nmB(o, 'receivedBy'))} · ${esc(APP.formatDateShort(o.receivedAt))}</div>` : ''}</div>`;
   }
 
@@ -524,19 +529,54 @@
     return { suppliers, branches: brs, total: r3(suppliers.reduce((a, s) => a + s.total, 0)) };
   }
 
+  /** Which orders were bought. Purchasing records it here, and Finance sees an order only after that. */
+  function markCard(list) {
+    const own = list.branches.filter((b) => b.order.createdByUserId);
+    if (!own.length) return '';
+    return `<div class="card" id="cl-marks"><h3 class="card-title">${esc(T('markTitle'))}</h3>${own.map((b) => `<div class="list-row"><span><strong>${esc(nm(b))}</strong><div class="muted-sm">${b.order.boughtAt ? `✅ ${esc(boughtText(b.order))}` : esc(T('notBought'))}</div></span><span class="st-nw">${esc(money(sumOf(b.order.totals)))}</span></div>`).join('')}
+      ${own.some((b) => !b.order.boughtAt) ? `<button id="cl-mark" class="btn btn-primary btn-block btn-big-cta" style="margin-top:10px;" type="button">${esc(T('mark'))}</button>` : ''}</div>`;
+  }
+  function openMark(list) {
+    const open = list.branches.filter((b) => b.order.createdByUserId && !b.order.boughtAt);
+    APP.openModal(`<h3 class="card-title">${esc(T('markTitle'))}</h3><div class="alert alert-info" style="font-size:13px;">${esc(T('markHint'))}</div>
+      ${open.map((b) => `<label class="check-row"><input type="checkbox" data-mk="${esc(b.order.orderId)}" checked /> <span style="flex:1;">${esc(nm(b))}</span><span class="st-nw">${esc(money(sumOf(b.order.totals)))}</span></label>`).join('')}
+      <div class="list-row"><span>${esc(T('total'))}</span><strong id="mk-sum"></strong></div>${footer('cl-ok', T('mark'))}`);
+    wireClose();
+    const boxes = [...document.querySelectorAll('[data-mk]')];
+    const chosen = () => open.filter((b) => boxes.some((x) => x.checked && x.dataset.mk === b.order.orderId));
+    const sync = () => { $('mk-sum').textContent = money(chosen().reduce((a, b) => a + sumOf(b.order.totals), 0)); };
+    boxes.forEach((x) => { x.onchange = sync; });
+    sync();
+    $('cl-ok').onclick = async () => {
+      if (!chosen().length) { APP.showToast(T('pickOne')); return; }
+      const r = await run('cleaningBought', { orders: chosen().map((b) => ({ orderId: b.order.orderId, seen: b.order.updatedAt })) }, T('marked'));
+      if (r) reloadHere();
+    };
+  }
+  /** Finance: when each order was bought, and the old total when something changed after that. */
+  function boughtCard(list) {
+    const was = list.branches.reduce((a, b) => a + sumOf(b.order.changedFrom || b.order.totals), 0);
+    const moved = list.branches.some((b) => b.order.changedFrom);
+    return `${moved ? `<div class="alert alert-warning" id="cl-moved">${esc(T('finChanged'))}<div><strong>${esc(T('wasTotal'))} ${esc(money(was))} ${esc(T('nowTotal'))} ${esc(money(list.total))}</strong></div></div>` : ''}
+      <div class="card" id="cl-bought"><h3 class="card-title">${esc(T('finBought'))}: ${esc(money(list.total))}</h3>${list.branches.map((b) => `<div class="list-row"><span><strong>${esc(nm(b))}</strong><div class="muted-sm">${esc(b.order.boughtAt ? boughtText(b.order) : T('fromSheet'))}</div>${b.order.changedFrom ? `<div class="cl-chg">${esc(T('was'))} ${esc(money(sumOf(b.order.changedFrom)))}</div>` : ''}</span><span class="st-nw">${esc(money(sumOf(b.order.totals)))}</span></div>`).join('')}
+      <button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button></div>`;
+  }
+
   function renderBuy() {
     const d = st.data;
+    const fin = !!d.isFinance;
     const list = purchase(d);
     const waiting = d.branches.filter((b) => b.waiting || (b.order && b.order.status === 'Pending'));
     const notes = list.branches.filter((b) => b.order.note);
     const rows = [];
     $('cl-body').innerHTML = `${monthPicker()}
       ${waiting.length ? `<div class="alert alert-warning">${waiting.length} ${esc(T('buyPending'))}: ${waiting.map((b) => esc(nm(b))).join('، ')}</div>` : ''}
-      ${list.suppliers.length ? `<div class="card"><div class="list-row"><span>${esc(T('total'))}</span><strong>${esc(money(list.total))}</strong></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button><div class="muted-sm" style="margin-top:8px;">${esc(T('tapEdit'))}</div></div>
+      ${list.suppliers.length ? `${fin ? boughtCard(list) : `${markCard(list)}<div class="card"><div class="list-row"><span>${esc(T('total'))}</span><strong>${esc(money(list.total))}</strong></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button><div class="muted-sm" style="margin-top:8px;">${esc(T('tapEdit'))}</div></div>`}
       ${notes.length ? `<div class="card"><h3 class="card-title">${esc(T('orderNotes'))}</h3>${notes.map((b) => `<div class="muted-sm">📝 <strong>${esc(nm(b))}</strong>: ${esc(b.order.note)}</div>`).join('')}</div>` : ''}
       ${list.suppliers.map((s) => `<div class="card"><h3 class="card-title">${esc(s.supplier)} · ${esc(money(s.total))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('qty'))}</th><th>${esc(T('price'))}</th><th>${esc(T('value'))}</th>${list.branches.map((b) => `<th>${esc(nm(b))}</th>`).join('')}</tr></thead><tbody>
-        ${s.rows.map((r) => `<tr data-cl-row="${rows.push(r) - 1}" style="cursor:pointer;"><td class="st-wide"><button type="button" class="cl-link">✏️ ${esc(nm(r.p))}</button><div class="muted-sm">${unitText(r.p)}</div>${priceNote(r.p.productId)}</td><td class="st-nw"><strong>${r.qty}</strong> ${esc(TM('units', r.p.unit))}</td><td>${r.price}${r.wasPrice !== null ? `<div class="cl-chg">${esc(T('was'))} ${r.wasPrice}</div>` : ''}</td><td class="st-nw">${r.value}</td>${list.branches.map((b) => `<td>${r.branches[b.branchId] || (r.was[b.branchId] !== undefined ? 0 : '—')}${r.was[b.branchId] !== undefined ? `<div class="cl-chg">${esc(T('was'))} ${r.was[b.branchId]}</div>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}` : empty(T('buyNone'))}`;
+        ${s.rows.map((r) => `<tr ${fin ? '' : `data-cl-row="${rows.push(r) - 1}" style="cursor:pointer;"`}><td class="st-wide">${fin ? `<strong>${esc(nm(r.p))}</strong>` : `<button type="button" class="cl-link">✏️ ${esc(nm(r.p))}</button>`}<div class="muted-sm">${unitText(r.p)}</div>${priceNote(r.p.productId)}</td><td class="st-nw"><strong>${r.qty}</strong> ${esc(TM('units', r.p.unit))}</td><td>${r.price}${r.wasPrice !== null ? `<div class="cl-chg">${esc(T('was'))} ${r.wasPrice}</div>` : ''}</td><td class="st-nw">${r.value}</td>${list.branches.map((b) => `<td>${r.branches[b.branchId] || (r.was[b.branchId] !== undefined ? 0 : '—')}${r.was[b.branchId] !== undefined ? `<div class="cl-chg">${esc(T('was'))} ${r.was[b.branchId]}</div>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}` : empty(T(fin ? 'finNone' : 'buyNone'))}`;
     wireMonth();
+    if ($('cl-mark')) $('cl-mark').onclick = () => openMark(list);
     if ($('cl-excel')) $('cl-excel').onclick = exportExcel;
     root().querySelectorAll('[data-cl-row]').forEach((x) => { x.onclick = () => openBuyEdit(rows[Number(x.dataset.clRow)], list.total); });
   }
@@ -583,8 +623,8 @@
     list.suppliers.forEach((s) => s.rows.filter((r) => r.qty).forEach((r) => all.push(r)));
     const n = (v) => r3(v).toLocaleString('en-US');
     $('cl-body').innerHTML = `${monthPicker()}<div class="muted-sm" style="margin-bottom:8px;">${esc(T('period'))}: ${dayText(w.a)} — ${dayText(w.z)}</div>
-      <div class="card"><h3 class="card-title">${esc(T('bought'))}: ${esc(money(list.total))}</h3>${bars(sum, bud)}
-      ${list.branches.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${SECTIONS.map((s) => `<th>${esc(TM('sec', s))}</th>`).join('')}<th>${esc(T('total'))}</th><th>${esc(T('budget'))}</th><th>${esc(T('left'))}</th></tr></thead><tbody>${list.branches.map((b) => { const t = sumOf(b.order.totals); const g = budOf(b); return `<tr><td>${esc(nm(b))}</td>${SECTIONS.map((s) => `<td>${n(b.order.totals[s])}</td>`).join('')}<td><strong>${n(t)}</strong></td><td>${g === null ? '—' : n(g)}</td><td class="${g !== null && r3(t - g) > 0 ? 'cl-chg' : ''}">${g === null ? '—' : `<span dir="ltr">${n(g - t)}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T('buyNone'))}</div>`}</div>
+      <div class="card"><h3 class="card-title">${esc(T(d.isFinance ? 'finBought' : 'bought'))}: ${esc(money(list.total))}</h3>${bars(sum, bud)}
+      ${list.branches.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${SECTIONS.map((s) => `<th>${esc(TM('sec', s))}</th>`).join('')}<th>${esc(T('total'))}</th><th>${esc(T('budget'))}</th><th>${esc(T('left'))}</th></tr></thead><tbody>${list.branches.map((b) => { const t = sumOf(b.order.totals); const g = budOf(b); return `<tr><td>${esc(nm(b))}</td>${SECTIONS.map((s) => `<td>${n(b.order.totals[s])}</td>`).join('')}<td><strong>${n(t)}</strong></td><td>${g === null ? '—' : n(g)}</td><td class="${g !== null && r3(t - g) > 0 ? 'cl-chg' : ''}">${g === null ? '—' : `<span dir="ltr">${n(g - t)}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T(d.isFinance ? 'finNone' : 'buyNone'))}</div>`}</div>
       <div class="card" id="cr-prices"><h3 class="card-title">${esc(T('priceChanges'))}</h3>${changesTable(pricesIn(d.cycle))}</div>
       ${all.length ? `<div class="card"><h3 class="card-title">${esc(T('productsTab'))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('qty'))}</th><th>${esc(T('price'))}</th><th>${esc(T('value'))}</th></tr></thead><tbody>${all.map((r) => `<tr><td class="st-wide">${esc(nm(r.p))}${priceNote(r.p.productId)}</td><td class="st-nw">${r.qty} ${esc(TM('units', r.p.unit))}</td><td>${r.price}</td><td>${n(r.value)}</td></tr>`).join('')}</tbody></table></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button></div>` : ''}`;
     wireMonth();
@@ -663,6 +703,20 @@
       tr.eachCell((c) => { c.font = { name: 'Arial', bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
       [40, 10, 16].concat(list.branches.map(() => 14), [11, 11, 13]).forEach((w, i) => { ws.getColumn(i + 1).width = w; });
     });
+    // Finance: every line that changed after it was bought, with both values.
+    const mv = [];
+    if (st.data.isFinance) list.branches.forEach((b) => b.order.items.forEach((it) => {
+      if (it.okQty === null) return;
+      const q = it.approved === null ? it.qty : it.approved;
+      if (it.okQty !== q || it.okPrice !== it.price) mv.push([nm(byId(it.productId)), nm(b), it.supplier, it.okQty, q, it.okPrice, it.price, r3(it.okQty * it.okPrice), r3(q * it.price)]);
+    }));
+    if (mv.length) {
+      const ws = wb.addWorksheet(T('finSheet').substring(0, 31), { views: [{ rightToLeft: L === 'ar', state: 'frozen', ySplit: 1 }] });
+      const two = (k) => [`${T(k)} (${T('was')})`, T(k)];
+      ws.addRow([T('product'), T('branch'), T('supplier')].concat(two('qty'), two('price'), two('value'))).eachCell((c) => { c.font = { name: 'Arial', bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F4E79' } }; c.border = box; });
+      mv.forEach((x) => ws.addRow(x).eachCell((c) => { c.font = { name: 'Arial', size: 10 }; c.border = box; }));
+      [40, 16, 20, 13, 13, 13, 13, 13, 13].forEach((w, i) => { ws.getColumn(i + 1).width = w; if (i > 4) ws.getColumn(i + 1).numFmt = '0.000'; });
+    }
     const ch = pricesIn(st.data.cycle);
     if (ch.length) {
       const ws = wb.addWorksheet(T('priceChanges').substring(0, 31), { views: [{ rightToLeft: L === 'ar', state: 'frozen', ySplit: 1 }] });

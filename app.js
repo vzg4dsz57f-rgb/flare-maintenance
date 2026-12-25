@@ -156,7 +156,8 @@
   function isCleaner() { return !!state.session && ['Cleaning Supervisor', 'Purchasing Officer'].includes(state.session.role); }
   // A technician who also supervises the cleaning of some branches keeps every technician screen and gets the cleaning one beside them.
   function isBoth() { return !!state.session && ['Technician', 'Technician Supervisor'].includes(state.session.role) && !!state.cleaningToo; }
-  function canClean() { return isCleaner() || isBoth() || (!!state.session && state.session.role === 'GS Manager'); }
+  // Finance opens the cleaning screen to look only: what was bought, and the report.
+  function canClean() { return isCleaner() || isBoth() || (!!state.session && ['GS Manager', 'Finance'].includes(state.session.role)); }
 
   // --- Topbar & Bottom Nav ---
   function renderChrome() {
@@ -185,7 +186,7 @@
     }
 
     topTitle.textContent = getUserDisplayName(state.session);
-    let sub = I18N.tMap('roles', state.session.role) + (isBoth() ? ' + ' + I18N.tMap('roles', 'Cleaning Supervisor') : '');
+    let sub = I18N.roleOf(state.session) + (isBoth() ? ' + ' + I18N.tMap('roles', 'Cleaning Supervisor') : '');
     if (state.session.role === 'Branch Responsible' && state.session.branches && state.session.branches.length > 0) {
       const bNames = state.session.branches.map((b) => I18N.localizedName(b)).join(' · ');
       const jt = state.session.jobTitle ? ` (${I18N.tMap('jobTitles', state.session.jobTitle)})` : '';
@@ -226,6 +227,7 @@
       navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
     }
     if (isBoth()) navItems.splice(1, 0, cleaningItem);
+    if (role === 'Finance') navItems.splice(3, 0, cleaningItem);
     if (role === 'GS Manager') {
       navItems.splice(3, 0, cleaningItem);
       navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
@@ -405,7 +407,7 @@
     const selectedUser = state.loginUsers.find((u) => u.userId === state.selectedLoginUserId);
 
     const userOptions = state.loginUsers.map((u) => {
-      const roleLabel = I18N.tMap('roles', u.role);
+      const roleLabel = I18N.roleOf(u);
       const branchNames = (u.branches || []).map((b) => I18N.localizedName(b)).join(', ');
       const suffix = branchNames ? ` — ${roleLabel} (${branchNames})` : ` — ${roleLabel}`;
       return `<option value="${esc(u.userId)}" ${u.userId === state.selectedLoginUserId ? 'selected' : ''}>${esc(getUserDisplayName(u) + suffix)}</option>`;
@@ -868,6 +870,8 @@
       refreshRequests();
     } catch (e) {
       showToast(I18N.formatError(e.message), 4000);
+      // A colleague got there first: show the request as it is now.
+      if (e.message === 'PAYMENT_ALREADY_LOGGED') { closeModal(); loadDetail(state.selectedRequestId); refreshRequests(); }
     } finally {
       state.busy = false;
     }
@@ -1142,10 +1146,11 @@
         <div class="timeline-list">
           ${timeline.map((ev) => {
             const actorName = I18N.lang === 'ar' ? (ev.actorNameAr || ev.actorNameEn) : (ev.actorNameEn || ev.actorNameAr);
+            const title = ev.actorRole === 'Accountant' ? ` (${I18N.tMap('roles', 'Accountant')})` : '';
             return `
               <div class="timeline-item">
                 <div style="font-weight:700;font-size:13.5px;">
-                  ${esc(actorName)} · <span style="color:var(--primary);">${esc(ev.fromStatus ? `${ev.fromStatus} → ${ev.toStatus}` : ev.toStatus)}</span>
+                  ${esc(actorName + title)} · <span style="color:var(--primary);">${esc(ev.fromStatus ? `${ev.fromStatus} → ${ev.toStatus}` : ev.toStatus)}</span>
                 </div>
                 <div style="font-size:12px;color:var(--text-muted);">${esc(formatDateShort(ev.timestamp))}${ev.durationInPrevStageHours ? ` · ${ev.durationInPrevStageHours} ${esc(I18N.t('hoursUnit'))}` : ''}</div>
                 ${ev.note ? `<div style="font-size:13px;margin-top:3px;">${esc(ev.note)}</div>` : ''}
