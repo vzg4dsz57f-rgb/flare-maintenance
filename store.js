@@ -15,12 +15,12 @@
     ar: {
       products: 'المنتجات', orders: 'الطلبات', report: 'التقرير', search: 'ابحث عن منتج', all: 'الكل', available: 'المتاح', inStore: 'في المخزن', held: 'محجوز لطلبات',
       out: 'غير متوفر', add: 'أضف إلى الطلب', qty: 'العدد', fromStore: 'من أي مخزن؟', cart: 'الطلب', cartItems: 'صنف', review: 'مراجعة وإرسال', send: 'إرسال الطلب',
-      branch: 'الفرع', chooseBranch: 'اختر الفرع', note: 'ملاحظة (اختياري)', remove: 'حذف', cartTitle: 'مراجعة الطلب', sent: 'تم إرسال الطلب', sentApproved: 'تم تسجيل الطلب واعتماده',
+      branch: 'الفرع', chooseBranch: 'اختر الفرع', note: 'ملاحظة (اختياري)', remove: 'حذف', cartTitle: 'مراجعة الطلب', sent: 'تم إرسال الطلب', sentReady: 'تم تسجيل الطلب وتجهيزه',
       noProducts: 'لا توجد منتجات مطابقة.', noOrders: 'لا توجد طلبات.', emptyStore: 'لم تتم إضافة منتجات إلى المخزن بعد.', newProduct: '+ منتج جديد', addStock: 'إضافة كمية للمخزن', adjust: 'تصحيح الرصيد بعد الجرد', edit: 'تعديل المنتج',
       nameAr: 'الاسم بالعربية', nameEn: 'الاسم بالإنجليزية', category: 'القسم', unit: 'الوحدة', brand: 'الماركة', condition: 'الحالة', photo: 'صورة المنتج', pickPhoto: 'التقاط صورة أو اختيارها', store: 'المخزن', openingQty: 'العدد الموجود الآن',
       visible: 'ظاهر في القائمة', hidden: 'مخفي', save: 'حفظ', cancel: 'إلغاء', close: 'إغلاق', newQty: 'العدد الصحيح الآن', reason: 'السبب', saved: 'تم الحفظ', noteAdd: 'ملاحظة، مثل رقم الفاتورة (اختياري)',
-      approve: 'موافقة', reject: 'رفض', receive: 'تأكيد الاستلام', cancelOrder: 'إلغاء الطلب', openOrders: 'المفتوحة', closedOrders: 'المنتهية', by: 'مقدم الطلب', decidedBy: 'قرار', receivedBy: 'استلمه', forRequest: 'لطلب الصيانة',
-      receiveTitle: 'تأكيد الاستلام', receiveHint: 'اكتب العدد الذي وصل فعلاً. هذا العدد يُخصم من رصيد المخزن.', asked: 'المطلوب', receivedQty: 'المستلم', done: 'تم', confirmApprove: 'الموافقة على هذا الطلب؟', approveHint: 'الرصيد يُخصم عند تأكيد الاستلام.',
+      prepare: 'تم التجهيز', decline: 'اعتذار عن الطلب', receive: 'تأكيد الاستلام', cancelOrder: 'إلغاء الطلب', openOrders: 'المفتوحة', closedOrders: 'المنتهية', by: 'مقدم الطلب', preparedBy: 'جهّزه', declinedBy: 'اعتذر عنه', receivedBy: 'استلمه', forRequest: 'لطلب الصيانة',
+      receiveTitle: 'تأكيد الاستلام', receiveHint: 'اكتب العدد الذي وصل فعلاً. هذا العدد يُخصم من رصيد المخزن.', asked: 'المطلوب', receivedQty: 'المستلم', done: 'تم', confirmPrepare: 'هل تم تجهيز هذا الطلب؟', prepareHint: 'يصل تنبيه إلى مقدم الطلب بأن طلبه جاهز. الرصيد يُخصم عند تأكيد الاستلام.', declineTitle: 'سبب الاعتذار عن الطلب',
       partsTitle: 'قطع غيار من المخزن', partsBtn: 'طلب قطعة غيار من المخزن', partsPick: 'اختر قطع الغيار', partsNone: 'لم تُطلب قطع غيار لهذا الطلب.', partsHint: 'اختر العدد أمام كل قطعة ثم أرسل. تُخصم من المخزن عند تأكيد الاستلام.', partsEmpty: 'اختر قطعة واحدة على الأقل.',
       repTitle: 'تقرير المخزن', month: 'الشهر', year: 'السنة', wholeYear: 'السنة كاملة', now: 'الموجود الآن', withdrawn: 'المسحوب', changes: 'الإضافات والتعديلات والحذف', perMonth: 'المسحوب كل شهر', nothingOut: 'لم يُسحب شيء في هذه الفترة.', nothingChanged: 'لا توجد إضافات أو تعديلات في هذه الفترة.',
       kProducts: 'منتج في القائمة', kOutOfStock: 'رصيده صفر', kUnits: 'وحدة مسحوبة', kOrders: 'عملية سحب', excel: 'Excel', product: 'المنتج', date: 'التاريخ', order: 'رقم الطلب', total: 'الإجمالي', type: 'النوع', person: 'بواسطة', change: 'التغيير', maintenance: 'طلب الصيانة',
@@ -29,7 +29,7 @@
       deleted: 'المحذوفة', deletedBy: 'حذفه', restore: 'إرجاع إلى المخزن', restoreTitle: 'إرجاع المنتج؟', restoreHint: 'يعود المنتج إلى القائمة بالرصيد الذي كان عليه عند الحذف.', restored: 'تم إرجاع المنتج', tDelete: 'حذف', tEdit: 'تعديل', editBtn: 'تعديل', delBtn: 'حذف', details: 'التفاصيل', counted: 'العدد الموجود فعلياً', countWhy: 'سبب تغيير العدد', editHint: 'يُسجَّل كل تعديل بالقيمة القديمة والجديدة واسمك ووقته.', photoWas: 'القديمة', photoNow: 'الجديدة', photoDiff: 'تغيرت الصورة', empty: 'فارغ', tRestore: 'إرجاع', zeroHidden: 'رصيد صفر', refresh: 'تحديث', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.', piece: 'وحدة',
       cats: { 'Accessories': 'إكسسوارات', 'Free Weights': 'أوزان حرة', 'Strength': 'أجهزة قوة', 'Cardio': 'أجهزة كارديو', 'Pool': 'المسبح', 'Spare Parts': 'قطع غيار', 'Other': 'أخرى' },
       units: { EA: 'حبة', PAIR: 'زوج', SET: 'طقم', FT: 'قدم' }, conds: { New: 'جديد', Used: 'مستعمل' },
-      st: { Pending: 'بانتظار الموافقة', Approved: 'بانتظار الاستلام', Received: 'تم الاستلام', Rejected: 'مرفوض', Cancelled: 'ملغي' },
+      st: { Pending: 'بانتظار التجهيز', Approved: 'تم التجهيز، بانتظار الاستلام', Received: 'تم الاستلام', Rejected: 'تم الاعتذار عنه', Cancelled: 'ملغي' },
       errors: { STORE_QTY_INVALID: 'اكتب عدداً صحيحاً.', STORE_NOT_ENOUGH: 'العدد المطلوب أكبر من المتاح في المخزن. تم تحديث الأرصدة.', STORE_ITEMS_REQUIRED: 'أضف منتجاً واحداً على الأقل.', STORE_TOO_MANY_ITEMS: 'الحد الأقصى 40 صنفاً في الطلب الواحد.', STORE_PRODUCT_NOT_FOUND: 'هذا المنتج لم يعد في القائمة.', STORE_LOCATION_REQUIRED: 'اختر المخزن.',
         STORE_ORDER_NOT_FOUND: 'الطلب غير موجود.', STORE_ORDER_CHANGED: 'تغيرت حالة هذا الطلب. تم تحديث الشاشة.', STORE_RECEIVED_TOO_MANY: 'العدد المستلم أكبر من المطلوب.', STORE_RECEIVED_NOTHING: 'اكتب عدد ما وصل. إذا لم يصل شيء فألغِ الطلب.', STORE_REQUEST_FINISHED: 'لا يمكن طلب قطع غيار لطلب صيانة منتهٍ.',
         STORE_BELOW_RESERVED: 'توجد طلبات مفتوحة على هذا المنتج أكبر من هذا الرصيد. أنهِها أو ألغِها أولاً.', STORE_NAME_REQUIRED: 'اكتب اسم المنتج.', STORE_PHOTO_REQUIRED: 'أضف صورة المنتج.', STORE_PRODUCT_EXISTS: 'هذا المنتج موجود في القائمة. استخدم زر إضافة كمية للمخزن.', BRANCH_REQUIRED: 'اختر الفرع.', NO_CHANGES: 'لم يتغير شيء.', STORE_DELETE_HELD: 'المنتج محجوز لطلب مفتوح. أنهِ الطلب أو ألغِه أولاً.', STORE_BALANCE_CHANGED: 'تغير رصيد المنتج منذ فتح الشاشة. تم تحديثها، راجع الرصيد ثم أعد المحاولة.', INVALID_VALUE: 'إحدى القيم غير صحيحة.' }
@@ -37,12 +37,12 @@
     en: {
       products: 'Products', orders: 'Orders', report: 'Report', search: 'Search for a product', all: 'All', available: 'Available', inStore: 'In the store', held: 'Held for orders',
       out: 'Out of stock', add: 'Add to order', qty: 'Quantity', fromStore: 'From which store?', cart: 'Order', cartItems: 'items', review: 'Review and send', send: 'Send order',
-      branch: 'Branch', chooseBranch: 'Choose the branch', note: 'Note (optional)', remove: 'Remove', cartTitle: 'Review the order', sent: 'Order sent', sentApproved: 'Order recorded and approved',
+      branch: 'Branch', chooseBranch: 'Choose the branch', note: 'Note (optional)', remove: 'Remove', cartTitle: 'Review the order', sent: 'Order sent', sentReady: 'Order recorded as prepared',
       noProducts: 'No matching products.', noOrders: 'No orders.', emptyStore: 'No products have been added to the store yet.', newProduct: '+ New product', addStock: 'Add quantity to the store', adjust: 'Correct the balance after a count', edit: 'Edit product',
       nameAr: 'Name in Arabic', nameEn: 'Name in English', category: 'Category', unit: 'Unit', brand: 'Brand', condition: 'Condition', photo: 'Product photo', pickPhoto: 'Take or choose a photo', store: 'Store', openingQty: 'Quantity there now',
       visible: 'Shown in the list', hidden: 'Hidden', save: 'Save', cancel: 'Cancel', close: 'Close', newQty: 'Correct quantity now', reason: 'Reason', saved: 'Saved', noteAdd: 'Note, such as the invoice number (optional)',
-      approve: 'Approve', reject: 'Reject', receive: 'Confirm receipt', cancelOrder: 'Cancel order', openOrders: 'Open', closedOrders: 'Finished', by: 'Ordered by', decidedBy: 'Decision by', receivedBy: 'Received by', forRequest: 'For maintenance request',
-      receiveTitle: 'Confirm receipt', receiveHint: 'Enter the quantity that really arrived. That quantity is taken off the store balance.', asked: 'Ordered', receivedQty: 'Received', done: 'Done', confirmApprove: 'Approve this order?', approveHint: 'The balance goes down when receipt is confirmed.',
+      prepare: 'Prepared', decline: 'Decline', receive: 'Confirm receipt', cancelOrder: 'Cancel order', openOrders: 'Open', closedOrders: 'Finished', by: 'Ordered by', preparedBy: 'Prepared by', declinedBy: 'Declined by', receivedBy: 'Received by', forRequest: 'For maintenance request',
+      receiveTitle: 'Confirm receipt', receiveHint: 'Enter the quantity that really arrived. That quantity is taken off the store balance.', asked: 'Ordered', receivedQty: 'Received', done: 'Done', confirmPrepare: 'Is this order prepared?', prepareHint: 'Whoever ordered is told that it is ready. The balance goes down when receipt is confirmed.', declineTitle: 'Reason for declining the order',
       partsTitle: 'Spare parts from the store', partsBtn: 'Request a spare part from the store', partsPick: 'Choose spare parts', partsNone: 'No spare parts have been requested for this request.', partsHint: 'Set the quantity next to each part, then send. They are taken off the stock when receipt is confirmed.', partsEmpty: 'Choose at least one part.',
       repTitle: 'Store report', month: 'Month', year: 'Year', wholeYear: 'Whole year', now: 'In the store now', withdrawn: 'Withdrawn', changes: 'Additions, edits, deletions', perMonth: 'Withdrawn each month', nothingOut: 'Nothing was withdrawn in this period.', nothingChanged: 'No additions or edits in this period.',
       kProducts: 'products listed', kOutOfStock: 'at zero balance', kUnits: 'units withdrawn', kOrders: 'withdrawals', excel: 'Excel', product: 'Product', date: 'Date', order: 'Order no.', total: 'Total', type: 'Type', person: 'By', change: 'Change', maintenance: 'Maintenance request',
@@ -50,7 +50,7 @@
       delTitle: 'Delete a product from the store', delPick: 'From which store?', delHint: 'The product leaves the list and the current stock. Past movements stay in the reports, and your name and the time are recorded.', delGo: 'Confirm deletion', delNote: 'Note, such as: not really there (optional)', delDone: 'Product deleted from the store', delNone: 'Choose at least one store.', delHeld: 'Held for an open order. Finish or cancel it first:', balance: 'Balance',
       deleted: 'Deleted', deletedBy: 'Deleted by', restore: 'Bring back to the store', restoreTitle: 'Bring this product back?', restoreHint: 'The product returns to the list with the balance it had when it was deleted.', restored: 'Product is back', tDelete: 'Deleted', tEdit: 'Edited', editBtn: 'Edit', delBtn: 'Delete', details: 'Details', counted: 'Quantity really there', countWhy: 'Reason for the new quantity', editHint: 'Every edit is recorded with the old and new value, your name and the time.', photoWas: 'Old', photoNow: 'New', photoDiff: 'Photo changed', empty: 'empty', tRestore: 'Brought back', zeroHidden: 'Zero balance', refresh: 'Refresh', excelFail: 'Could not prepare the Excel file. Check the internet connection.', piece: 'units',
       cats: {}, units: { EA: 'pc', PAIR: 'pair', SET: 'set', FT: 'ft' }, conds: {},
-      st: { Pending: 'Waiting for approval', Approved: 'Waiting for receipt', Received: 'Received', Rejected: 'Rejected', Cancelled: 'Cancelled' },
+      st: { Pending: 'Waiting to be prepared', Approved: 'Prepared, waiting for receipt', Received: 'Received', Rejected: 'Declined', Cancelled: 'Cancelled' },
       errors: { STORE_QTY_INVALID: 'Enter a whole number.', STORE_NOT_ENOUGH: 'The quantity is more than what is available in the store. Balances were refreshed.', STORE_ITEMS_REQUIRED: 'Add at least one product.', STORE_TOO_MANY_ITEMS: 'Maximum 40 items per order.', STORE_PRODUCT_NOT_FOUND: 'This product is no longer in the list.', STORE_LOCATION_REQUIRED: 'Choose the store.',
         STORE_ORDER_NOT_FOUND: 'Order not found.', STORE_ORDER_CHANGED: 'This order has changed. The screen was refreshed.', STORE_RECEIVED_TOO_MANY: 'The received quantity is more than ordered.', STORE_RECEIVED_NOTHING: 'Enter what arrived. If nothing arrived, cancel the order.', STORE_REQUEST_FINISHED: 'Spare parts cannot be requested for a finished maintenance request.',
         STORE_BELOW_RESERVED: 'Open orders on this product need more than this balance. Finish or cancel them first.', STORE_NAME_REQUIRED: 'Enter the product name.', STORE_PHOTO_REQUIRED: 'Add a product photo.', STORE_PRODUCT_EXISTS: 'This product is already in the list. Use Add quantity to the store.', BRANCH_REQUIRED: 'Choose the branch.', NO_CHANGES: 'Nothing changed.', STORE_DELETE_HELD: 'The product is held for an open order. Finish or cancel the order first.', STORE_BALANCE_CHANGED: 'The balance changed since the screen was opened. It was refreshed, so check the balance and try again.', INVALID_VALUE: 'One of the values is not valid.' }
@@ -387,7 +387,7 @@
       if (!st.ref) st.ref = newRef();
       const res = await run('storeCreateOrder', { branchId: st.branchId, items: st.cart, note: st.note, clientRef: st.ref });
       if (!res) return;
-      APP.showToast(`${T(res.status === 'Approved' ? 'sentApproved' : 'sent')} ${res.orderId}`, 4000);
+      APP.showToast(`${T(res.status === 'Approved' ? 'sentReady' : 'sent')} ${res.orderId}`, 4000);
       st.cart = []; st.note = ''; st.ref = ''; st.tab = 'orders'; st.ordTab = 'open';
       APP.closeModal();
       load();
@@ -485,17 +485,19 @@
 
   function orderCard(o, inRequest) {
     const acts = [];
-    if (o.canDecide) acts.push(`<button class="btn btn-success btn-sm" data-busy data-o-ok="${esc(o.orderId)}">${esc(T('approve'))}</button><button class="btn btn-danger btn-sm" data-busy data-o-no="${esc(o.orderId)}">${esc(T('reject'))}</button>`);
-    if (o.canReceive) acts.push(`<button class="btn btn-success btn-sm" data-busy data-o-rc="${esc(o.orderId)}">${esc(T('receive'))}</button>`);
-    if (o.canCancel && !o.canDecide) acts.push(`<button class="btn btn-outline btn-sm" data-busy data-o-cx="${esc(o.orderId)}">${esc(T('cancelOrder'))}</button>`);
+    // The store keeper gets the full-colour buttons. The GS manager can step in, with quieter ones.
+    if (o.canDecide) acts.push(`<button class="btn ${o.forMe ? 'btn-success' : 'btn-outline'} btn-sm" data-busy data-o-ok="${esc(o.orderId)}">${esc(T('prepare'))}</button>`);
+    if (o.canDecide && o.forMe) acts.push(`<button class="btn btn-danger btn-sm" data-busy data-o-no="${esc(o.orderId)}">${esc(T('decline'))}</button>`);
+    if (o.canReceive) acts.push(`<button class="btn ${o.forMe ? 'btn-success' : 'btn-outline'} btn-sm" data-busy data-o-rc="${esc(o.orderId)}">${esc(T('receive'))}</button>`);
+    if (o.canCancel && !(o.canDecide && o.forMe)) acts.push(`<button class="btn btn-outline btn-sm" data-busy data-o-cx="${esc(o.orderId)}">${esc(T('cancelOrder'))}</button>`);
     return `<div class="${inRequest ? 'st-order' : 'card'}" data-order="${esc(o.orderId)}">
       <div class="req-card-top"><span class="req-id">${esc(o.orderId)}</span><span class="badge ${badge[o.status] || ''}">${esc(TM('st', o.status))}</span></div>
-      ${inRequest ? '' : `<div style="font-weight:700;">${esc(nmB(o, 'branchName'))}${o.requestId ? ` · <a href="#/request/${esc(o.requestId)}" data-o-req="${esc(o.requestId)}">${esc(T('forRequest'))} ${esc(o.requestId)}</a>` : ''}</div>`}
+      ${inRequest ? '' : `<div style="font-weight:700;">${esc(nmB(o, 'branchName'))}${o.requestId ? ` · ${o.canOpenRequest ? `<a href="#/request/${esc(o.requestId)}" data-o-req="${esc(o.requestId)}">` : ''}${esc(T('forRequest'))} ${esc(o.requestId)}${o.canOpenRequest ? '</a>' : ''}` : ''}</div>`}
       <div class="muted-sm">${esc(T('by'))}: ${esc(nmB(o, 'createdByName'))} · ${esc(APP.formatDateShort(o.createdAt))}</div>
       ${o.items.map((it) => `<div class="st-line">${img(it.photoUrl, 'st-thumb')}<div class="st-line-main"><strong>${esc(nm(it))}</strong><div class="muted-sm">${esc(storeName2(it.storeId))}</div></div>
         <div style="text-align:end;white-space:nowrap;"><strong>${it.received === null ? it.qty : it.received}</strong> ${esc(unit(it.unit))}${it.received !== null && it.received !== it.qty ? `<div class="muted-sm">${esc(T('asked'))} ${it.qty}</div>` : ''}</div></div>`).join('')}
       ${o.note ? `<div class="muted-sm" style="margin-top:6px;">💬 ${esc(o.note)}</div>` : ''}
-      ${o.decidedByEn || o.decidedByAr ? `<div class="muted-sm">${esc(T('decidedBy'))}: ${esc(nmB(o, 'decidedBy'))} · ${esc(APP.formatDateShort(o.decidedAt))}</div>` : ''}
+      ${o.decidedByEn || o.decidedByAr ? `<div class="muted-sm">${esc(T(o.status === 'Rejected' ? 'declinedBy' : 'preparedBy'))}: ${esc(nmB(o, 'decidedBy'))} · ${esc(APP.formatDateShort(o.decidedAt))}</div>` : ''}
       ${o.decisionNote ? `<div class="alert alert-warning" style="margin:6px 0 0;padding:6px 8px;font-size:12.5px;">${esc(o.decisionNote)}</div>` : ''}
       ${o.receivedAt ? `<div class="muted-sm">${esc(T('receivedBy'))}: ${esc(nmB(o, 'receivedBy'))} · ${esc(APP.formatDateShort(o.receivedAt))}</div>` : ''}
       ${acts.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">${acts.join('')}</div>` : ''}
@@ -510,11 +512,11 @@
     const each = (attr, key, fn) => scope.querySelectorAll(`[data-${attr}]`).forEach((b) => { b.onclick = (e) => { e.preventDefault(); fn(b.dataset[key]); }; });
     each('o-req', 'oReq', (id) => APP.navigate('detail', { requestId: id }));
     each('o-ok', 'oOk', (id) => {
-      APP.openModal(`<h3 class="card-title">${esc(T('confirmApprove'))}</h3><div class="muted-sm">${esc(id)} · ${esc(nmB(find(id), 'branchName'))}</div>${find(id).items.map((it) => `<div class="list-row"><span>${esc(nm(it))}</span><strong>${it.qty} ${esc(unit(it.unit))}</strong></div>`).join('')}<div class="muted-sm" style="margin-top:8px;">${esc(T('approveHint'))}</div>${footer('st-go', T('approve'), 'btn-success')}`);
+      APP.openModal(`<h3 class="card-title">${esc(T('confirmPrepare'))}</h3><div class="muted-sm">${esc(id)} · ${esc(nmB(find(id), 'branchName'))}</div>${find(id).items.map((it) => `<div class="list-row"><span>${esc(nm(it))}</span><strong>${it.qty} ${esc(unit(it.unit))}</strong></div>`).join('')}<div class="muted-sm" style="margin-top:8px;">${esc(T('prepareHint'))}</div>${footer('st-go', T('prepare'), 'btn-success')}`);
       wireClose();
       document.getElementById('st-go').onclick = async () => { const r = await run('storeDecide', { orderId: id, decision: 'approve' }, T('done')); APP.closeModal(); if (r) after(); };
     });
-    each('o-no', 'oNo', (id) => APP.openReasonModal(T('reject'), true, async (note) => { const r = await run('storeDecide', { orderId: id, decision: 'reject', note }, T('done')); APP.closeModal(); if (r) after(); }));
+    each('o-no', 'oNo', (id) => APP.openReasonModal(T('declineTitle'), true, async (note) => { const r = await run('storeDecide', { orderId: id, decision: 'reject', note }, T('done')); APP.closeModal(); if (r) after(); }));
     each('o-cx', 'oCx', (id) => APP.openReasonModal(T('cancelOrder'), true, async (note) => { const r = await run('storeCancel', { orderId: id, note }, T('done')); APP.closeModal(); if (r) after(); }));
     each('o-rc', 'oRc', (id) => {
       const o = find(id);
@@ -538,7 +540,7 @@
     const open = st.data.orders.filter(isOpen);
     const closed = st.data.orders.filter((o) => !isOpen(o));
     // What waits for this person comes first.
-    const mine = (o) => (o.canDecide || o.canReceive ? 0 : 1);
+    const mine = (o) => (o.forMe ? 0 : 1);
     open.sort((a, b) => mine(a) - mine(b));
     const list = st.ordTab === 'closed' ? closed : open;
     body.innerHTML = `
@@ -603,7 +605,7 @@
         if (!items.length) { APP.showToast(T('partsEmpty')); return; }
         const res = await run('storeCreateOrder', { requestId, items, note, clientRef: ref });
         if (!res) { refreshPicker(); return; }
-        APP.showToast(`${T(res.status === 'Approved' ? 'sentApproved' : 'sent')} ${res.orderId}`, 4000);
+        APP.showToast(`${T(res.status === 'Approved' ? 'sentReady' : 'sent')} ${res.orderId}`, 4000);
         APP.closeModal();
         reload();
       };
