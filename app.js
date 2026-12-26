@@ -534,6 +534,50 @@
     `;
   }
 
+  // Requests list order: open stages on top, finished below, cancelled, then rejected at the very bottom.
+  // Inside a group: needs my action first, then overdue, then the server's order (newest first).
+  const REQ_GROUPS = [
+    { key: 'grpNew', statuses: ['New', 'Under Review'] },
+    { key: 'grpReview', statuses: ['Assigned', 'Inspection', 'Quotation Submitted', 'GS Review'] },
+    { key: 'grpOwner', statuses: ['Owner Approval'] },
+    { key: 'grpWork', statuses: ['In Progress'] },
+    { key: 'grpHold', statuses: ['On Hold'] },
+    { key: 'grpDone', statuses: ['Completed'] },
+    { key: 'grpPay', statuses: ['Confirmed', 'Closed'], pay: true },
+    { key: 'grpClosed', statuses: ['Confirmed', 'Closed'] },
+    { key: 'grpCancel', statuses: ['Cancelled'] },
+    { key: 'grpReject', statuses: ['Rejected'] }
+  ];
+  function reqGroupIndex(r) {
+    const st = r.status;
+    if ((st === 'Confirmed' || st === 'Closed') && r.paymentStatus === 'Pending') return 6;
+    for (let i = 0; i < REQ_GROUPS.length; i++) {
+      if (REQ_GROUPS[i].pay) continue;
+      if (REQ_GROUPS[i].statuses.indexOf(st) !== -1) return i;
+    }
+    return 3; // unknown status: keep it with the open work
+  }
+  function groupRequests(list) {
+    const keyed = (list || []).map((r, i) => ({ r, i, g: reqGroupIndex(r) }));
+    keyed.sort((a, b) => (a.g - b.g) ||
+      ((b.r.needsMyAction ? 1 : 0) - (a.r.needsMyAction ? 1 : 0)) ||
+      ((b.r.isOverdue ? 1 : 0) - (a.r.isOverdue ? 1 : 0)) ||
+      (a.i - b.i));
+    const groups = [];
+    keyed.forEach((k) => {
+      const last = groups[groups.length - 1];
+      if (last && last.g === k.g) last.items.push(k.r);
+      else groups.push({ g: k.g, key: REQ_GROUPS[k.g].key, items: [k.r] });
+    });
+    return groups;
+  }
+  function renderGroupedRequests(list) {
+    const groups = groupRequests(list);
+    if (groups.length < 2) return groups.length ? groups[0].items.map(renderRequestCard).join('') : '';
+    return groups.map((gr) => `<div class="req-group-h req-group-${gr.g}" data-req-group="${gr.key}"><span>${esc(I18N.t(gr.key))}</span><span class="req-group-n">${gr.items.length}</span></div>` +
+      gr.items.map(renderRequestCard).join('')).join('');
+  }
+
   function bindRequestCards(container) {
     container.querySelectorAll('.req-card').forEach((card) => {
       card.onclick = () => navigate('detail', { requestId: card.dataset.reqId });
@@ -620,7 +664,7 @@
     root.innerHTML = `
       ${twoJobs}${tabsHtml}
       <div id="home-list">
-        ${listToShow.length ? listToShow.map(renderRequestCard).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${listToShow.length ? renderGroupedRequests(listToShow) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
 
@@ -829,7 +873,7 @@
         </div>
       </div>
       <div>
-        ${(state.requests || []).length ? state.requests.map(renderRequestCard).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${(state.requests || []).length ? renderGroupedRequests(state.requests) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
 
