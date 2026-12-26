@@ -20,7 +20,7 @@
       countConfirm: 'حفظ الجرد؟', countBlank: 'أصناف بدون كمية ستُسجل صفراً', countFilled: 'أصناف كُتبت كميتها', countSaved: 'تم حفظ الجرد. يمكنك الآن طلب الشهر الجديد.', orderAfter: 'يُفتح الطلب بعد حفظ الجرد.',
       orderStart: 'ابدأ الطلب', orderEdit: 'تعديل الطلب', orderSend: 'إرسال الطلب', orderReview: 'مراجعة وإرسال', orderSent: 'تم إرسال الطلب', orderSentOk: 'تم تسجيل الطلب واعتماده', nothing: 'اكتب كمية صنف واحد على الأقل.', whole: 'هذا الصنف يُطلب بعدد صحيح.',
       have: 'الموجود', used: 'استهلاك الشهر الماضي', usedNote: 'الاستهلاك محسوب من مشتريات الشهر الماضي ناقص الموجود الآن، لعدم وجود جرد سابق.', recheck: 'راجع الجرد: الموجود أكثر من المتوقع', price: 'السعر', budget: 'الميزانية', left: 'المتبقي', over: 'زيادة عن ميزانية القسمين', both: 'القسمان معاً', secCovered: 'مغطى من القسم الآخر', secOver: 'أكثر من ميزانية القسم', noBudget: 'لم تُحدد ميزانية',
-      overNote: 'يمكنك إرسال الطلب، وستظهر الزيادة لمدير الخدمات العامة.', note: 'ملاحظة، أو صنف غير موجود في القائمة (اختياري)', noItems: 'لا توجد أصناف مطابقة.', asked: 'المطلوب', approvedQty: 'المعتمد', receivedQty: 'المستلم', items: 'صنف',
+      overNote: 'يمكنك إرسال الطلب، وستظهر الزيادة لمدير الخدمات العامة.', note: 'ملاحظة، أو صنف غير موجود في القائمة (اختياري)', noItems: 'لا توجد أصناف مطابقة.', asked: 'المطلوب', stockBy: 'الموجود حسب جرد', notCounted: 'لم يُجرد', stockOnly: 'موجود عند الفرع ولم يُطلب', approvedQty: 'المعتمد', receivedQty: 'المستلم', items: 'صنف',
       approve: 'موافقة', ret: 'إعادة للتعديل', editItems: 'تعديل أو إلغاء صنف', saveApproved: 'حفظ التعديلات', saveOnly: 'حفظ التعديلات بدون موافقة', cancelItem: 'إلغاء الصنف', restoreItem: 'استرجاع', itemOff: 'ملغي', chgItems: 'أصناف معدلة', offItems: 'أصناف ملغاة', orderChg: 'تم تعديل هذا الطلب.', nowQty: 'بعد تعديل المدير', receive: 'تأكيد الاستلام', receiveHint: 'اكتب ما وصل فعلاً. إذا وصل كل شيء فاضغط تأكيد مباشرة.', history: 'الطلبات السابقة', by: 'بواسطة', decided: 'قرار', reason: 'السبب', receivedBy: 'استلمه', fromSheet: 'من شيت المشتريات',
       board: 'المتابعة', buy: 'كشف الشراء', budgetTab: 'الميزانية', productsTab: 'الأصناف', month: 'الشهر', branch: 'الفرع', count: 'الجرد', order: 'الطلب', yes: 'تم', no: 'لم يتم', notSent: 'لم يُرسل', allBranches: 'كل الفروع', ordered: 'قيمة الطلبات',
       buyNone: 'لا توجد طلبات معتمدة لهذا الشهر.', buyPending: 'طلبات لم تُعتمد بعد ولا تظهر في الكشف', supplier: 'المورد', product: 'الصنف', unit: 'الوحدة', pack: 'التعبئة', qty: 'الكمية', value: 'القيمة', excelFail: 'تعذر تجهيز ملف Excel. تأكد من الاتصال بالإنترنت.',
@@ -45,7 +45,7 @@
       countConfirm: 'Save the count?', countBlank: 'items without a quantity, recorded as zero', countFilled: 'items with a quantity', countSaved: 'Count saved. You can now order for the new month.', orderAfter: 'The order opens once the count is saved.',
       orderStart: 'Start the order', orderEdit: 'Edit the order', orderSend: 'Send order', orderReview: 'Review and send', orderSent: 'Order sent', orderSentOk: 'Order recorded and approved', nothing: 'Enter a quantity for at least one item.', whole: 'This item is ordered in whole numbers.',
       have: 'In stock', used: 'Used last month', usedNote: 'Usage is last month\'s purchases minus what is there now, because there is no earlier count.', recheck: 'Check the count: more in stock than expected', price: 'Price', budget: 'Budget', left: 'Left', over: 'Over the budget of both sections', both: 'Both sections', secCovered: 'Covered by the other section', secOver: 'More than this section\'s budget', noBudget: 'No budget set',
-      overNote: 'You can still send the order. The GS Manager will see the extra amount.', note: 'Note, or an item that is not in the list (optional)', noItems: 'No matching items.', asked: 'Ordered', approvedQty: 'Approved', receivedQty: 'Received', items: 'items',
+      overNote: 'You can still send the order. The GS Manager will see the extra amount.', note: 'Note, or an item that is not in the list (optional)', noItems: 'No matching items.', asked: 'Ordered', stockBy: 'In stock, as counted on', notCounted: 'not counted', stockOnly: 'In stock but not ordered', approvedQty: 'Approved', receivedQty: 'Received', items: 'items',
       approve: 'Approve', ret: 'Return to edit', editItems: 'Change or cancel an item', saveApproved: 'Save changes', saveOnly: 'Save changes without approving', cancelItem: 'Cancel item', restoreItem: 'Bring back', itemOff: 'Cancelled', chgItems: 'Items changed', offItems: 'Items cancelled', orderChg: 'This order was changed.', nowQty: 'After the manager\'s change', receive: 'Confirm receipt', receiveHint: 'Enter what really arrived. If everything arrived, just confirm.', history: 'Earlier orders', by: 'By', decided: 'Decision by', reason: 'Reason', receivedBy: 'Received by', fromSheet: 'From the purchase sheet',
       board: 'Follow-up', buy: 'Purchase list', budgetTab: 'Budget', productsTab: 'Items', month: 'Month', branch: 'Branch', count: 'Count', order: 'Order', yes: 'Done', no: 'Not done', notSent: 'Not sent', allBranches: 'All branches', ordered: 'Value of orders',
       buyNone: 'No approved orders for this month.', buyPending: 'orders are not approved yet and are not in this list', supplier: 'Supplier', product: 'Item', unit: 'Unit', pack: 'Pack', qty: 'Quantity', value: 'Value', excelFail: 'Could not prepare the Excel file. Check the internet connection.',
@@ -225,7 +225,20 @@
     if (!off && !chg) return '';
     return `<div class="alert alert-info cl-edits" style="margin:8px 0 0;">${esc(T('orderChg'))} ${chg ? `${esc(T('chgItems'))}: <strong>${chg}</strong>` : ''}${chg && off ? ' · ' : ''}${off ? `${esc(T('offItems'))}: <strong>${off}</strong>` : ''}</div>`;
   }
-  function orderLines(o) {
+  // For the manager: what the branch counted, beside what it ordered. An item added after the count has no number yet.
+  const stockOf = (count, id) => (count.items[id] === undefined ? `${esc(T('have'))}: ${esc(T('notCounted'))}` : `${esc(T('have'))} <strong>${r3(count.items[id])}</strong>`);
+  /** Counted items with stock that are not in the order. */
+  function stockOnly(o, count) {
+    const inOrder = {};
+    o.items.forEach((it) => { inOrder[it.productId] = true; });
+    const list = st.data.products.filter((p) => !inOrder[p.productId] && Number(count.items[p.productId]) > 0);
+    if (!list.length) return '';
+    return `<details class="rep-more" id="cl-stock" style="margin:8px 0 0;" open><summary><span>${esc(T('stockOnly'))}</span><span class="rep-more-n">${list.length} ${esc(T('items'))}</span></summary><div class="rep-more-body">${SECTIONS.map((s) => {
+      const rows = list.filter((p) => p.section === s);
+      return rows.length ? `<div class="rep-section" style="margin:10px 0;"><h4>${esc(TM('sec', s))}</h4>${rows.map((p) => `<div class="list-row"><span>${esc(nm(p))}</span><span class="st-nw"><strong>${r3(count.items[p.productId])}</strong> ${esc(TM('units', p.unit))}</span></div>`).join('')}</div>` : '';
+    }).join('')}</div></details>`;
+  }
+  function orderLines(o, count) {
     const shown = o.items.slice();
     return SECTIONS.map((s) => {
       const rows = shown.filter((it) => it.section === s);
@@ -233,7 +246,9 @@
       return `<div class="rep-section" style="margin:10px 0;"><h4>${esc(TM('sec', s))}</h4>${rows.map((it) => {
         const p = byId(it.productId);
         const extra = [];
+        if (count) extra.push(stockOf(count, it.productId));
         if (isChg(it)) extra.push(`<span class="cl-chg">${esc(T('asked'))} ${it.qty}</span>`);
+        else if (count) extra.push(`${esc(T('asked'))} <strong>${it.qty}</strong>`);
         if (it.received !== null && it.received !== it.approved) extra.push(`${esc(T('approvedQty'))} ${it.approved}`);
         if (it.okQty !== null && it.okQty !== undefined && it.okQty !== it.approved) extra.push(`<span class="cl-chg">${esc(T('qty'))}: ${esc(T('was'))} ${it.okQty}</span>`);
         if (it.okPrice !== null && it.okPrice !== undefined && it.okPrice !== it.price) extra.push(`<span class="cl-chg">${esc(T('price'))}: ${esc(T('was'))} ${it.okPrice}</span>`);
@@ -256,8 +271,9 @@
   }
   const sumOf = (t) => r3(t.CLIENT + t.CLEANING);
   const boughtText = (o) => `${T('boughtBy')}: ${nmB(o, 'boughtBy')} · ${APP.formatDateShort(o.boughtAt)}`;
-  function orderCard(o, budget) {
+  function orderCard(o, budget, counted) {
     const sheet = !o.createdByUserId;
+    const count = sheet ? null : counted;
     return `<div class="st-order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(T('orderFor'))} ${esc(cycName(o.cycle))}</strong>${badge(o.status)}</div>
       <div class="muted-sm">${sheet ? esc(T('fromSheet')) : `${esc(o.orderId)} · ${esc(T('by'))} ${esc(nmB(o, 'createdByName'))} · ${esc(APP.formatDateShort(o.createdAt))}`}</div>
       ${budget ? bars(o.totals, budget) : `<div class="muted-sm">${SECTIONS.map((s) => `${esc(TM('sec', s))}: ${esc(money(o.totals[s]))}`).join(' · ')}</div>`}
@@ -265,7 +281,8 @@
       ${editsNote(o)}
       ${o.note ? `<div class="muted-sm">📝 ${esc(o.note)}</div>` : ''}
       ${o.decisionNote ? `<div class="alert ${o.status === 'Returned' ? 'alert-warning' : 'alert-info'}" style="margin:8px 0 0;">${esc(o.decisionNote)}</div>` : ''}
-      <details class="rep-more" style="margin:8px 0 0;" ${budget ? 'open' : ''}><summary><span>${esc(T('order'))}</span><span class="rep-more-n">${o.items.length} ${esc(T('items'))}</span></summary><div class="rep-more-body">${orderLines(o)}</div></details>
+      <details class="rep-more" style="margin:8px 0 0;" ${budget ? 'open' : ''}><summary><span>${esc(T('order'))}</span><span class="rep-more-n">${o.items.length} ${esc(T('items'))}</span></summary><div class="rep-more-body">${count ? `<div class="muted-sm">${esc(T('stockBy'))} ${esc(APP.formatDateShort(count.updatedAt))}</div>` : ''}${orderLines(o, count)}</div></details>
+      ${count ? stockOnly(o, count) : ''}
       ${o.boughtAt ? `<div class="muted-sm" style="margin-top:6px;">${esc(boughtText(o))}</div>` : ''}
       ${!sheet && o.receivedAt ? `<div class="muted-sm" style="margin-top:6px;">${esc(T('receivedBy'))}: ${esc(nmB(o, 'receivedBy'))} · ${esc(APP.formatDateShort(o.receivedAt))}</div>` : ''}</div>`;
   }
@@ -284,7 +301,7 @@
         ${b.count ? `<div class="muted-sm">✅ ${esc(T('countDone'))} · ${esc(nmB(b.count, 'byName'))} · ${esc(APP.formatDateShort(b.count.updatedAt))}</div>` : `<div class="muted-sm">${esc(T('countNone'))}</div>`}
         ${canWork ? `<button id="cl-count" class="btn ${b.count ? 'btn-outline' : 'btn-primary btn-big-cta'} btn-block" style="margin-top:10px;" type="button">${esc(T(b.count ? 'countEdit' : 'countStart'))}</button>` : ''}</div>
       <div class="card"><h3 class="card-title">${esc(T('stepOrder'))}</h3>
-        ${o ? orderCard(o, b.budget) : (b.count ? bars({}, b.budget) : `${bars({}, b.budget)}<div class="muted-sm">🔒 ${esc(T('orderAfter'))}</div>`)}
+        ${o ? orderCard(o, b.budget, d.isGS ? b.count : null) : (b.count ? bars({}, b.budget) : `${bars({}, b.budget)}<div class="muted-sm">🔒 ${esc(T('orderAfter'))}</div>`)}
         ${canWork && b.count && !(d.isGS && o && o.status === 'Pending') ? `<button id="cl-order" class="btn ${o && o.status === 'Pending' ? 'btn-outline' : 'btn-primary btn-big-cta'} btn-block" style="margin-top:10px;" type="button">${esc(T(o ? 'orderEdit' : 'orderStart'))}</button>` : ''}
         ${d.isGS && o && o.status === 'Pending' ? `<button id="cl-review" class="btn btn-success btn-block btn-big-cta" style="margin-top:10px;" type="button">${esc(T('approve'))}</button><button id="cl-edit" class="btn btn-outline btn-block" style="margin-top:8px;" type="button">✏️ ${esc(T('editItems'))}</button><button id="cl-return" class="btn btn-outline btn-block" style="margin-top:8px;" type="button">${esc(T('ret'))}</button>` : ''}
         ${d.isGS && o && o.changedFrom ? `<button id="cl-seen" class="btn btn-primary btn-block" style="margin-top:10px;" type="button" data-busy>${esc(T('seenChange'))}</button>` : ''}
