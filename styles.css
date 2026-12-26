@@ -941,3 +941,10 @@ input.form-control, select.form-control, textarea.form-control {
 .uo-row.uo-drag { opacity: .85; box-shadow: 0 6px 18px rgba(0,0,0,.18); outline: 2px solid var(--primary); }
 .uo-row.uo-moved { outline: 2px solid var(--primary); }
 .uo-bar { position: sticky; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--bg); padding: 8px 0; }
+.cl-rec { border-bottom: 1px solid var(--border); padding: 12px 0; }
+.cl-rec:last-child { border-bottom: none; }
+.cl-rec-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.cl-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.cl-three .pill-option, .cl-two .pill-option { margin: 0; padding-inline: 4px; min-height: 40px; }
+.cl-rec-more { margin-top: 10px; }
+.cl-more { margin: 2px 0 8px; font-size: 13px; text-decoration: underline; }
