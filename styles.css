@@ -947,4 +947,7 @@ input.form-control, select.form-control, textarea.form-control {
 .cl-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
 .cl-three .pill-option, .cl-two .pill-option { margin: 0; padding-inline: 4px; min-height: 40px; }
 .cl-rec-more { margin-top: 10px; }
+.cl-from { margin-top: 10px; }
+.cl-from .form-group { margin-bottom: 4px; }
+.cl-two-from { border-inline-start: 3px solid var(--border); padding-inline-start: 10px; margin: 8px 0; }
 .cl-more { margin: 2px 0 8px; font-size: 13px; text-decoration: underline; }
