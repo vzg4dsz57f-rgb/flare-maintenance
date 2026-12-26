@@ -152,8 +152,9 @@
     modal.innerHTML = '';
   }
 
-  // Cleaning supervisors and purchasing work on the cleaning supplies only.
+  // Cleaning supervisors work on the cleaning supplies only. Purchasing has the store as well, and neither sees the maintenance requests.
   function isCleaner() { return !!state.session && ['Cleaning Supervisor', 'Purchasing Officer'].includes(state.session.role); }
+  function isBuyer() { return !!state.session && state.session.role === 'Purchasing Officer'; }
   // A technician who also supervises the cleaning of some branches keeps every technician screen and gets the cleaning one beside them.
   function isBoth() { return !!state.session && ['Technician', 'Technician Supervisor'].includes(state.session.role) && !!state.cleaningToo; }
   // Finance opens the cleaning screen to look only: what was bought, and the report.
@@ -214,10 +215,11 @@
 
     const role = state.session.role;
     const cleaningItem = { id: 'cleaning', icon: '🧹', label: I18N.t('cleaning'), badge: state.cleaningActionCount };
-    const navItems = cleaningOnly ? [cleaningItem] : [
+    const storeItem = { id: 'store', icon: '📦', label: I18N.t('store'), badge: state.storeActionCount };
+    const navItems = isBuyer() ? [cleaningItem, storeItem] : cleaningOnly ? [cleaningItem] : [
       { id: 'home', icon: '🏠', label: I18N.t('home') },
       { id: 'requests', icon: '📋', label: I18N.t('requests') },
-      { id: 'store', icon: '📦', label: I18N.t('store'), badge: state.storeActionCount }
+      storeItem
     ];
     const seesReports = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(role) !== -1;
     if (seesReports || role === 'Finance') {
@@ -344,7 +346,7 @@
   }
 
   function navigate(route, params = {}) {
-    if (isCleaner()) route = 'cleaning';
+    if (isCleaner() && !(isBuyer() && route === 'store')) route = 'cleaning';
     state.route = route;
     if (route === 'cleaning') {
       window.location.hash = '#/cleaning';
@@ -1637,7 +1639,7 @@
       renderLogin();
       return;
     }
-    if (isCleaner()) state.route = 'cleaning';
+    if (isCleaner() && !(isBuyer() && state.route === 'store')) state.route = 'cleaning';
     if (state.route === 'cleaning' && !canClean()) state.route = 'home';
     if (state.route === 'new') renderNewRequest();
     else if (state.route === 'detail') renderDetail();
@@ -1872,13 +1874,15 @@
   (async function boot() {
     I18N.applyDirection();
     render();
+    // The store, cleaning and reports screens are in files that load after this one. Wait for them, or a reload there shows an empty page.
+    if (document.readyState === 'loading') await new Promise((done) => document.addEventListener('DOMContentLoaded', done, { once: true }));
     if (!state.session) {
       await loadLoginUsers();
       render();
     } else {
       const hash = window.location.hash || '';
       state.cleaningToo = !!state.session.cleaningToo;
-      if (isCleaner() || hash === '#/cleaning') {
+      if ((isCleaner() && !(isBuyer() && hash === '#/store')) || hash === '#/cleaning') {
         await openCleaning();
         if (!isCleaner()) refreshRequests();
         syncPushSilently();
