@@ -13,13 +13,13 @@
   const TX = {
     ar: {
       title: 'أدوات النظافة', refresh: 'تحديث', cancel: 'إلغاء', close: 'إغلاق', save: 'حفظ', saved: 'تم الحفظ', all: 'الكل', search: 'ابحث عن صنف', back: 'رجوع', total: 'الإجمالي', excel: 'Excel', done: 'تم', cur: 'د.ك',
-      sec: { CLIENT: 'أدوات العملاء', CLEANING: 'أدوات التنظيف' }, units: { CTN: 'كرتون', PKT: 'باكيت', KG: 'كيلو', GAL: 'جالون', BTL: 'عبوة', EA: 'حبة', BAG: 'كيس' },
+      sec: { CLIENT: 'أدوات العملاء', CLEANING: 'أدوات التنظيف', ACCESSORY: 'إكسسوارات' }, units: { CTN: 'كرتون', PKT: 'باكيت', KG: 'كيلو', GAL: 'جالون', BTL: 'عبوة', EA: 'حبة', BAG: 'كيس' },
       st: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Returned: 'أُعيد للتعديل', Received: 'تم الاستلام' },
       orderFor: 'طلب شهر', noBranch: 'لم يُحدد لك فرع بعد. تواصل مع مدير الخدمات العامة.', stepCount: '1. جرد الموجود', stepOrder: '2. طلب الشهر الجديد',
       countHint: 'اكتب الكمية الموجودة في الفرع الآن. يمكن كتابة نصف كرتون 0.5. الصنف الذي تتركه فارغاً يُسجل صفراً.', countStart: 'ابدأ الجرد', countEdit: 'تعديل الجرد', countSave: 'حفظ الجرد', countDone: 'تم الجرد', countNone: 'لم يتم الجرد بعد',
       countConfirm: 'حفظ الجرد؟', countBlank: 'أصناف بدون كمية ستُسجل صفراً', countFilled: 'أصناف كُتبت كميتها', countSaved: 'تم حفظ الجرد. يمكنك الآن طلب الشهر الجديد.', orderAfter: 'يُفتح الطلب بعد حفظ الجرد.',
       orderStart: 'ابدأ الطلب', orderEdit: 'تعديل الطلب', orderSend: 'إرسال الطلب', orderReview: 'مراجعة وإرسال', orderSent: 'تم إرسال الطلب', orderSentOk: 'تم تسجيل الطلب واعتماده', nothing: 'اكتب كمية صنف واحد على الأقل.', whole: 'هذا الصنف يُطلب بعدد صحيح.',
-      have: 'الموجود', used: 'استهلاك الشهر الماضي', usedNote: 'الاستهلاك محسوب من مشتريات الشهر الماضي ناقص الموجود الآن، لعدم وجود جرد سابق.', recheck: 'راجع الجرد: الموجود أكثر من المتوقع', price: 'السعر', budget: 'الميزانية', left: 'المتبقي', over: 'زيادة عن ميزانية القسمين', both: 'القسمان معاً', secCovered: 'مغطى من القسم الآخر', secOver: 'أكثر من ميزانية القسم', noBudget: 'لم تُحدد ميزانية',
+      have: 'الموجود', used: 'استهلاك الشهر الماضي', usedNote: 'الاستهلاك محسوب من مشتريات الشهر الماضي ناقص الموجود الآن، لعدم وجود جرد سابق.', recheck: 'راجع الجرد: الموجود أكثر من المتوقع', price: 'السعر', budget: 'الميزانية', left: 'المتبقي', over: 'زيادة عن ميزانية القسمين', both: 'القسمان معاً', secCovered: 'مغطى من القسم الآخر', secOver: 'أكثر من ميزانية القسم', noBudget: 'لم تُحدد ميزانية', outBudget: 'خارج الميزانية',
       overNote: 'يمكنك إرسال الطلب، وستظهر الزيادة لمدير الخدمات العامة.', note: 'ملاحظة، أو صنف غير موجود في القائمة (اختياري)', noItems: 'لا توجد أصناف مطابقة.', asked: 'المطلوب', stockBy: 'الموجود حسب جرد', notCounted: 'لم يُجرد', stockOnly: 'موجود عند الفرع ولم يُطلب', approvedQty: 'المعتمد', receivedQty: 'المستلم', items: 'صنف',
       approve: 'موافقة', ret: 'إعادة للتعديل', editItems: 'تعديل أو إلغاء صنف', saveApproved: 'حفظ التعديلات', saveOnly: 'حفظ التعديلات بدون موافقة', cancelItem: 'إلغاء الصنف', restoreItem: 'استرجاع', itemOff: 'ملغي', chgItems: 'أصناف معدلة', offItems: 'أصناف ملغاة', orderChg: 'تم تعديل هذا الطلب.', nowQty: 'بعد تعديل المدير', receive: 'تأكيد الاستلام', receiveHint: 'اكتب ما وصل فعلاً. إذا وصل كل شيء فاضغط تأكيد مباشرة.', history: 'الطلبات السابقة', by: 'بواسطة', decided: 'قرار', reason: 'السبب', receivedBy: 'استلمه', fromSheet: 'من شيت المشتريات',
       board: 'المتابعة', buy: 'كشف الشراء', budgetTab: 'الميزانية', productsTab: 'الأصناف', month: 'الشهر', branch: 'الفرع', count: 'الجرد', order: 'الطلب', yes: 'تم', no: 'لم يتم', notSent: 'لم يُرسل', allBranches: 'كل الفروع', ordered: 'قيمة الطلبات',
@@ -38,13 +38,13 @@
     },
     en: {
       title: 'Cleaning supplies', refresh: 'Refresh', cancel: 'Cancel', close: 'Close', save: 'Save', saved: 'Saved', all: 'All', search: 'Search for an item', back: 'Back', total: 'Total', excel: 'Excel', done: 'Done', cur: 'KWD',
-      sec: { CLIENT: 'Client items', CLEANING: 'Cleaning tools' }, units: { CTN: 'carton', PKT: 'packet', KG: 'kg', GAL: 'gallon', BTL: 'bottle', EA: 'pc', BAG: 'bag' },
+      sec: { CLIENT: 'Client items', CLEANING: 'Cleaning tools', ACCESSORY: 'Accessories' }, units: { CTN: 'carton', PKT: 'packet', KG: 'kg', GAL: 'gallon', BTL: 'bottle', EA: 'pc', BAG: 'bag' },
       st: { Pending: 'Waiting for approval', Approved: 'Approved', Returned: 'Returned to edit', Received: 'Received' },
       orderFor: 'Order for', noBranch: 'No branch has been set for you yet. Contact the GS Manager.', stepCount: '1. Count what you have', stepOrder: '2. Order for the new month',
       countHint: 'Enter the quantity in the branch now. Half a carton is 0.5. An item left empty is recorded as zero.', countStart: 'Start the count', countEdit: 'Edit the count', countSave: 'Save the count', countDone: 'Counted', countNone: 'Not counted yet',
       countConfirm: 'Save the count?', countBlank: 'items without a quantity, recorded as zero', countFilled: 'items with a quantity', countSaved: 'Count saved. You can now order for the new month.', orderAfter: 'The order opens once the count is saved.',
       orderStart: 'Start the order', orderEdit: 'Edit the order', orderSend: 'Send order', orderReview: 'Review and send', orderSent: 'Order sent', orderSentOk: 'Order recorded and approved', nothing: 'Enter a quantity for at least one item.', whole: 'This item is ordered in whole numbers.',
-      have: 'In stock', used: 'Used last month', usedNote: 'Usage is last month\'s purchases minus what is there now, because there is no earlier count.', recheck: 'Check the count: more in stock than expected', price: 'Price', budget: 'Budget', left: 'Left', over: 'Over the budget of both sections', both: 'Both sections', secCovered: 'Covered by the other section', secOver: 'More than this section\'s budget', noBudget: 'No budget set',
+      have: 'In stock', used: 'Used last month', usedNote: 'Usage is last month\'s purchases minus what is there now, because there is no earlier count.', recheck: 'Check the count: more in stock than expected', price: 'Price', budget: 'Budget', left: 'Left', over: 'Over the budget of both sections', both: 'Both sections', secCovered: 'Covered by the other section', secOver: 'More than this section\'s budget', noBudget: 'No budget set', outBudget: 'Outside the budget',
       overNote: 'You can still send the order. The GS Manager will see the extra amount.', note: 'Note, or an item that is not in the list (optional)', noItems: 'No matching items.', asked: 'Ordered', stockBy: 'In stock, as counted on', notCounted: 'not counted', stockOnly: 'In stock but not ordered', approvedQty: 'Approved', receivedQty: 'Received', items: 'items',
       approve: 'Approve', ret: 'Return to edit', editItems: 'Change or cancel an item', saveApproved: 'Save changes', saveOnly: 'Save changes without approving', cancelItem: 'Cancel item', restoreItem: 'Bring back', itemOff: 'Cancelled', chgItems: 'Items changed', offItems: 'Items cancelled', orderChg: 'This order was changed.', nowQty: 'After the manager\'s change', receive: 'Confirm receipt', receiveHint: 'Enter what really arrived. If everything arrived, just confirm.', history: 'Earlier orders', by: 'By', decided: 'Decision by', reason: 'Reason', receivedBy: 'Received by', fromSheet: 'From the purchase sheet',
       board: 'Follow-up', buy: 'Purchase list', budgetTab: 'Budget', productsTab: 'Items', month: 'Month', branch: 'Branch', count: 'Count', order: 'Order', yes: 'Done', no: 'Not done', notSent: 'Not sent', allBranches: 'All branches', ordered: 'Value of orders',
@@ -69,7 +69,11 @@
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
   };
-  const SECTIONS = ['CLIENT', 'CLEANING'];
+  const SECTIONS = ['CLIENT', 'CLEANING', 'ACCESSORY'];
+  // Accessories are ordered, bought and reported like the rest, but take nothing from the budget.
+  const BUDGETED = ['CLIENT', 'CLEANING'];
+  const noTotals = () => ({ CLIENT: 0, CLEANING: 0, ACCESSORY: 0 });
+  const addTotals = (sum, t) => SECTIONS.forEach((s) => { sum[s] += t[s] || 0; });
 
   // ---------------------------------------------------------------- state and small helpers
   const fresh = () => ({ data: null, cycle: '', tab: 'board', branchId: '', mode: 'home', sec: 'CLIENT', search: '', draft: null, busy: false, year: 0, budget: null, budBranch: '', pSec: '', pSearch: '', log: null });
@@ -206,14 +210,14 @@
     const g = budOf(budget);
     const over = overOf(totals, budget);
     const all = r3((totals.CLIENT || 0) + (totals.CLEANING || 0));
-    const secs = SECTIONS.map((s) => {
+    const secs = BUDGETED.map((s) => {
       const t = totals[s] || 0;
       const b = budget[s];
       const none = b === null || b === undefined;
       const more = none ? 0 : r3(t - b);
       return budgetBar('cl-bud-sec', TM('sec', s), t, b, false, none ? T('noBudget') : more > 0 ? `${T(over ? 'secOver' : 'secCovered')}: ${money(more)}` : `${T('left')}: ${money(b - t)}`);
     }).join('');
-    return `<div class="cl-buds">${g === null ? '' : budgetBar('cl-bud-all', T('both'), all, g, over > 0, over ? `⚠️ ${T('over')}: ${money(over)}` : `${T('left')}: ${money(g - all)}`)}${secs}</div>`;
+    return `<div class="cl-buds">${g === null ? '' : budgetBar('cl-bud-all', T('both'), all, g, over > 0, over ? `⚠️ ${T('over')}: ${money(over)}` : `${T('left')}: ${money(g - all)}`)}${secs}${totals.ACCESSORY ? budgetBar('cl-bud-sec cl-bud-acc', TM('sec', 'ACCESSORY'), totals.ACCESSORY, null, false, T('outBudget')) : ''}</div>`;
   }
 
   // What was changed on the order after the supervisor sent it: a line at zero was cancelled.
@@ -269,14 +273,14 @@
     const next = (st.data.prices || []).filter((x) => x.productId === id && x.planned).slice(0, 1);
     return now.concat(next).map((x) => `<div class="cl-chg cl-day">${esc(T(x.planned ? 'willChange' : 'changedTo'))} ${dayText(x.day)}: ${x.from} ${ARR()} ${x.to}</div>`).join('');
   }
-  const sumOf = (t) => r3(t.CLIENT + t.CLEANING);
+  const sumOf = (t) => r3(t.CLIENT + t.CLEANING + (t.ACCESSORY || 0));
   const boughtText = (o) => `${T('boughtBy')}: ${nmB(o, 'boughtBy')} · ${APP.formatDateShort(o.boughtAt)}`;
   function orderCard(o, budget, counted) {
     const sheet = !o.createdByUserId;
     const count = sheet ? null : counted;
     return `<div class="st-order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(T('orderFor'))} ${esc(cycName(o.cycle))}</strong>${badge(o.status)}</div>
       <div class="muted-sm">${sheet ? esc(T('fromSheet')) : `${esc(o.orderId)} · ${esc(T('by'))} ${esc(nmB(o, 'createdByName'))} · ${esc(APP.formatDateShort(o.createdAt))}`}</div>
-      ${budget ? bars(o.totals, budget) : `<div class="muted-sm">${SECTIONS.map((s) => `${esc(TM('sec', s))}: ${esc(money(o.totals[s]))}`).join(' · ')}</div>`}
+      ${budget ? bars(o.totals, budget) : `<div class="muted-sm">${SECTIONS.filter((s) => s !== 'ACCESSORY' || o.totals[s]).map((s) => `${esc(TM('sec', s))}: ${esc(money(o.totals[s]))}`).join(' · ')}</div>`}
       ${o.changedFrom ? `<div class="alert alert-warning" style="margin:8px 0 0;">${esc(T('buyChanged'))}<div><strong>${esc(T('wasTotal'))} ${esc(money(sumOf(o.changedFrom)))} ${esc(T('nowTotal'))} ${esc(money(sumOf(o.totals)))}</strong></div></div>` : ''}
       ${editsNote(o)}
       ${o.note ? `<div class="muted-sm">📝 ${esc(o.note)}</div>` : ''}
@@ -326,7 +330,7 @@
     if (mode === 'review') {
       st.draft = { items: {}, prices: {}, back: {} };
       b.order.items.forEach((it) => { st.draft.items[it.productId] = it.approved === null ? it.qty : it.approved; st.draft.prices[it.productId] = it.price; if (it.approved) st.draft.back[it.productId] = it.approved; });
-      if (!b.order.items.some((it) => it.section === 'CLIENT')) st.sec = 'CLEANING';
+      st.sec = SECTIONS.find((s) => b.order.items.some((it) => it.section === s)) || 'CLIENT';
     } else {
       st.draft = API.cacheGet(draftKey(mode));
       if (!st.draft || !st.draft.items) {
@@ -345,7 +349,7 @@
     root().querySelectorAll('[data-cl-sec]').forEach((b) => { b.onclick = () => { st.sec = b.dataset.clSec; root().querySelectorAll('[data-cl-sec]').forEach((x) => x.classList.toggle('active', x === b)); redraw(); }; });
     $('cl-search').oninput = (e) => { st.search = e.target.value; redraw(); };
   }
-  /** Items of the open section; while searching, both sections. */
+  /** Items of the open section; while searching, all sections. */
   function visible(list) {
     const words = st.search.toLowerCase().split(/\s+/).filter(Boolean);
     return list.filter((p) => (words.length ? words.every((w) => `${p.nameAr} ${p.nameEn}`.toLowerCase().includes(w)) : p.section === st.sec));
@@ -389,9 +393,10 @@
   }
 
   const totalsOf = (items, priceOf) => {
-    const t = { CLIENT: 0, CLEANING: 0 };
+    const t = noTotals();
     Object.keys(items).forEach((id) => { const x = priceOf(id); if (x) t[x.section] += num(items[id]) * x.price; });
-    return { CLIENT: r3(t.CLIENT), CLEANING: r3(t.CLEANING) };
+    SECTIONS.forEach((s) => { t[s] = r3(t[s]); });
+    return t;
   };
 
   /** Rows with a quantity stepper, stock and last month's use. Used by the order and by the approval. */
@@ -543,8 +548,8 @@
     // A branch without a budget, a count or an order has nothing to follow (the kitchen, for now).
     const list = d.branches.filter((b) => b.budget.CLIENT !== null || b.budget.CLEANING !== null || b.count || b.order);
     const rank = (b) => (b.order && (b.order.status === 'Pending' || b.order.changedFrom) ? 0 : 1);
-    const sum = { t: { CLIENT: 0, CLEANING: 0 }, b: { CLIENT: null, CLEANING: null } };
-    list.forEach((b) => SECTIONS.forEach((s) => { if (b.order && b.order.status !== 'Returned') sum.t[s] += b.order.totals[s]; if (b.budget[s] !== null) sum.b[s] = (sum.b[s] || 0) + b.budget[s]; }));
+    const sum = { t: noTotals(), b: { CLIENT: null, CLEANING: null } };
+    list.forEach((b) => { if (b.order && b.order.status !== 'Returned') addTotals(sum.t, b.order.totals); BUDGETED.forEach((s) => { if (b.budget[s] !== null) sum.b[s] = (sum.b[s] || 0) + b.budget[s]; }); });
     $('cl-body').innerHTML = `${monthPicker()}<div class="card"><h3 class="card-title">${esc(T('allBranches'))}</h3>${bars(sum.t, sum.b)}</div>
       ${list.slice().sort((a, b) => rank(a) - rank(b)).map((b) => `<button type="button" class="card cl-branch" data-cl-open="${esc(b.branchId)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(nm(b))}</strong>${b.order ? badge(b.order.status) : `<span class="muted-sm">${esc(T('order'))}: ${esc(T('notSent'))}</span>`}</div>
         <div class="muted-sm">${esc(T('count'))}: ${b.count ? `✅ ${esc(APP.formatDateShort(b.count.updatedAt))}` : esc(T('no'))}</div>${b.order && b.order.changedFrom ? `<div class="cl-chg" style="font-size:12.5px;">⚠️ ${esc(T('changedTag'))}: ${esc(money(sumOf(b.order.changedFrom)))} ${ARR()} ${esc(money(sumOf(b.order.totals)))}</div>` : ''}${bars(b.order ? b.order.totals : {}, b.budget)}</button>`).join('')}`;
@@ -566,8 +571,8 @@
         if (!q && !cut) return;
         const sup = it.supplier || '—';
         if (!by[sup]) by[sup] = {};
-        const key = it.productId + '|' + it.price;
-        if (!by[sup][key]) by[sup][key] = { p: byId(it.productId), price: it.price, qty: 0, value: 0, branches: {}, orders: [], was: {}, wasPrice: null };
+        const key = it.productId + '|' + it.price + '|' + it.section;
+        if (!by[sup][key]) by[sup][key] = { p: byId(it.productId), section: it.section, price: it.price, qty: 0, value: 0, branches: {}, orders: [], was: {}, wasPrice: null };
         const row = by[sup][key];
         row.qty = r3(row.qty + q);
         row.value = r3(row.value + q * it.price);
@@ -629,7 +634,7 @@
       ${list.suppliers.length ? `${fin ? boughtCard(list) : `${markCard(list)}<div class="card"><div class="list-row"><span>${esc(T('total'))}</span><strong>${esc(money(list.total))}</strong></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button><div class="muted-sm" style="margin-top:8px;">${esc(T('tapEdit'))}</div></div>`}
       ${notes.length ? `<div class="card"><h3 class="card-title">${esc(T('orderNotes'))}</h3>${notes.map((b) => `<div class="muted-sm">📝 <strong>${esc(nm(b))}</strong>: ${esc(b.order.note)}</div>`).join('')}</div>` : ''}
       ${list.suppliers.map((s) => `<div class="card"><h3 class="card-title">${esc(s.supplier)} · ${esc(money(s.total))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('qty'))}</th><th>${esc(T('price'))}</th><th>${esc(T('value'))}</th>${list.branches.map((b) => `<th>${esc(nm(b))}</th>`).join('')}</tr></thead><tbody>
-        ${s.rows.map((r) => `<tr ${fin ? '' : `data-cl-row="${rows.push(r) - 1}" style="cursor:pointer;"`}><td class="st-wide">${fin ? `<strong>${esc(nm(r.p))}</strong>` : `<button type="button" class="cl-link">✏️ ${esc(nm(r.p))}</button>`}<div class="muted-sm">${unitText(r.p)}</div>${priceNote(r.p.productId)}</td><td class="st-nw"><strong>${r.qty}</strong> ${esc(TM('units', r.p.unit))}</td><td>${r.price}${r.wasPrice !== null ? `<div class="cl-chg">${esc(T('was'))} ${r.wasPrice}</div>` : ''}</td><td class="st-nw">${r.value}</td>${list.branches.map((b) => `<td>${r.branches[b.branchId] || (r.was[b.branchId] !== undefined ? 0 : '—')}${r.was[b.branchId] !== undefined ? `<div class="cl-chg">${esc(T('was'))} ${r.was[b.branchId]}</div>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}` : empty(T(fin ? 'finNone' : 'buyNone'))}`;
+        ${s.rows.map((r) => `<tr ${fin ? '' : `data-cl-row="${rows.push(r) - 1}" style="cursor:pointer;"`}><td class="st-wide">${fin ? `<strong>${esc(nm(r.p))}</strong>` : `<button type="button" class="cl-link">✏️ ${esc(nm(r.p))}</button>`}<div class="muted-sm">${unitText(r.p)}${r.section === 'ACCESSORY' ? ` · ${esc(TM('sec', 'ACCESSORY'))}` : ''}</div>${priceNote(r.p.productId)}</td><td class="st-nw"><strong>${r.qty}</strong> ${esc(TM('units', r.p.unit))}</td><td>${r.price}${r.wasPrice !== null ? `<div class="cl-chg">${esc(T('was'))} ${r.wasPrice}</div>` : ''}</td><td class="st-nw">${r.value}</td>${list.branches.map((b) => `<td>${r.branches[b.branchId] || (r.was[b.branchId] !== undefined ? 0 : '—')}${r.was[b.branchId] !== undefined ? `<div class="cl-chg">${esc(T('was'))} ${r.was[b.branchId]}</div>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')}` : empty(T(fin ? 'finNone' : 'buyNone'))}`;
     wireMonth();
     if ($('cl-mark')) $('cl-mark').onclick = () => openMark(list);
     if ($('cl-excel')) $('cl-excel').onclick = exportExcel;
@@ -668,17 +673,18 @@
     const d = st.data;
     const list = purchase(d);
     const w = windowOf(d.cycle);
-    const zero = () => ({ CLIENT: 0, CLEANING: 0 });
-    const sum = zero();
+    const sum = noTotals();
     const bud = { CLIENT: null, CLEANING: null };
-    d.branches.forEach((b) => SECTIONS.forEach((s) => { if (b.budget[s] !== null) bud[s] = (bud[s] || 0) + b.budget[s]; }));
-    list.branches.forEach((b) => SECTIONS.forEach((s) => { sum[s] += b.order.totals[s]; }));
+    d.branches.forEach((b) => BUDGETED.forEach((s) => { if (b.budget[s] !== null) bud[s] = (bud[s] || 0) + b.budget[s]; }));
+    list.branches.forEach((b) => addTotals(sum, b.order.totals));
+    // The budget side of the table leaves accessories out; their column shows only in a month that has some.
+    const cols = SECTIONS.filter((s) => s !== 'ACCESSORY' || sum[s]);
     const all = [];
     list.suppliers.forEach((s) => s.rows.filter((r) => r.qty).forEach((r) => all.push(r)));
     const n = (v) => r3(v).toLocaleString('en-US');
     $('cl-body').innerHTML = `${monthPicker()}<div class="muted-sm" style="margin-bottom:8px;">${esc(T('period'))}: ${dayText(w.a)} — ${dayText(w.z)}</div>
       <div class="card"><h3 class="card-title">${esc(T(d.isFinance ? 'finBought' : 'bought'))}: ${esc(money(list.total))}</h3>${bars(sum, bud)}
-      ${list.branches.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${SECTIONS.map((s) => `<th>${esc(TM('sec', s))}</th>`).join('')}<th>${esc(T('total'))}</th><th>${esc(T('budget'))}</th><th>${esc(T('left'))}</th></tr></thead><tbody>${list.branches.map((b) => { const t = sumOf(b.order.totals); const g = budOf(b.budget); return `<tr><td>${esc(nm(b))}</td>${SECTIONS.map((s) => `<td>${n(b.order.totals[s])}</td>`).join('')}<td><strong>${n(t)}</strong></td><td>${g === null ? '—' : n(g)}</td><td class="${g !== null && r3(t - g) > 0 ? 'cl-chg' : ''}">${g === null ? '—' : `<span dir="ltr">${n(g - t)}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T(d.isFinance ? 'finNone' : 'buyNone'))}</div>`}</div>
+      ${list.branches.length ? `<div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${cols.map((s) => `<th>${esc(TM('sec', s))}${s === 'ACCESSORY' ? `<div class="muted-sm">${esc(T('outBudget'))}</div>` : ''}</th>`).join('')}<th>${esc(T('total'))}</th><th>${esc(T('budget'))}</th><th>${esc(T('left'))}</th></tr></thead><tbody>${list.branches.map((b) => { const all3 = sumOf(b.order.totals); const t = r3(all3 - (b.order.totals.ACCESSORY || 0)); const g = budOf(b.budget); return `<tr><td>${esc(nm(b))}</td>${cols.map((s) => `<td>${n(b.order.totals[s])}</td>`).join('')}<td><strong>${n(all3)}</strong></td><td>${g === null ? '—' : n(g)}</td><td class="${g !== null && r3(t - g) > 0 ? 'cl-chg' : ''}">${g === null ? '—' : `<span dir="ltr">${n(g - t)}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="muted-sm">${esc(T(d.isFinance ? 'finNone' : 'buyNone'))}</div>`}</div>
       <div class="card" id="cr-prices"><h3 class="card-title">${esc(T('priceChanges'))}</h3>${changesTable(pricesIn(d.cycle))}</div>
       ${all.length ? `<div class="card"><h3 class="card-title">${esc(T('productsTab'))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('product'))}</th><th>${esc(T('qty'))}</th><th>${esc(T('price'))}</th><th>${esc(T('value'))}</th></tr></thead><tbody>${all.map((r) => `<tr><td class="st-wide">${esc(nm(r.p))}${priceNote(r.p.productId)}</td><td class="st-nw">${r.qty} ${esc(TM('units', r.p.unit))}</td><td>${r.price}</td><td>${n(r.value)}</td></tr>`).join('')}</tbody></table></div><button id="cl-excel" class="btn btn-success btn-block" style="margin-top:10px;" type="button">${esc(T('excel'))}</button></div>` : ''}`;
     wireMonth();
@@ -730,7 +736,7 @@
     const thin = { style: 'thin', color: { argb: 'FFA6B4C8' } };
     const box = { top: thin, left: thin, bottom: thin, right: thin };
     list.suppliers.forEach((s) => {
-      const heads = [T('product'), T('unit'), T('pack')].concat(list.branches.map(nm), [T('qty'), T('price'), T('value')]);
+      const heads = [T('product'), T('unit'), T('pack')].concat(list.branches.map(nm), [T('qty'), T('price'), T('value'), T('section')]);
       const ws = wb.addWorksheet((s.supplier === '—' ? 'Other' : s.supplier).replace(/[[\]:*?/\\]/g, ' ').substring(0, 31), { views: [{ rightToLeft: L === 'ar', state: 'frozen', ySplit: 2 }] });
       ws.addRow([`Flare Fitness — ${T('buy')} — ${s.supplier} — ${cycName(st.data.cycle)}`]);
       ws.mergeCells(1, 1, 1, heads.length);
@@ -742,7 +748,7 @@
       const col = (i) => ws.getColumn(i).letter;
       const lines = s.rows.filter((r) => r.qty);
       lines.forEach((r) => {
-        const row = ws.addRow([nm(r.p), TM('units', r.p.unit), r.p.pack].concat(list.branches.map((b) => r.branches[b.branchId] || ''), [r.qty, r.price, r.value]));
+        const row = ws.addRow([nm(r.p), TM('units', r.p.unit), r.p.pack].concat(list.branches.map((b) => r.branches[b.branchId] || ''), [r.qty, r.price, r.value, TM('sec', r.section)]));
         const n = row.number;
         row.getCell(nb + 4).value = { formula: `SUM(${col(4)}${n}:${col(nb + 3)}${n})`, result: r.qty };
         row.getCell(nb + 6).value = { formula: `${col(nb + 4)}${n}*${col(nb + 5)}${n}`, result: r.value };
@@ -755,7 +761,7 @@
       tr.getCell(nb + 6).value = { formula: `SUM(${vc}3:${vc}${lines.length + 2})`, result: s.total };
       tr.getCell(nb + 6).numFmt = '0.000';
       tr.eachCell((c) => { c.font = { name: 'Arial', bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
-      [40, 10, 16].concat(list.branches.map(() => 14), [11, 11, 13]).forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+      [40, 10, 16].concat(list.branches.map(() => 14), [11, 11, 13, 16]).forEach((w, i) => { ws.getColumn(i + 1).width = w; });
     });
     // Finance: every line that changed after it was bought, with both values.
     const mv = [];
@@ -809,18 +815,18 @@
     const withBudget = d.branches.filter((b) => bud.rows.some((r) => r.branchId === b.branchId));
     const total = sum(() => true);
     $('cl-body').innerHTML = `<div class="form-group"><label class="form-label" for="cb-year">${esc(T('year'))}</label><select id="cb-year" class="form-control">${years.map((y) => `<option value="${y}" ${y === st.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
-      ${withBudget.length ? `<div class="card"><h3 class="card-title">${esc(T('yearTotal'))}: ${esc(money(total))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${SECTIONS.map((s) => `<th>${esc(TM('sec', s))}</th>`).join('')}<th>${esc(T('total'))}</th></tr></thead><tbody>
-        ${withBudget.map((b) => `<tr><td>${esc(nm(b))}</td>${SECTIONS.map((s) => `<td>${sum((r) => r.branchId === b.branchId && r.section === s).toLocaleString('en-US')}</td>`).join('')}<td><strong>${sum((r) => r.branchId === b.branchId).toLocaleString('en-US')}</strong></td></tr>`).join('')}
-        <tr><td><strong>${esc(T('total'))}</strong></td>${SECTIONS.map((s) => `<td><strong>${sum((r) => r.section === s).toLocaleString('en-US')}</strong></td>`).join('')}<td><strong>${total.toLocaleString('en-US')}</strong></td></tr></tbody></table></div>
+      ${withBudget.length ? `<div class="card"><h3 class="card-title">${esc(T('yearTotal'))}: ${esc(money(total))}</h3><div class="table-wrap"><table class="rep-table"><thead><tr><th>${esc(T('branch'))}</th>${BUDGETED.map((s) => `<th>${esc(TM('sec', s))}</th>`).join('')}<th>${esc(T('total'))}</th></tr></thead><tbody>
+        ${withBudget.map((b) => `<tr><td>${esc(nm(b))}</td>${BUDGETED.map((s) => `<td>${sum((r) => r.branchId === b.branchId && r.section === s).toLocaleString('en-US')}</td>`).join('')}<td><strong>${sum((r) => r.branchId === b.branchId).toLocaleString('en-US')}</strong></td></tr>`).join('')}
+        <tr><td><strong>${esc(T('total'))}</strong></td>${BUDGETED.map((s) => `<td><strong>${sum((r) => r.section === s).toLocaleString('en-US')}</strong></td>`).join('')}<td><strong>${total.toLocaleString('en-US')}</strong></td></tr></tbody></table></div>
         <button id="cb-scale" class="btn btn-outline btn-block" style="margin-top:10px;" type="button">${esc(T('changeTotal'))}</button></div>` : `<div class="alert alert-info">${esc(T('noYear'))}</div>`}
       <div class="card"><div class="form-group"><label class="form-label" for="cb-branch">${esc(T('editBranch'))}</label><select id="cb-branch" class="form-control"><option value="">—</option>${d.branches.map((b) => `<option value="${esc(b.branchId)}" ${b.branchId === st.budBranch ? 'selected' : ''}>${esc(nm(b))}</option>`).join('')}</select></div>
-        ${st.budBranch ? `<div class="muted-sm" style="margin-bottom:8px;">${esc(T('budgetHint'))}</div><div class="cl-budgrid"><span></span>${SECTIONS.map((s) => `<strong>${esc(TM('sec', s))}</strong>`).join('')}
-        ${MONTHS[I18N.lang].map((m, i) => `<span>${esc(m)}</span>${SECTIONS.map((s) => `<input class="form-control" inputmode="decimal" aria-label="${esc(m)} ${esc(TM('sec', s))}" data-bm="${i + 1}" data-bs="${s}" value="${get(st.budBranch, i + 1, s)}" />`).join('')}`).join('')}
-        <strong>${esc(T('total'))}</strong>${SECTIONS.map((s) => `<strong data-bt="${s}"></strong>`).join('')}</div><button id="cb-save" class="btn btn-primary btn-block btn-big-cta" style="margin-top:12px;" type="button" data-busy>${esc(T('save'))}</button>` : ''}</div>`;
+        ${st.budBranch ? `<div class="muted-sm" style="margin-bottom:8px;">${esc(T('budgetHint'))} ${esc(TM('sec', 'ACCESSORY'))}: ${esc(T('outBudget'))}.</div><div class="cl-budgrid"><span></span>${BUDGETED.map((s) => `<strong>${esc(TM('sec', s))}</strong>`).join('')}
+        ${MONTHS[I18N.lang].map((m, i) => `<span>${esc(m)}</span>${BUDGETED.map((s) => `<input class="form-control" inputmode="decimal" aria-label="${esc(m)} ${esc(TM('sec', s))}" data-bm="${i + 1}" data-bs="${s}" value="${get(st.budBranch, i + 1, s)}" />`).join('')}`).join('')}
+        <strong>${esc(T('total'))}</strong>${BUDGETED.map((s) => `<strong data-bt="${s}"></strong>`).join('')}</div><button id="cb-save" class="btn btn-primary btn-block btn-big-cta" style="margin-top:12px;" type="button" data-busy>${esc(T('save'))}</button>` : ''}</div>`;
     $('cb-year').onchange = (e) => { st.year = Number(e.target.value); st.budget = null; render(); loadBudget(); };
     $('cb-branch').onchange = (e) => { st.budBranch = e.target.value; render(); };
     const inputs = [...root().querySelectorAll('[data-bm]')];
-    const totals = () => SECTIONS.forEach((s) => { const el = root().querySelector(`[data-bt="${s}"]`); if (el) el.textContent = r3(inputs.filter((i) => i.dataset.bs === s).reduce((a, i) => a + num(i.value), 0)).toLocaleString('en-US'); });
+    const totals = () => BUDGETED.forEach((s) => { const el = root().querySelector(`[data-bt="${s}"]`); if (el) el.textContent = r3(inputs.filter((i) => i.dataset.bs === s).reduce((a, i) => a + num(i.value), 0)).toLocaleString('en-US'); });
     inputs.forEach((i) => { i.oninput = totals; i.onchange = () => { i.value = clean(i.value); totals(); }; i.onfocus = () => i.select(); });
     totals();
     if ($('cb-save')) $('cb-save').onclick = async () => {

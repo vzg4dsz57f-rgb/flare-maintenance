@@ -893,7 +893,9 @@ input.form-control, select.form-control, textarea.form-control {
 .cl-bud .bar-track { width: 100%; }
 .cl-bud-note { margin-top: 5px; font-size: 12px; color: var(--text-muted); }
 .cl-bud.is-over .cl-bud-note { color: var(--danger); font-weight: 700; }
-.cl-bud-all { grid-column: 1 / -1; }
+.cl-bud-all, .cl-bud-acc { grid-column: 1 / -1; }
+.cl-bud-acc .bar-track { display: none; }
+.cl-bud-acc .cl-bud-note { margin-top: 0; }
 .cl-sticky .cl-bud-sec .bar-track { display: none; }
 .cl-sticky .cl-bud-sec .cl-bud-top { margin-bottom: 0; }
 .cl-sticky { position: sticky; top: 62px; z-index: 20; background: var(--bg); padding: 2px 0; }
