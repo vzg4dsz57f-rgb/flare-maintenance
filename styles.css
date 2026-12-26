@@ -896,6 +896,18 @@ input.form-control, select.form-control, textarea.form-control {
 .cl-bud-all, .cl-bud-acc { grid-column: 1 / -1; }
 .cl-bud-acc .bar-track { display: none; }
 .cl-bud-acc .cl-bud-note { margin-top: 0; }
+.cl-sp { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin: 8px 0; background: var(--surface); }
+.cl-sp.is-over { border-color: var(--danger); }
+.cl-sp-sum { background: var(--bg); }
+.cl-sp-name { font-weight: 700; margin-bottom: 4px; }
+.cl-sp-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13.5px; }
+.cl-sp-row strong { white-space: nowrap; }
+.cl-sp .bar-track { width: 100%; margin: 2px 0 4px; }
+.cl-sp-left strong { color: var(--success); }
+.cl-sp-over { color: var(--danger); }
+.cl-sp-all { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; font-size: 15px; font-weight: 700; }
+.cl-sp-line { font-size: 12.5px; margin-top: 4px; }
+.cl-live-all { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: 5px; }
 .cl-sticky .cl-bud-sec .bar-track { display: none; }
 .cl-sticky .cl-bud-sec .cl-bud-top { margin-bottom: 0; }
 .cl-sticky { position: sticky; top: 62px; z-index: 20; background: var(--bg); padding: 2px 0; }
