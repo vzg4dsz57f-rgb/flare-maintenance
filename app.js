@@ -500,6 +500,12 @@
     }
   }
 
+  // A request sent back to an earlier stage, while it still sits in that stage (worked out by the server).
+  function returnedTitle(rt) {
+    const by = I18N.lang === 'en' ? (rt.byEn || rt.byAr) : (rt.byAr || rt.byEn);
+    return [by, String(rt.at || '').substring(0, 10), rt.note].filter(Boolean).join(' · ');
+  }
+
   function renderRequestCard(req) {
     const branchName = I18N.localizedName(req.branch);
     const catName = I18N.localizedName(req.category);
@@ -515,6 +521,7 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
             <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
             <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
+            ${req.returned ? `<span class="badge req-returned" title="${esc(returnedTitle(req.returned))}">↩️ ${esc(I18N.t('returnedFrom'))}: ${esc(I18N.tMap('statuses', req.returned.from))}</span>` : ''}
           </div>
         </div>
         <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">

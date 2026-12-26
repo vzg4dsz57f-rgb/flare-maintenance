@@ -970,3 +970,6 @@ input.form-control, select.form-control, textarea.form-control {
 .req-group-n { min-width: 24px; text-align: center; background: var(--surface-alt, #f1f5f9); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
 .req-group-6 { color: #b45309; }
 .req-group-9 { color: #b91c1c; }
+
+.badge.req-returned { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+.req-card-top .req-id { white-space: nowrap; }
