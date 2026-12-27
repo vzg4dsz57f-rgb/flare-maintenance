@@ -195,7 +195,8 @@
       ${tabs.length ? `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab-btn ${st.tab === k ? 'active' : ''}" data-cl-tab="${k}">${esc(l)}</button>`).join('')}</div>` : ''}
       <div id="cl-body"></div>`;
     if ($('cl-refresh')) $('cl-refresh').onclick = load;
-    if ($('cl-back')) $('cl-back').onclick = () => { if (st.mode !== 'home') st.mode = 'home'; else st.branchId = ''; st.search = ''; render(); };
+    // Back returns to the same spot in the page it came from (v57), not to the top.
+    if ($('cl-back')) $('cl-back').onclick = () => { let y = 0; if (st.mode !== 'home') { st.mode = 'home'; y = st.modeBackY || 0; } else { st.branchId = ''; y = st.listBackY || 0; } st.search = ''; render(); window.scrollTo(0, y); };
     root().querySelectorAll('[data-cl-tab]').forEach((b) => { b.onclick = () => { st.tab = b.dataset.clTab; render(); if (st.tab === 'budget') loadBudget(); if (st.tab === 'log') loadLog(); }; });
     if (isMgr() && !inBranch) {
       if (st.mode === 'bought') renderRecord();
@@ -392,6 +393,7 @@
 
   function openMode(mode) {
     const b = branch();
+    st.modeBackY = window.pageYOffset || 0;
     st.mode = mode;
     st.search = '';
     st.sec = 'CLIENT';
@@ -635,7 +637,7 @@
       ${list.slice().sort((a, b) => rank(a) - rank(b)).map((b) => `<button type="button" class="card cl-branch" data-cl-open="${esc(b.branchId)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(nm(b))}</strong>${b.order ? badge(b.order.status) : `<span class="muted-sm">${esc(T('order'))}: ${esc(T('notSent'))}</span>`}</div>
         <div class="muted-sm">${esc(T('count'))}: ${b.count ? `✅ ${esc(APP.formatDateShort(b.count.updatedAt))}` : esc(T('no'))}</div>${b.order && b.order.changedFrom ? `<div class="cl-chg" style="font-size:12.5px;">⚠️ ${esc(T('changedTag'))}: ${esc(money(sumOf(b.order.changedFrom)))} ${ARR()} ${esc(money(sumOf(b.order.totals)))}</div>` : ''}${b.order && b.order.items.some(isShort) ? `<div class="cl-chg" style="font-size:12.5px;">${esc(T('missT'))}: ${b.order.items.filter(isShort).length}</div>` : ''}${boardLine(b)}${bars(b.order ? b.order.totals : {}, b.budget)}</button>`).join('')}`;
     wireMonth();
-    root().querySelectorAll('[data-cl-open]').forEach((x) => { x.onclick = () => { st.branchId = x.dataset.clOpen; st.mode = 'home'; render(); window.scrollTo(0, 0); }; });
+    root().querySelectorAll('[data-cl-open]').forEach((x) => { x.onclick = () => { st.listBackY = window.pageYOffset || 0; st.branchId = x.dataset.clOpen; st.mode = 'home'; render(); window.scrollTo(0, 0); }; });
   }
 
   // ---------------------------------------------------------------- GS manager: one purchase list per supplier
@@ -716,6 +718,7 @@
   // ---------------------------------------------------------------- purchasing: what was bought, what was not, and why
   const WHY = ['OUT', 'LATE', 'PRICE', 'DIFFERENT', 'OTHER'];
   function openRecord() {
+    st.modeBackY = window.pageYOffset || 0;
     st.mode = 'bought';
     st.branchId = '';
     st.recB = '';

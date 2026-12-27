@@ -41,6 +41,8 @@
     // Finance's own search on its two tabs (dates are Kuwait days, YYYY-MM-DD).
     finFilter: { from: '', to: '', search: '' },
     // How a list of requests is split: by stage, or a section per technician.
+    // Technician sections the person closed stay closed when the list is drawn again.
+    closedTech: {},
     groupBy: (function () { try { return localStorage.getItem('flare-group-by') === 'tech' ? 'tech' : 'status'; } catch (e) { return 'status'; } })(),
     requests: [],
     actionRequiredCount: 0,
@@ -349,11 +351,150 @@
     else render();
   }
 
+  // --- Keeping the place in a list (v57) ---
+  // Before a request opens, the page it was opened from, its tab and the card are kept with how far down the page was.
+  // Back (the button in the request, the phone's back button or a swipe) returns there, at the same card, and the late
+  // refresh of the list keeps it there. If the request moved to another stage or is no longer listed, the page stays
+  // where it was. A tap on the bottom menu still opens a page at the top.
+  const PLACE_ROUTES = ['home', 'requests', 'store', 'dashboard', 'reports', 'admin'];
+  let backPlace = null; // where the open request was opened from
+  let restorePlace = null; // the place being kept after going back, until the person touches the screen
+  let detailPushed = false; // opening the request added a step to the phone's back history
+  let lastTapped = null; // the card that was tapped last, so a request listed twice comes back at the right one
+  const REQ_ATTRS = ['data-req-id', 'data-open-req', 'data-o-req'];
+
+  function scrollYNow() { return window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0; }
+  function scrollToY(y) { try { window.scrollTo(0, Math.max(0, Math.round(y))); } catch (e) { /* old browser */ } }
+  function reqIdOf(el) { for (const a of REQ_ATTRS) { const v = el.getAttribute(a); if (v) return v; } return ''; }
+  function cardsFor(requestId) {
+    const root = document.getElementById('app-root');
+    if (!root || !requestId) return [];
+    return Array.from(root.querySelectorAll(REQ_ATTRS.map((a) => '[' + a + ']').join(','))).filter((el) => reqIdOf(el) === requestId);
+  }
+  function groupOf(card) {
+    const sec = card.closest('[data-tech-sec]');
+    return sec ? sec.getAttribute('data-tech-sec') : '';
+  }
+  function statusOf(requestId) {
+    const r = (state.requests || []).find((x) => x.requestId === requestId);
+    return r ? r.status + '|' + (r.paymentStatus || '') : null;
+  }
+  function savePlace(requestId) {
+    const cards = cardsFor(requestId);
+    let idx = lastTapped ? cards.indexOf(lastTapped) : -1;
+    if (idx === -1) idx = 0;
+    const card = cards[idx] || null;
+    backPlace = {
+      route: state.route,
+      homeTab: state.homeTab,
+      requestId,
+      idx,
+      y: scrollYNow(),
+      top: card ? card.getBoundingClientRect().top : null,
+      group: card ? groupOf(card) : '',
+      status: statusOf(requestId)
+    };
+  }
+  function applyPlace() {
+    const p = restorePlace;
+    if (!p) return;
+    if (Date.now() > p.until || state.route !== p.route) { restorePlace = null; return; }
+    let y = p.y;
+    const now = statusOf(p.requestId);
+    const moved = p.status !== null && now !== null && now !== p.status;
+    if (!moved && p.top !== null) {
+      const cards = cardsFor(p.requestId).filter((c) => !c.closest('details:not([open])'));
+      const card = cards[p.idx] || cards.find((c) => groupOf(c) === p.group) || null;
+      if (card && groupOf(card) === p.group) y = card.getBoundingClientRect().top + scrollYNow() - p.top;
+    }
+    if (Math.abs(scrollYNow() - y) > 1) scrollToY(y);
+  }
+  let placeQueued = false;
+  function queuePlace() {
+    if (!restorePlace || placeQueued) return;
+    placeQueued = true;
+    const run = () => { placeQueued = false; applyPlace(); };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 0);
+  }
+  function returnToList() {
+    const p = backPlace;
+    detailPushed = false;
+    if (!p) { navigate('home', { fromHistory: true }); return; }
+    if (p.route === 'home' && p.homeTab) state.homeTab = p.homeTab;
+    restorePlace = Object.assign({}, p, { until: Date.now() + 15000 });
+    navigate(p.route, { restore: true });
+  }
+  /** The back button inside a request: the same step as the phone's back button, so both lead to the same place. */
+  function backFromDetail() {
+    if (detailPushed && window.history && window.history.length > 1) {
+      const leftFrom = state.selectedRequestId;
+      window.history.back();
+      // If the browser did not go back (nothing to go back to), go there directly.
+      setTimeout(() => { if (state.route === 'detail' && state.selectedRequestId === leftFrom) returnToList(); }, 700);
+      return;
+    }
+    returnToList();
+  }
+  function setHash(h, replace) {
+    if ((window.location.hash || '') === h) return;
+    if (replace && window.history && window.history.replaceState) window.history.replaceState(window.history.state, '', h);
+    else window.location.hash = h;
+  }
+  function hashOfState() {
+    if (state.route === 'detail' && state.selectedRequestId) return '#/request/' + state.selectedRequestId;
+    return '#/' + state.route;
+  }
+  function routeOfHash(h) {
+    h = String(h || '');
+    if (h.indexOf('#/request/') === 0) {
+      const id = decodeURIComponent(h.replace('#/request/', '').trim());
+      return id ? { route: 'detail', requestId: id } : null;
+    }
+    if (h === '' || h === '#' || h === '#/') return { route: 'home' };
+    const r = h.replace('#/', '');
+    return ['home', 'requests', 'store', 'cleaning', 'dashboard', 'reports', 'admin'].indexOf(r) !== -1 ? { route: r } : null;
+  }
+  /** The phone's back (or forward) button, a swipe back, or the Android app's back. */
+  function onHashChange() {
+    if (!state.session) return;
+    const want = routeOfHash(window.location.hash);
+    if (!want) return;
+    if (want.route === state.route && (want.route !== 'detail' || want.requestId === state.selectedRequestId)) return;
+    // Back with a window open closes the window and stays on the page.
+    const modal = document.getElementById('modal-root');
+    if (modal && !modal.classList.contains('hidden')) {
+      closeModal();
+      if (window.history && window.history.pushState) window.history.pushState(null, '', hashOfState());
+      return;
+    }
+    if (want.route === 'detail') { navigate('detail', { requestId: want.requestId, fromHistory: true }); return; }
+    if (state.route === 'detail' && backPlace && want.route === backPlace.route) { returnToList(); return; }
+    if (state.route === 'detail' && !backPlace && want.route === 'home') { detailPushed = false; navigate('home', { fromHistory: true }); return; }
+    navigate(want.route, { fromHistory: true });
+  }
+
   function navigate(route, params = {}) {
+    const from = state.route;
+    if (route === 'detail' && params.requestId) {
+      if (PLACE_ROUTES.indexOf(from) !== -1) savePlace(params.requestId);
+      else if (from !== 'detail') backPlace = null;
+      if ((window.location.hash || '') !== '#/request/' + params.requestId) detailPushed = !params.fromHistory || detailPushed;
+      restorePlace = null;
+    } else if (!params.restore) {
+      restorePlace = null;
+    }
+    navigateTo(route, params);
+    if (params.restore) applyPlace();
+    else if (state.route === 'detail' && from === 'detail' && params.requestId === state.selectedRequestId) { /* same request again: stay */ }
+    else scrollToY(0);
+  }
+
+  function navigateTo(route, params) {
+    const replace = !!(params.fromHistory || params.restore);
     if (isCleaner() && !(isBuyer() && route === 'store')) route = 'cleaning';
     state.route = route;
     if (route === 'cleaning') {
-      window.location.hash = '#/cleaning';
+      setHash('#/cleaning', replace);
       render();
       if (window.FLARE_CLEANING) window.FLARE_CLEANING.load();
       return;
@@ -361,7 +502,7 @@
     if (route === 'detail' && params.requestId) {
       state.selectedRequestId = params.requestId;
       state.currentDetail = null;
-      window.location.hash = '#/request/' + params.requestId;
+      setHash('#/request/' + params.requestId, replace);
       render();
       loadDetail(params.requestId);
       return;
@@ -370,19 +511,19 @@
       initNewRequestDraft();
     }
     if (route === 'dashboard' || route === 'reports' || route === 'admin') {
-      window.location.hash = '#/' + route;
+      setHash('#/' + route, replace);
       render();
       if (window.FLARE_EXT) window.FLARE_EXT.load(route);
       return;
     }
     if (route === 'store') {
-      window.location.hash = '#/store';
+      setHash('#/store', replace);
       render();
       if (window.FLARE_STORE) window.FLARE_STORE.load();
       return;
     }
     if (route === 'home' || route === 'requests') {
-      window.location.hash = '#/' + route;
+      setHash('#/' + route, replace);
       hydrateRequestsFromCache();
       render();
       refreshRequests({ soft: true }).then(render);
@@ -616,7 +757,7 @@
       gr.items.map(renderRequestCard).join('')).join('');
   }
   function renderByTech(list) {
-    return techSections(list).map((sec) => `<details class="tech-sec" data-tech-sec="${esc(sec.tech ? sec.tech.userId : 'none')}" open>
+    return techSections(list).map((sec) => `<details class="tech-sec" data-tech-sec="${esc(sec.tech ? sec.tech.userId : 'none')}" ${state.closedTech[sec.tech ? sec.tech.userId : 'none'] ? '' : 'open'}>
         <summary class="tech-sec-h"><span>🔧 ${esc(sec.tech ? getUserDisplayName(sec.tech) : I18N.t('notAssigned'))}</span><span class="req-group-n">${sec.items.length}</span></summary>
         ${renderStageGroupsSmall(sec.items)}
       </details>`).join('');
@@ -682,6 +823,9 @@
   function bindRequestCards(container) {
     container.querySelectorAll('.req-card').forEach((card) => {
       card.onclick = () => navigate('detail', { requestId: card.dataset.reqId });
+    });
+    container.querySelectorAll('details[data-tech-sec]').forEach((d) => {
+      d.addEventListener('toggle', () => { state.closedTech[d.dataset.techSec] = !d.open; });
     });
   }
 
@@ -1423,7 +1567,7 @@
       </div>
     `;
 
-    document.getElementById('btn-back-list').onclick = () => navigate('home');
+    document.getElementById('btn-back-list').onclick = backFromDetail;
     root.querySelectorAll('[data-lightbox]').forEach((img) => {
       img.onclick = () => openLightbox(img.dataset.lightbox);
     });
@@ -2114,6 +2258,18 @@
     };
   }
   document.getElementById('btn-notify').onclick = openNotifyModal;
+
+  // Keeping the place in a list: the phone's back button, the tapped card, the late refresh, and the person taking over.
+  window.addEventListener('hashchange', onHashChange);
+  document.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest(REQ_ATTRS.map((a) => '[' + a + ']').join(',')) : null;
+    if (t) lastTapped = t;
+  }, true);
+  ['touchstart', 'wheel', 'mousedown', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { restorePlace = null; }, { capture: true, passive: true }));
+  if (window.MutationObserver) {
+    const placeRoot = document.getElementById('app-root');
+    if (placeRoot) new window.MutationObserver(queuePlace).observe(placeRoot, { childList: true, subtree: true });
+  }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (ev) => {
       const d = ev.data || {};
