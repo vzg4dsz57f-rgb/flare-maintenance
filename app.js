@@ -688,7 +688,11 @@
   // Quotes sent back from owner approval and not back there yet (worked out by the server, v55).
   // GS manager, engineer and owner. Two sections: a new quote has arrived since, or still waiting for one.
   function canSeeQuoteBack() {
-    return !!state.session && ['GS Manager', 'Owner', 'Engineer'].indexOf(state.session.role) !== -1;
+    return !!state.session && ['GS Manager', 'Owner', 'Engineer', 'Technician', 'Technician Supervisor'].indexOf(state.session.role) !== -1;
+  }
+  // Technicians (v56) see only their own requests (the server's usual rule) and get the ones waiting for a new quote first.
+  function qbIsTech() {
+    return !!state.session && ['Technician', 'Technician Supervisor'].indexOf(state.session.role) !== -1;
   }
   function qbTabBtn(all) {
     if (!canSeeQuoteBack()) return '';
@@ -719,6 +723,7 @@
         <div class="qb-why">↩️ ${esc(qbKindLabel(b.kind))}${by ? ' · ' + esc(by) : ''}${b.at ? ' · ' + esc(formatDateShort(b.at)) : ''}${b.note ? `<div class="qb-note">${esc(b.note)}</div>` : ''}</div>
         <div class="qb-quotes">${quotes || `<div class="muted-sm">${esc(I18N.t('qbNoQuotes'))}</div>`}</div>
         <div class="qb-state ${fresh ? 'qb-ready' : 'qb-wait'}">${fresh ? '✅ ' + esc(I18N.t('qbHasNew').replace('{n}', String(fresh))) : '⏳ ' + esc(I18N.t('qbWaiting'))}</div>
+        ${!fresh && qbIsTech() ? `<div class="muted-sm qb-tech-hint">👆 ${esc(I18N.t('qbTechHint'))}</div>` : ''}
       </div>`;
   }
   function renderQuoteBackList(list) {
@@ -727,6 +732,7 @@
     const ready = list.filter((r) => Number(r.quoteBack.newQuotes || 0) > 0).sort(byAt);
     const wait = list.filter((r) => !(Number(r.quoteBack.newQuotes || 0) > 0)).sort(byAt);
     const sec = (key, items, cls) => items.length ? `<div class="req-group-h ${cls}" data-qb-sec="${key}"><span>${esc(I18N.t(key))}</span><span class="req-group-n">${items.length}</span></div>` + items.map(renderQuoteBackCard).join('') : '';
+    if (qbIsTech()) return `<div class="muted-sm qb-hint">${esc(I18N.t('qbHintTech'))}</div>` + sec('qbSecWaitTech', wait, 'qb-sec-wait') + sec('qbSecReady', ready, 'qb-sec-ready');
     return `<div class="muted-sm qb-hint">${esc(I18N.t('qbHint'))}</div>` + sec('qbSecReady', ready, 'qb-sec-ready') + sec('qbSecWait', wait, 'qb-sec-wait');
   }
 
@@ -780,6 +786,7 @@
         <div class="tabs">
           <button class="tab-btn ${state.homeTab === 'inbox' ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('myTasksTab'))} (${myAction.length})</button>
           <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
+          ${qbTabBtn(all)}
         </div>
       `;
     } else if ((role === 'Owner' || role === 'Engineer')) {

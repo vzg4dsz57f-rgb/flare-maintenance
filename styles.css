@@ -1001,3 +1001,4 @@ input.form-control, select.form-control, textarea.form-control {
 .qb-card .qb-ready { color: #15803d; }
 .qb-card .qb-wait { color: #b45309; }
 .qb-hint { margin: 4px 4px 8px; }
+.qb-card .qb-tech-hint { margin-top: 4px; color: #1d4ed8; }
