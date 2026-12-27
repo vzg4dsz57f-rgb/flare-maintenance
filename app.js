@@ -685,6 +685,51 @@
     });
   }
 
+  // Quotes sent back from owner approval and not back there yet (worked out by the server, v55).
+  // GS manager, engineer and owner. Two sections: a new quote has arrived since, or still waiting for one.
+  function canSeeQuoteBack() {
+    return !!state.session && ['GS Manager', 'Owner', 'Engineer'].indexOf(state.session.role) !== -1;
+  }
+  function qbTabBtn(all) {
+    if (!canSeeQuoteBack()) return '';
+    const n = (all || []).filter((r) => r.quoteBack).length;
+    return `<button class="tab-btn ${state.homeTab === 'back' ? 'active' : ''}" data-tab="back">↩️ ${esc(I18N.t('qbTab'))} (${n})</button>`;
+  }
+  function qbKindLabel(k) {
+    return I18N.t(k === 'Revision Requested' ? 'qbRevision' : (k === 'Rollback' ? 'qbRollback' : 'qbRejected'));
+  }
+  function renderQuoteBackCard(req) {
+    const b = req.quoteBack || {};
+    const by = I18N.lang === 'en' ? (b.byEn || b.byAr) : (b.byAr || b.byEn);
+    const quotes = (b.quotes || []).map((q) => `<div class="qb-quote ${q.status === 'Rejected' ? 'qb-q-rej' : ''}">
+        <span>${esc(q.vendorName)}</span><strong>${esc(formatKwd(q.amountKwd))}</strong>
+        ${q.isNew ? `<span class="badge qb-new">${esc(I18N.t('qbNewBadge'))}</span>` : ''}
+        ${q.status === 'Rejected' ? `<span class="badge qb-rej">${esc(I18N.t('qbRejectedQuote'))}</span>` : ''}
+        ${q.selected && q.status !== 'Rejected' ? `<span class="badge qb-sel">${esc(I18N.t('qbSelected'))}</span>` : ''}
+      </div>`).join('');
+    const fresh = Number(b.newQuotes || 0);
+    return `
+      <div class="req-card qb-card" data-req-id="${esc(req.requestId)}">
+        <div class="req-card-top">
+          <span class="req-id">${esc(req.requestId)}</span>
+          <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
+        </div>
+        <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">${esc(I18N.localizedName(req.branch))} · ${esc(I18N.localizedName(req.category))}</div>
+        <div style="font-size:13.5px;color:#334155;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(req.description)}</div>
+        <div class="qb-why">↩️ ${esc(qbKindLabel(b.kind))}${by ? ' · ' + esc(by) : ''}${b.at ? ' · ' + esc(formatDateShort(b.at)) : ''}${b.note ? `<div class="qb-note">${esc(b.note)}</div>` : ''}</div>
+        <div class="qb-quotes">${quotes || `<div class="muted-sm">${esc(I18N.t('qbNoQuotes'))}</div>`}</div>
+        <div class="qb-state ${fresh ? 'qb-ready' : 'qb-wait'}">${fresh ? '✅ ' + esc(I18N.t('qbHasNew').replace('{n}', String(fresh))) : '⏳ ' + esc(I18N.t('qbWaiting'))}</div>
+      </div>`;
+  }
+  function renderQuoteBackList(list) {
+    if (!list.length) return `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('qbEmpty'))}</div>`;
+    const byAt = (x, y) => String((y.quoteBack || {}).at || '').localeCompare(String((x.quoteBack || {}).at || ''));
+    const ready = list.filter((r) => Number(r.quoteBack.newQuotes || 0) > 0).sort(byAt);
+    const wait = list.filter((r) => !(Number(r.quoteBack.newQuotes || 0) > 0)).sort(byAt);
+    const sec = (key, items, cls) => items.length ? `<div class="req-group-h ${cls}" data-qb-sec="${key}"><span>${esc(I18N.t(key))}</span><span class="req-group-n">${items.length}</span></div>` + items.map(renderQuoteBackCard).join('') : '';
+    return `<div class="muted-sm qb-hint">${esc(I18N.t('qbHint'))}</div>` + sec('qbSecReady', ready, 'qb-sec-ready') + sec('qbSecWait', wait, 'qb-sec-wait');
+  }
+
   function renderHome() {
     const root = document.getElementById('app-root');
     const role = state.session.role;
@@ -722,6 +767,7 @@
         <div class="tabs">
           <button class="tab-btn ${state.homeTab === 'inbox' ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('inboxTab'))} (${inboxReqs.length})</button>
           <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
+          ${qbTabBtn(all)}
         </div>
       `;
     } else if (role === 'Technician' || role === 'Technician Supervisor') {
@@ -743,6 +789,7 @@
         <div class="tabs">
           <button class="tab-btn ${state.homeTab === 'inbox' ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('ownerPendingTab'))} (${pending.length})</button>
           <button class="tab-btn ${state.homeTab === 'all' ? 'active' : ''}" data-tab="all">${esc(I18N.t('allRequestsTab'))} (${all.length})</button>
+          ${qbTabBtn(all)}
         </div>
       `;
     } else if (role === 'Finance') {
@@ -776,6 +823,9 @@
       `;
     }
 
+    // Returned quotes tab (v55): only where the tab exists for this role.
+    const qbList = all.filter((r) => r.quoteBack);
+    const qbActive = state.homeTab === 'back' && canSeeQuoteBack();
     // Two jobs on one account: both show first, then the technician's screen as usual.
     const twoJobs = !isBoth() ? '' : `<div class="st-two two-jobs">
         <button type="button" class="btn btn-primary" data-job="home">🔧 ${esc(I18N.t('maintenanceJob'))}${state.actionRequiredCount ? ` <span class="job-n">${state.actionRequiredCount}</span>` : ''}</button>
@@ -783,9 +833,9 @@
       </div>`;
     root.innerHTML = `
       ${twoJobs}${tabsHtml}
-      ${groupByToggle()}
+      ${qbActive ? '' : groupByToggle()}
       <div id="home-list">
-        ${listToShow.length ? renderRequestList(listToShow) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${qbActive ? renderQuoteBackList(qbList) : (listToShow.length ? renderRequestList(listToShow) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`)}
       </div>
     `;
     bindGroupByToggle(root, renderHome);

@@ -986,3 +986,18 @@ input.form-control, select.form-control, textarea.form-control {
 .tech-sec-h::-webkit-details-marker { display: none; }
 .tech-sec:not([open]) .tech-sec-h { padding-bottom: 6px; }
 .req-group-sub { margin-top: 10px; font-size: 12.5px; }
+
+/* Returned quotes (v55) */
+.qb-card .qb-why { margin-top: 8px; font-size: 13px; color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 6px 8px; }
+.qb-card .qb-note { margin-top: 3px; color: #7c2d12; font-weight: 600; }
+.qb-card .qb-quotes { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.qb-card .qb-quote { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; }
+.qb-card .qb-quote strong { margin-inline-start: auto; }
+.qb-card .qb-q-rej span:first-child, .qb-card .qb-q-rej strong { text-decoration: line-through; color: #94a3b8; }
+.badge.qb-new { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.badge.qb-rej { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.badge.qb-sel { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+.qb-card .qb-state { margin-top: 8px; font-size: 13px; font-weight: 700; }
+.qb-card .qb-ready { color: #15803d; }
+.qb-card .qb-wait { color: #b45309; }
+.qb-hint { margin: 4px 4px 8px; }
