@@ -970,7 +970,7 @@
       actions.push(`<button class="btn btn-success" data-act="internalRepair">${esc(I18N.t('internalRepairBtn'))}</button>`);
       actions.push(`<button class="btn btn-outline" data-act="saveInspection">${esc(I18N.t('saveInspectionBtn'))}</button>`);
     }
-    if ((((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection', 'Quotation Submitted'].includes(req.status)) || (isGS && ['New', 'Under Review'].includes(req.status))) && quotes.length < 5) {
+    if ((((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection', 'Quotation Submitted'].includes(req.status)) || ((isGS || isAssignedTech) && ['New', 'Under Review'].includes(req.status))) && quotes.length < 5) {
       actions.push(`<button class="btn btn-navy" data-act="addQuotation">${esc(I18N.t('addQuotationBtn'))}</button>`);
     }
     if ((isAssignedTech || isGS || isSup) && req.status === 'Quotation Submitted' && quotes.length > 0) {
