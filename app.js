@@ -38,6 +38,10 @@
     route: 'home', // 'home' | 'requests' | 'new' | 'detail'
     selectedRequestId: null,
     homeTab: 'inbox', // 'inbox' | 'all' | 'paid'
+    // Finance's own search on its two tabs (dates are Kuwait days, YYYY-MM-DD).
+    finFilter: { from: '', to: '', search: '' },
+    // How a list of requests is split: by stage, or a section per technician.
+    groupBy: (function () { try { return localStorage.getItem('flare-group-by') === 'tech' ? 'tech' : 'status'; } catch (e) { return 'status'; } })(),
     requests: [],
     actionRequiredCount: 0,
     storeActionCount: 0,
@@ -585,6 +589,96 @@
       gr.items.map(renderRequestCard).join('')).join('');
   }
 
+  // A section per technician (in the order of the technicians list), each one split by stage inside.
+  // A request with two technicians shows under both; one with none goes to its own section at the end.
+  function canGroupByTech() {
+    return !!state.session && ['GS Manager', 'Owner', 'Engineer', 'Finance'].indexOf(state.session.role) !== -1;
+  }
+  function techSections(list) {
+    const order = (state.meta.technicians || []).map((t) => t.userId);
+    const byId = {};
+    const none = [];
+    (list || []).forEach((r) => {
+      const techs = r.assignedTechs && r.assignedTechs.length ? r.assignedTechs : [];
+      if (!techs.length) { none.push(r); return; }
+      techs.forEach((t) => {
+        if (!byId[t.userId]) byId[t.userId] = { tech: t, items: [] };
+        if (byId[t.userId].items.indexOf(r) === -1) byId[t.userId].items.push(r);
+      });
+    });
+    const rank = (id) => { const i = order.indexOf(id); return i === -1 ? 9999 : i; };
+    const secs = Object.keys(byId).sort((a, b) => (rank(a) - rank(b)) || (a < b ? -1 : a > b ? 1 : 0)).map((id) => byId[id]);
+    if (none.length) secs.push({ tech: null, items: none });
+    return secs;
+  }
+  function renderStageGroupsSmall(list) {
+    return groupRequests(list).map((gr) => `<div class="req-group-h req-group-sub req-group-${gr.g}" data-req-group="${gr.key}"><span>${esc(I18N.t(gr.key))}</span><span class="req-group-n">${gr.items.length}</span></div>` +
+      gr.items.map(renderRequestCard).join('')).join('');
+  }
+  function renderByTech(list) {
+    return techSections(list).map((sec) => `<details class="tech-sec" data-tech-sec="${esc(sec.tech ? sec.tech.userId : 'none')}" open>
+        <summary class="tech-sec-h"><span>🔧 ${esc(sec.tech ? getUserDisplayName(sec.tech) : I18N.t('notAssigned'))}</span><span class="req-group-n">${sec.items.length}</span></summary>
+        ${renderStageGroupsSmall(sec.items)}
+      </details>`).join('');
+  }
+  function renderRequestList(list) {
+    if (state.groupBy === 'tech' && canGroupByTech()) return renderByTech(list);
+    return renderGroupedRequests(list);
+  }
+  function groupByToggle() {
+    if (!canGroupByTech()) return '';
+    return `<div class="group-by-row">
+        <button type="button" class="btn btn-sm ${state.groupBy !== 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="status">${esc(I18N.t('groupByStatus'))}</button>
+        <button type="button" class="btn btn-sm ${state.groupBy === 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="tech">🔧 ${esc(I18N.t('groupByTech'))}</button>
+      </div>`;
+  }
+  function bindGroupByToggle(container, rerender) {
+    container.querySelectorAll('[data-group-by]').forEach((b) => {
+      b.onclick = () => {
+        state.groupBy = b.dataset.groupBy === 'tech' ? 'tech' : 'status';
+        try { localStorage.setItem('flare-group-by', state.groupBy); } catch (e) { /* private mode */ }
+        rerender();
+      };
+    });
+  }
+
+  // Finance search. Waiting for payment goes by the day the owner approved; paid goes by the payment day.
+  function kuwaitDay(v) {
+    const s = String(v || '').trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = new Date(s);
+    if (isNaN(d.getTime())) return s.substring(0, 10);
+    return new Date(d.getTime() + 3 * 3600 * 1000).toISOString().substring(0, 10);
+  }
+  function finDayOf(r, paidTab) { return kuwaitDay(paidTab ? r.paymentDate : r.ownerDecisionAt); }
+  function finMatches(r, paidTab) {
+    const f = state.finFilter;
+    if (f.from || f.to) {
+      const day = finDayOf(r, paidTab);
+      if (!day) return false;
+      if (f.from && day < f.from) return false;
+      if (f.to && day > f.to) return false;
+    }
+    const q = String(f.search || '').trim().toLowerCase();
+    if (q) {
+      const techs = (r.assignedTechs || []).map((t) => (t.nameAr || '') + ' ' + (t.nameEn || '')).join(' ');
+      const br = r.branch ? (r.branch.nameAr || '') + ' ' + (r.branch.nameEn || '') : '';
+      const hay = [r.requestId, r.description, r.equipmentCode, r.equipmentType, r.createdByNameAr, r.createdByNameEn, br, techs].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  function finTotal(list) {
+    return list.reduce((sum, r) => sum + (r.financeApprovedAmount != null && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0), 0);
+  }
+  function monthRange(offset) {
+    const now = new Date(Date.now() + 3 * 3600 * 1000);
+    const y = now.getUTCFullYear(); const m = now.getUTCMonth() + offset;
+    const first = new Date(Date.UTC(y, m, 1)); const last = new Date(Date.UTC(y, m + 1, 0));
+    return { from: first.toISOString().substring(0, 10), to: last.toISOString().substring(0, 10) };
+  }
+
   function bindRequestCards(container) {
     container.querySelectorAll('.req-card').forEach((card) => {
       card.onclick = () => navigate('detail', { requestId: card.dataset.reqId });
@@ -652,13 +746,32 @@
         </div>
       `;
     } else if (role === 'Finance') {
-      const pendingPay = all.filter((r) => r.paymentStatus === 'Pending');
-      const paidPay = all.filter((r) => r.paymentStatus === 'Paid');
-      listToShow = state.homeTab === 'paid' ? paidPay : pendingPay;
+      const ff = state.finFilter;
+      const pendingPay = all.filter((r) => r.paymentStatus === 'Pending' && finMatches(r, false));
+      const paidPay = all.filter((r) => r.paymentStatus === 'Paid' && finMatches(r, true));
+      const paidTab = state.homeTab === 'paid';
+      listToShow = paidTab ? paidPay : pendingPay;
+      const filtering = !!(ff.from || ff.to || String(ff.search || '').trim());
       tabsHtml = `
         <div class="tabs">
-          <button class="tab-btn ${state.homeTab !== 'paid' ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('financePendingTab'))} (${pendingPay.length})</button>
-          <button class="tab-btn ${state.homeTab === 'paid' ? 'active' : ''}" data-tab="paid">${esc(I18N.t('financePaidTab'))} (${paidPay.length})</button>
+          <button class="tab-btn ${!paidTab ? 'active' : ''}" data-tab="inbox">${esc(I18N.t('financePendingTab'))} (${pendingPay.length})</button>
+          <button class="tab-btn ${paidTab ? 'active' : ''}" data-tab="paid">${esc(I18N.t('financePaidTab'))} (${paidPay.length})</button>
+        </div>
+        <div class="card fin-search" id="fin-search">
+          <div class="form-group" style="margin-bottom:8px;">
+            <input id="fin-q" class="form-control" value="${esc(ff.search)}" placeholder="${esc(I18N.t('finSearchPlaceholder'))}" />
+          </div>
+          <div class="fin-dates">
+            <label class="fin-date"><span>${esc(I18N.t('dateFrom'))}</span><input id="fin-from" type="date" class="form-control" value="${esc(ff.from)}" /></label>
+            <label class="fin-date"><span>${esc(I18N.t('dateTo'))}</span><input id="fin-to" type="date" class="form-control" value="${esc(ff.to)}" /></label>
+          </div>
+          <div class="fin-quick">
+            <button type="button" class="btn btn-outline btn-sm" data-fin-range="this">${esc(I18N.t('thisMonth'))}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-fin-range="last">${esc(I18N.t('lastMonth'))}</button>
+            ${filtering ? `<button type="button" class="btn btn-outline btn-sm" data-fin-range="clear">${esc(I18N.t('clearFilters'))}</button>` : ''}
+          </div>
+          <div class="muted-sm" style="margin-top:6px;">${esc(I18N.t(paidTab ? 'finByPayDay' : 'finByApproveDay'))}</div>
+          <div class="fin-total" id="fin-total"><strong>${listToShow.length}</strong> ${esc(I18N.t('finRequestsWord'))} · ${esc(I18N.t('finTotalWord'))} <strong>${finTotal(listToShow).toFixed(3)}</strong> ${esc(I18N.t('kwd'))}</div>
         </div>
       `;
     }
@@ -670,10 +783,35 @@
       </div>`;
     root.innerHTML = `
       ${twoJobs}${tabsHtml}
+      ${groupByToggle()}
       <div id="home-list">
-        ${listToShow.length ? renderGroupedRequests(listToShow) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${listToShow.length ? renderRequestList(listToShow) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
+    bindGroupByToggle(root, renderHome);
+    if (role === 'Finance') {
+      const q = document.getElementById('fin-q');
+      if (q) {
+        q.oninput = (e) => {
+          state.finFilter.search = e.target.value;
+          const pos = e.target.selectionStart;
+          renderHome();
+          const q2 = document.getElementById('fin-q');
+          if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (err) { /* not a text box */ } }
+        };
+      }
+      const setDate = (id, key) => { const el = document.getElementById(id); if (el) el.onchange = (e) => { state.finFilter[key] = e.target.value; renderHome(); }; };
+      setDate('fin-from', 'from');
+      setDate('fin-to', 'to');
+      root.querySelectorAll('[data-fin-range]').forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.finRange;
+          if (k === 'clear') state.finFilter = { from: '', to: '', search: '' };
+          else Object.assign(state.finFilter, monthRange(k === 'last' ? -1 : 0));
+          renderHome();
+        };
+      });
+    }
 
     const newBtn = document.getElementById('btn-home-new');
     if (newBtn) newBtn.onclick = () => navigate('new');
@@ -879,10 +1017,12 @@
           <button id="btn-clear-filters" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('clearFilters'))}</button>
         </div>
       </div>
+      ${groupByToggle()}
       <div>
-        ${(state.requests || []).length ? renderGroupedRequests(state.requests) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${(state.requests || []).length ? renderRequestList(state.requests) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
+    bindGroupByToggle(root, renderRequestsList);
 
     const syncFilter = (id, key, autoRefresh) => {
       document.getElementById(id).onchange = (e) => {

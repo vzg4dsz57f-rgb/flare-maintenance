@@ -973,3 +973,16 @@ input.form-control, select.form-control, textarea.form-control {
 
 .badge.req-returned { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
 .req-card-top .req-id { white-space: nowrap; }
+
+/* Finance search and technician sections (v51) */
+.group-by-row { display: flex; gap: 8px; margin: 4px 0 10px; flex-wrap: wrap; }
+.fin-search { padding: 12px; }
+.fin-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fin-date { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text-muted, #64748b); }
+.fin-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.fin-total { margin-top: 8px; font-size: 14px; }
+.tech-sec { margin: 10px 0 14px; border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 4px 10px 8px; background: var(--surface, #fff); }
+.tech-sec-h { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 800; font-size: 15px; padding: 8px 2px; list-style: none; }
+.tech-sec-h::-webkit-details-marker { display: none; }
+.tech-sec:not([open]) .tech-sec-h { padding-bottom: 6px; }
+.req-group-sub { margin-top: 10px; font-size: 12.5px; }
