@@ -1157,6 +1157,13 @@
     if (isGS && WORKFLOW_ORDER.indexOf(req.status) > 0) {
       actions.push(`<button class="btn btn-outline" data-act="rollback">${esc(I18N.t('rollbackBtn'))}</button>`);
     }
+    // The same quote can go back for approval without a new quote (v54), e.g. after it was turned down.
+    const rsIdx = WORKFLOW_ORDER.indexOf(req.status);
+    if ((isGS || isOwner) && rsIdx >= 0 && rsIdx < WORKFLOW_ORDER.indexOf('Owner Approval') &&
+        !(isGS && ['Quotation Submitted', 'GS Review'].includes(req.status)) &&
+        !['Pending', 'Paid'].includes(req.paymentStatus) && quotes.some((q) => q.status !== 'Rejected')) {
+      actions.push(`<button class="btn btn-success" data-act="resubmitQuote">🔁 ${esc(I18N.t('resubmitQuoteBtn'))}</button>`);
+    }
     // A rejected request can be opened again (v53), back to the stage it was rejected from or earlier.
     if (isGS && req.status === 'Rejected') {
       actions.push(`<button class="btn btn-warning" data-act="rollback">↩️ ${esc(I18N.t('reopenBtn'))}</button>`);
@@ -1799,6 +1806,33 @@
       openReasonModal(I18N.t('cancelReqBtn'), true, (note) => execTransition({ action: 'CANCEL_REQUEST', note }));
     } else if (act === 'reject') {
       openReasonModal(I18N.t('rejectReqBtn'), true, (note) => execTransition({ action: 'REJECT_REQUEST', note }));
+    } else if (act === 'resubmitQuote') {
+      const open = (detail.quotations || []).filter((q) => q.status !== 'Rejected');
+      const pre = (open.find((q) => q.quotationId === req.selectedQuotationId) || open.find((q) => q.gsRecommended === true || String(q.gsRecommended) === 'true') || open[0] || {}).quotationId;
+      openModal(`
+        <h3 class="card-title">🔁 ${esc(I18N.t('resubmitQuoteBtn'))}</h3>
+        <div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('resubmitQuoteHint'))}</div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('resubmitQuotePick'))}</label>
+          <select id="rs-quote" class="form-control">
+            ${open.map((q) => `<option value="${esc(q.quotationId)}"${q.quotationId === pre ? ' selected' : ''}>${esc(q.vendorName || '')} - ${esc(formatKwd(q.amountKwd))}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('reasonRequiredLabel'))}</label>
+          <textarea id="rs-note" class="form-control" placeholder="${esc(I18N.t('resubmitQuotePlaceholder'))}"></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="rs-ok" class="btn btn-success" style="flex:1;" type="button">${esc(I18N.t('submitAction'))}</button>
+          <button id="rs-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+        </div>
+      `);
+      document.getElementById('rs-cancel').onclick = closeModal;
+      document.getElementById('rs-ok').onclick = () => {
+        const note = document.getElementById('rs-note').value.trim();
+        if (!note) { showToast(I18N.formatError('REASON_REQUIRED')); return; }
+        execTransition({ action: 'RESUBMIT_QUOTE', quotationId: document.getElementById('rs-quote').value, note });
+      };
     } else if (act === 'rollback') {
       const curIdx = WORKFLOW_ORDER.indexOf(req.status);
       const reopening = req.status === 'Rejected';
