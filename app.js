@@ -1157,6 +1157,10 @@
     if (isGS && WORKFLOW_ORDER.indexOf(req.status) > 0) {
       actions.push(`<button class="btn btn-outline" data-act="rollback">${esc(I18N.t('rollbackBtn'))}</button>`);
     }
+    // A rejected request can be opened again (v53), back to the stage it was rejected from or earlier.
+    if (isGS && req.status === 'Rejected') {
+      actions.push(`<button class="btn btn-warning" data-act="rollback">↩️ ${esc(I18N.t('reopenBtn'))}</button>`);
+    }
     // The server says when the sender may edit (v52); an older server only sends canSelfCancel.
     if (req.canSenderEdit === true || (req.canSenderEdit === undefined && req.canSelfCancel === true && ['New', 'Assigned'].includes(req.status))) {
       actions.push(`<button class="btn btn-outline" data-act="editRequest">✏️ ${esc(I18N.t('editReqBtn'))}</button>`);
@@ -1797,9 +1801,14 @@
       openReasonModal(I18N.t('rejectReqBtn'), true, (note) => execTransition({ action: 'REJECT_REQUEST', note }));
     } else if (act === 'rollback') {
       const curIdx = WORKFLOW_ORDER.indexOf(req.status);
-      const earlier = WORKFLOW_ORDER.slice(0, curIdx > 0 ? curIdx : 1);
+      const reopening = req.status === 'Rejected';
+      const prevIdx = WORKFLOW_ORDER.indexOf(req.previousStatus || '');
+      const earlier = reopening
+        ? WORKFLOW_ORDER.slice(0, prevIdx >= 0 ? prevIdx + 1 : 2)
+        : WORKFLOW_ORDER.slice(0, curIdx > 0 ? curIdx : 1);
       openModal(`
-        <h3 class="card-title">${esc(I18N.t('rollbackBtn'))}</h3>
+        <h3 class="card-title">${esc(I18N.t(reopening ? 'reopenBtn' : 'rollbackBtn'))}</h3>
+        ${reopening ? `<div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('reopenHint'))}</div>` : ''}
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('targetStage'))}</label>
           <select id="rb-stage" class="form-control">
