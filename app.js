@@ -1157,7 +1157,8 @@
     if (isGS && WORKFLOW_ORDER.indexOf(req.status) > 0) {
       actions.push(`<button class="btn btn-outline" data-act="rollback">${esc(I18N.t('rollbackBtn'))}</button>`);
     }
-    if (req.canSelfCancel === true && ['New', 'Assigned'].includes(req.status)) {
+    // The server says when the sender may edit (v52); an older server only sends canSelfCancel.
+    if (req.canSenderEdit === true || (req.canSenderEdit === undefined && req.canSelfCancel === true && ['New', 'Assigned'].includes(req.status))) {
       actions.push(`<button class="btn btn-outline" data-act="editRequest">✏️ ${esc(I18N.t('editReqBtn'))}</button>`);
     }
     if ((isGS || (isBranchResp && req.status === 'New') || req.canSelfCancel === true) && !['Closed', 'Cancelled'].includes(req.status)) {
@@ -1398,6 +1399,7 @@
       openModal(`
         <h3 class="card-title">✏️ ${esc(I18N.t('editReqTitle'))}</h3>
         <div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('editReqHint'))}</div>
+        ${(state.currentDetail && (state.currentDetail.quotations || []).length) ? `<div class="alert alert-warning" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('editReqQuotesNote'))}</div>` : ''}
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('category'))}</label>
           <select id="er-category" class="form-control">
