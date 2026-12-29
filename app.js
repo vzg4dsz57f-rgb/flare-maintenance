@@ -218,30 +218,31 @@
     btnCounter.onclick = () => {
       if (cleaningOnly) { navigate('cleaning'); return; }
       state.homeTab = 'inbox';
+      delete state.closedTech['who:me'];
       navigate('home');
     };
 
     const role = state.session.role;
     const cleaningItem = { id: 'cleaning', icon: '🧹', label: I18N.t('cleaning'), badge: state.cleaningActionCount };
     const storeItem = { id: 'store', icon: '📦', label: I18N.t('store'), badge: state.storeActionCount };
-    const navItems = isBuyer() ? [cleaningItem, storeItem] : cleaningOnly ? [cleaningItem] : [
-      { id: 'home', icon: '🏠', label: I18N.t('home') },
-      { id: 'requests', icon: '📋', label: I18N.t('requests') },
-      storeItem
-    ];
-    const seesReports = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(role) !== -1;
-    if (seesReports || role === 'Finance') {
-      navItems.push({ id: 'dashboard', icon: '📊', label: I18N.t('dashboard') });
-    }
-    if (seesReports || role === 'Finance') {
-      navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
-    }
-    if (window.FLARE_WALLET && window.FLARE_WALLET.canSee(state.session)) navItems.push({ id: 'wallet', icon: '💼', label: window.FLARE_WALLET.label(state.session) }); // v65 wallets
-    if (isBoth()) navItems.splice(1, 0, cleaningItem);
-    if (role === 'Finance') navItems.splice(3, 0, cleaningItem);
-    if (role === 'GS Manager') {
-      navItems.splice(3, 0, cleaningItem);
-      navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
+    // v70: one Requests page replaces Home and Requests. Tabs in this order: Requests, dashboard, reports, store,
+    // cleaning, wallets, admin; each role keeps only the tabs it had. Finance keeps its payment page first.
+    let navItems;
+    if (isBuyer()) navItems = [cleaningItem, storeItem];
+    else if (cleaningOnly) navItems = [cleaningItem];
+    else {
+      const seesReports = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician', 'Finance'].indexOf(role) !== -1;
+      navItems = [];
+      if (role === 'Finance') navItems.push({ id: 'home', icon: '💵', label: I18N.lang === 'ar' ? 'الدفع' : 'Payments' });
+      navItems.push({ id: 'requests', icon: '📋', label: I18N.t('requests') });
+      if (seesReports) {
+        navItems.push({ id: 'dashboard', icon: '📊', label: I18N.lang === 'ar' ? 'المتابعة' : I18N.t('dashboard') });
+        navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
+      }
+      navItems.push(storeItem);
+      if (isBoth() || role === 'Finance' || role === 'GS Manager') navItems.push(cleaningItem);
+      if (window.FLARE_WALLET && window.FLARE_WALLET.canSee(state.session)) navItems.push({ id: 'wallet', icon: '💼', label: window.FLARE_WALLET.label(state.session) }); // v65 wallets
+      if (role === 'GS Manager') navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
     }
 
     nav.innerHTML = navItems.map((item) => `
@@ -476,6 +477,9 @@
     navigate(want.route, { fromHistory: true });
   }
 
+  /** Only finance keeps a page of its own before the requests (its payment lists). */
+  function finHome() { return !!state.session && state.session.role === 'Finance'; }
+
   function navigate(route, params = {}) {
     const from = state.route;
     if (route === 'detail' && params.requestId) {
@@ -497,6 +501,7 @@
   function navigateTo(route, params) {
     const replace = !!(params.fromHistory || params.restore);
     if (isCleaner() && !(isBuyer() && route === 'store')) route = 'cleaning';
+    if (route === 'home' && !finHome()) route = 'requests'; // v70
     state.route = route;
     if (route === 'cleaning') {
       setHash('#/cleaning', replace);
@@ -817,14 +822,22 @@
     const secs = whoSections(list);
     const f = state.filters || {};
     const searching = !!String(f.search || '').trim();
+    // v70: quotes sent back from owner approval get a section of their own, closed until tapped.
+    const qb = canSeeQuoteBack() ? (list || []).filter((r) => r.quoteBack) : [];
+    const qbOpen = 'who:back' in state.closedTech ? !state.closedTech['who:back'] : false;
+    const qbSec = !qb.length ? '' : `<details class="tech-sec who-sec who-back" data-tech-sec="who:back" ${qbOpen ? 'open' : ''}>
+        <summary class="tech-sec-h"><span>↩️ ${esc(I18N.t('qbTab'))}</span><span class="req-group-n">${qb.length}</span></summary>
+        <div class="who-body">${renderQuoteBackList(qb)}</div>
+      </details>`;
+    const di = secs.findIndex((s) => s.w.key === 'done');
     return secs.map((s, idx) => {
       const id = 'who:' + s.w.key;
       const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done'));
       return `<details class="tech-sec who-sec who-${s.w.key}" data-tech-sec="${id}" ${open ? 'open' : ''}>
         <summary class="tech-sec-h"><span>${s.w.icon} ${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
-        ${s.items.map(renderRequestCard).join('')}
+        <div class="who-body">${s.items.map(renderRequestCard).join('')}</div>
       </details>`;
-    }).join('');
+    }).map((h, idx) => (idx === di ? qbSec : '') + h).join('') + (di === -1 ? qbSec : '');
   }
   function groupByToggle() {
     if (!canGroupByTech()) return '';
@@ -884,8 +897,9 @@
     container.querySelectorAll('.req-card').forEach((card) => {
       card.onclick = () => navigate('detail', { requestId: card.dataset.reqId });
     });
-    container.querySelectorAll('details[data-tech-sec]').forEach((d) => {
-      d.addEventListener('toggle', () => { state.closedTech[d.dataset.techSec] = !d.open; });
+    // Only a tap on a section's title is remembered (v70), not sections a search opened.
+    container.querySelectorAll('details[data-tech-sec] > summary').forEach((s) => {
+      s.addEventListener('click', () => { const d = s.parentElement; setTimeout(() => { state.closedTech[d.dataset.techSec] = !d.open; }, 0); });
     });
   }
 
@@ -1303,13 +1317,22 @@
     const categories = state.meta.categories || [];
     const techs = state.meta.technicians || [];
 
+    const role = state.session.role;
+    const canNew = ['Branch Responsible', 'GS Manager', 'Technician', 'Technician Supervisor'].indexOf(role) !== -1;
+    const nFlt = ['branchId', 'status', 'categoryId', 'techId', 'priority', 'paymentStatus', 'dateFrom', 'dateTo'].filter((k) => f[k]).length;
+    // Two jobs on one account: both show first, as on the old home page.
+    const twoJobs = !isBoth() ? '' : `<div class="st-two two-jobs">
+        <button type="button" class="btn btn-primary" data-job="home">🔧 ${esc(I18N.t('maintenanceJob'))}${state.actionRequiredCount ? ` <span class="job-n">${state.actionRequiredCount}</span>` : ''}</button>
+        <button type="button" class="btn btn-outline" data-job="cleaning">🧹 ${esc(I18N.t('cleaningJob'))}${state.cleaningActionCount ? ` <span class="job-n">${state.cleaningActionCount}</span>` : ''}</button>
+      </div>`;
     root.innerHTML = `
-      <div class="card">
-        <div class="form-group">
-          <input id="flt-search" class="form-control" enterkeyhint="search" value="${esc(f.search)}" placeholder="${esc(I18N.t('searchPlaceholder'))}" />
-        </div>
-        ${(() => { const n = ['branchId', 'status', 'categoryId', 'techId', 'priority', 'paymentStatus', 'dateFrom', 'dateTo'].filter((k) => f[k]).length; return `<button type="button" id="btn-toggle-filters" class="btn btn-outline btn-sm">⚙️ ${esc(I18N.lang === 'ar' ? 'فلترة (الفرع، الحالة، الفني، التاريخ…)' : 'Filters (branch, status, technician, date…)')}${n ? ` (${n})` : ''}</button>`; })()}
-        <div class="rv-flt ${state.filtersOpen ? '' : 'hidden'}">
+      ${twoJobs}
+      ${canNew ? `<button id="btn-home-new" type="button" class="btn btn-primary btn-block btn-big-cta rq-new">${esc(I18N.t('newRequestBtn'))}</button>` : ''}
+      <div class="rq-search">
+        <input id="flt-search" class="rq-q" enterkeyhint="search" value="${esc(f.search)}" placeholder="${esc(I18N.lang === 'ar' ? 'ابحث برقم الطلب أو الوصف…' : 'Search by request number or description…')}" />
+        <button type="button" id="btn-toggle-filters" class="rq-flt-btn">⚙️ ${esc(I18N.lang === 'ar' ? 'فلترة' : 'Filter')}${nFlt ? ` (${nFlt})` : ''}</button>
+      </div>
+      <div class="card rq-flt-card rv-flt ${state.filtersOpen ? '' : 'hidden'}">
         <div class="filters-grid" style="margin-top:10px;">
           <select id="flt-branch" class="form-control">
             <option value="">${esc(I18N.t('allBranches'))}</option>
@@ -1342,14 +1365,16 @@
           <button id="btn-apply-filters" class="btn btn-navy btn-sm" type="button">🔍 ${esc(I18N.t('requests'))}</button>
           <button id="btn-clear-filters" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('clearFilters'))}</button>
         </div>
-        </div>
       </div>
       ${groupByToggle()}
-      <div>
+      <div class="rq-list">
         ${(state.requests || []).length ? (state.groupBy === 'tech' && canGroupByTech() ? renderByTech(state.requests) : renderByWho(state.requests)) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
     bindGroupByToggle(root, renderRequestsList);
+    const newBtn = document.getElementById('btn-home-new');
+    if (newBtn) newBtn.onclick = () => navigate('new');
+    root.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => navigate(b.dataset.job); });
     const gbs = root.querySelector('[data-group-by="status"]');
     if (gbs) gbs.textContent = I18N.lang === 'ar' ? 'حسب من عنده الطلب' : 'By who has it';
 
@@ -1362,6 +1387,7 @@
     document.getElementById('flt-search').oninput = (e) => { state.filters.search = e.target.value; };
     document.getElementById('flt-search').onkeydown = (e) => { if (e.key === 'Enter') refreshRequests().then(renderRequestsList); };
     document.getElementById('btn-toggle-filters').onclick = () => { state.filtersOpen = !state.filtersOpen; root.querySelector('.rv-flt').classList.toggle('hidden', !state.filtersOpen); };
+    root.querySelector('.rq-search').onclick = (e) => { if (e.target === e.currentTarget) document.getElementById('flt-search').focus(); };
     syncFilter('flt-branch', 'branchId', true);
     syncFilter('flt-status', 'status', true);
     syncFilter('flt-category', 'categoryId', true);
@@ -2306,6 +2332,11 @@
     }
     if (isCleaner() && !(isBuyer() && state.route === 'store')) state.route = 'cleaning';
     if (state.route === 'cleaning' && !canClean()) state.route = 'home';
+    if (state.route === 'home' && !finHome()) { // v70: the merged page, also when the app opens
+      state.route = 'requests';
+      const h = window.location.hash || '';
+      if (h === '' || h === '#' || h === '#/' || h === '#/home') setHash('#/requests', true);
+    }
     if (state.route === 'new') renderNewRequest();
     else if (state.route === 'detail') renderDetail();
     else if (state.route === 'requests') renderRequestsList();
