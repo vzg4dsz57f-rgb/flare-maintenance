@@ -210,6 +210,27 @@
   function dashCanOpen() { return ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician', 'Technician Supervisor'].indexOf(role()) !== -1; }
   function dashAll() { return role() === 'Finance' ? (ext.dashReqs || []) : (APP.state.requests || []); }
   function paidAmt(r) { return (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0; }
+  // v67: the cost difference box (GS manager and finance). The difference is the actual cost minus the approved price,
+  // the same figure as the price differences table in the report; cancelled and rejected requests are left out.
+  function costDiffOf(r) {
+    const p = r && r.priceDiff;
+    if (!p || p.actualCost === null || p.actualCost === undefined || ['Cancelled', 'Rejected'].includes(r.status)) return 0;
+    const v = Number(p.diff) || 0;
+    return Math.abs(v) > 0.0005 ? v : 0;
+  }
+  const DIFF_T = { ar: { title: 'فرق التكلفة', low: 'أقل من المعتمد', high: 'أعلى من المعتمد', approved: 'المعتمد', actual: 'الفعلية' },
+    en: { title: 'Cost difference', low: 'Below the approved price', high: 'Above the approved price', approved: 'Approved', actual: 'Actual' } };
+  function costDiffBox(S) {
+    if (!S || ['GS Manager', 'Finance'].indexOf(role()) === -1) return '';
+    const T = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
+    const sum = (l) => l.reduce((t, r) => t + Math.abs(costDiffOf(r)), 0);
+    const n = S.diffLow.length + S.diffHigh.length;
+    const tile = (k, label, l, sign) => `<button type="button" class="pay-tile" data-dash="${k}"><span>${esc(label)} · ${l.length}</span><strong>${l.length ? sign : ''}${APP.payMoney(sum(l))}</strong></button>`;
+    return `<div class="card pay-box diff-box">
+        <div class="pay-head"><span>${esc(T.title)} · ${esc(APP.payCountWord(n))}</span></div>
+        <div class="pay-tiles">${tile('diffLow', T.low, S.diffLow, '−')}${tile('diffHigh', T.high, S.diffHigh, '+')}</div>
+      </div>`;
+  }
   function byPayDate(l) { return l.slice().sort((a, b) => String(b.paymentDate || '').localeCompare(String(a.paymentDate || ''))); }
   function kwMonthOf(v) {
     const s = String(v || '');
@@ -231,7 +252,9 @@
       opened: all.filter((r) => kwMonthOf(r.createdAt) === ym),
       closed: all.filter((r) => r.status === 'Closed' && kwMonthOf(r.closedAt) === ym),
       paid: byPayDate(all.filter((r) => r.paymentStatus === 'Paid')),
-      paidMonth: byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate) === ym))
+      paidMonth: byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate) === ym)),
+      diffLow: all.filter((r) => costDiffOf(r) < 0),
+      diffHigh: all.filter((r) => costDiffOf(r) > 0)
     };
     (d.openByBranch || []).forEach((b) => {
       sets['br:' + b.branchId] = all.filter((r) => r.branchId === b.branchId && DASH_ACTIVE.includes(r.status));
@@ -244,6 +267,7 @@
     if (t) return I18N.t(t);
     if (key === 'opened' || key === 'closed') return REP[I18N.lang][key];
     if (key === 'paidMonth') return I18N.t('paidBoxTitle') + ' — ' + MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
+    if (key === 'diffLow' || key === 'diffHigh') { const T = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar']; return T.title + ' — ' + (key === 'diffLow' ? T.low : T.high); }
     const b = (d.openByBranch || []).find((x) => key.slice(3) === x.branchId);
     return b ? nm(b, 'name') : '';
   }
@@ -270,7 +294,17 @@
     if (key === 'pay') list = list.slice().sort((a, b) => Number(b.financeApprovedAmount || 0) - Number(a.financeApprovedAmount || 0));
     // Paid requests (v59): one line each with branch, payment date and amount, newest payment first.
     const paidList = key === 'paid' || key === 'paidMonth';
+    const diffList = key === 'diffLow' || key === 'diffHigh';
+    if (diffList) list = list.slice().sort((a, b) => Math.abs(costDiffOf(b)) - Math.abs(costDiffOf(a)));
+    const DT = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
     const body = !list.length ? `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`
+      : diffList ? `<div class="card pay-box"><div class="pay-head"><span>${esc(APP.payCountWord(list.length))}</span><strong>${key === 'diffLow' ? '−' : '+'}${APP.payMoney(list.reduce((t, r) => t + Math.abs(costDiffOf(r)), 0))} ${esc(I18N.t('kwd'))}</strong></div><div class="pay-list">${list.map((r) => {
+          const cn = r.costNote || {};
+          const note = I18N.lang === 'en' ? cn.finEn : cn.finAr;
+          return `<div class="pay-row" data-req-id="${esc(r.requestId)}" role="button" tabindex="0">
+            <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.requestId)} · ${esc(r.branch ? I18N.localizedName(r.branch) : '')}</div>
+            <div class="muted-sm">${esc(DT.approved)} ${APP.payMoney(r.priceDiff.quotedAmount)} · ${esc(DT.actual)} ${APP.payMoney(r.priceDiff.actualCost)}</div>${note ? `<div class="diff-note">${esc(note)}</div>` : ''}</div>
+            <strong class="pay-amt" style="color:${costDiffOf(r) < 0 ? 'var(--success)' : 'var(--danger)'};">${costDiffOf(r) < 0 ? '−' : '+'}${APP.payMoney(Math.abs(costDiffOf(r)))}</strong></div>`; }).join('')}</div></div>`
       : paidList ? `<div class="card pay-box"><div class="pay-head"><span>${esc(APP.payCountWord(list.length))}</span><strong>${APP.payMoney(list.reduce((t, r) => t + paidAmt(r), 0))} ${esc(I18N.t('kwd'))}</strong></div><div class="pay-list">${list.map((r) => `<div class="pay-row" data-req-id="${esc(r.requestId)}" role="button" tabindex="0">
             <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.requestId)} · ${esc(r.branch ? I18N.localizedName(r.branch) : '')} · ${esc(String(r.paymentDate || '').substring(0, 10))}</div></div>
             <strong class="pay-amt">${APP.payMoney(paidAmt(r))}</strong></div>`).join('')}</div></div>`
@@ -310,6 +344,7 @@
         <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
       </div>
       ${payBox}
+      ${costDiffBox(S)}
       <div class="kpi-grid">
         <div class="kpi-box"${tap('open')}><div class="kpi-val">${k.open}</div><div class="kpi-lbl">${esc(I18N.t('kpiOpen'))}</div></div>
         <div class="kpi-box"${tap('overdue')}><div class="kpi-val" style="color:var(--danger);">${k.overdue}</div><div class="kpi-lbl">${esc(I18N.t('kpiOverdue'))}</div></div>
