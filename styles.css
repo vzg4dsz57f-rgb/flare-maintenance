@@ -1041,3 +1041,17 @@ input.form-control, select.form-control, textarea.form-control {
 
 /* v67: cost difference box */
 .diff-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; white-space: normal; line-height: 1.5; }
+
+.rv-meta { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; }
+.rv-next { border: 2px solid var(--primary); }
+.rv-more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--text-muted); padding: 8px 0; }
+
+.who-sec > .tech-sec-h { font-size: 15px; }
+.who-sec.who-me { border: 2px solid var(--primary); background: #fff7f0; }
+.who-sec.who-me > .tech-sec-h .req-group-n { background: var(--primary); color: #fff; }
+.who-sec.who-done { background: var(--surface-alt, #f1f5f9); }
+.who-sec.who-done > .tech-sec-h { color: var(--text-muted, #64748b); }
+.who-sec > .tech-sec-h::after { content: '◀'; font-size: 11px; color: var(--text-muted, #64748b); margin-inline-start: 8px; }
+.who-sec[open] > .tech-sec-h::after { content: '▼'; }
+.who-sec > .tech-sec-h { justify-content: flex-start; gap: 8px; }
+.who-sec > .tech-sec-h .req-group-n { margin-inline-start: auto; }

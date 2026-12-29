@@ -777,6 +777,55 @@
     if (state.groupBy === 'tech' && canGroupByTech()) return renderByTech(list);
     return renderGroupedRequests(list);
   }
+
+  // v68: the Requests page groups by who the request is waiting on. What needs me comes first and is open;
+  // each section opens on a tap; finished ones stay closed. Inside a section the late ones come first, oldest first.
+  const WHO = [
+    { key: 'me', icon: '✋', ar: 'بحاجة إلى إجراء منك', en: 'Needs your action' },
+    { key: 'gs', icon: '🗂', ar: 'عند الخدمات العامة', en: 'With General Services' },
+    { key: 'tech', icon: '🔧', ar: 'مع الفنيين', en: 'With the technicians' },
+    { key: 'owner', icon: '👔', ar: 'بانتظار موافقة صاحب الشركة', en: 'Waiting for the owner' },
+    { key: 'branch', icon: '🏢', ar: 'بانتظار تأكيد الفرع', en: 'Waiting for the branch to confirm' },
+    { key: 'pay', icon: '💵', ar: 'منتهية - بانتظار الدفع', en: 'Finished, waiting for payment' },
+    { key: 'hold', icon: '⏸️', ar: 'معلّقة', en: 'On hold' },
+    { key: 'done', icon: '✔️', ar: 'منتهية', en: 'Finished' }
+  ];
+  function whoKey(r) {
+    const st = r.status;
+    if (['Cancelled', 'Rejected'].includes(st)) return 'done';
+    if (r.needsMyAction) return 'me';
+    if (r.priceDiff && r.priceDiff.status === 'Pending') return 'owner';
+    if (['New', 'Under Review', 'Quotation Submitted', 'GS Review'].includes(st)) return 'gs';
+    if (['Assigned', 'Inspection', 'In Progress'].includes(st)) return 'tech';
+    if (st === 'Owner Approval') return 'owner';
+    if (st === 'Completed') return 'branch';
+    if (st === 'On Hold') return 'hold';
+    if (['Confirmed', 'Closed'].includes(st)) return r.paymentStatus === 'Pending' ? 'pay' : 'done';
+    return 'tech';
+  }
+  function whoSections(list) {
+    const by = {};
+    (list || []).forEach((r, i) => { const k = whoKey(r); (by[k] = by[k] || []).push({ r, i }); });
+    const t = (r) => { const d = Date.parse(r.createdAt); return isNaN(d) ? 0 : d; };
+    return WHO.filter((w) => by[w.key]).map((w) => ({
+      w,
+      items: by[w.key].sort((a, b) => ((b.r.isOverdue ? 1 : 0) - (a.r.isOverdue ? 1 : 0)) ||
+        (a.r.isOverdue && b.r.isOverdue ? t(a.r) - t(b.r) : 0) || (a.i - b.i)).map((x) => x.r)
+    }));
+  }
+  function renderByWho(list) {
+    const secs = whoSections(list);
+    const f = state.filters || {};
+    const searching = !!String(f.search || '').trim();
+    return secs.map((s, idx) => {
+      const id = 'who:' + s.w.key;
+      const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done'));
+      return `<details class="tech-sec who-sec who-${s.w.key}" data-tech-sec="${id}" ${open ? 'open' : ''}>
+        <summary class="tech-sec-h"><span>${s.w.icon} ${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
+        ${s.items.map(renderRequestCard).join('')}
+      </details>`;
+    }).join('');
+  }
   function groupByToggle() {
     if (!canGroupByTech()) return '';
     return `<div class="group-by-row">
@@ -1257,9 +1306,11 @@
     root.innerHTML = `
       <div class="card">
         <div class="form-group">
-          <input id="flt-search" class="form-control" value="${esc(f.search)}" placeholder="${esc(I18N.t('searchPlaceholder'))}" />
+          <input id="flt-search" class="form-control" enterkeyhint="search" value="${esc(f.search)}" placeholder="${esc(I18N.t('searchPlaceholder'))}" />
         </div>
-        <div class="filters-grid">
+        ${(() => { const n = ['branchId', 'status', 'categoryId', 'techId', 'priority', 'paymentStatus', 'dateFrom', 'dateTo'].filter((k) => f[k]).length; return `<button type="button" id="btn-toggle-filters" class="btn btn-outline btn-sm">⚙️ ${esc(I18N.lang === 'ar' ? 'فلترة (الفرع، الحالة، الفني، التاريخ…)' : 'Filters (branch, status, technician, date…)')}${n ? ` (${n})` : ''}</button>`; })()}
+        <div class="rv-flt ${state.filtersOpen ? '' : 'hidden'}">
+        <div class="filters-grid" style="margin-top:10px;">
           <select id="flt-branch" class="form-control">
             <option value="">${esc(I18N.t('allBranches'))}</option>
             ${branches.map((b) => `<option value="${esc(b.branchId)}" ${f.branchId === b.branchId ? 'selected' : ''}>${esc(I18N.localizedName(b))}</option>`).join('')}
@@ -1291,13 +1342,16 @@
           <button id="btn-apply-filters" class="btn btn-navy btn-sm" type="button">🔍 ${esc(I18N.t('requests'))}</button>
           <button id="btn-clear-filters" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('clearFilters'))}</button>
         </div>
+        </div>
       </div>
       ${groupByToggle()}
       <div>
-        ${(state.requests || []).length ? renderRequestList(state.requests) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${(state.requests || []).length ? (state.groupBy === 'tech' && canGroupByTech() ? renderByTech(state.requests) : renderByWho(state.requests)) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
     bindGroupByToggle(root, renderRequestsList);
+    const gbs = root.querySelector('[data-group-by="status"]');
+    if (gbs) gbs.textContent = I18N.lang === 'ar' ? 'حسب من عنده الطلب' : 'By who has it';
 
     const syncFilter = (id, key, autoRefresh) => {
       document.getElementById(id).onchange = (e) => {
@@ -1306,6 +1360,8 @@
       };
     };
     document.getElementById('flt-search').oninput = (e) => { state.filters.search = e.target.value; };
+    document.getElementById('flt-search').onkeydown = (e) => { if (e.key === 'Enter') refreshRequests().then(renderRequestsList); };
+    document.getElementById('btn-toggle-filters').onclick = () => { state.filtersOpen = !state.filtersOpen; root.querySelector('.rv-flt').classList.toggle('hidden', !state.filtersOpen); };
     syncFilter('flt-branch', 'branchId', true);
     syncFilter('flt-status', 'status', true);
     syncFilter('flt-category', 'categoryId', true);
@@ -1345,6 +1401,57 @@
     }
   }
 
+
+  // v68: history titles and system notes in the reader's language; typed notes stay as written.
+  const RV_ACT = {
+    ar: { CREATED: 'فُتح الطلب', QUOTATION_ADDED: 'عرض سعر جديد', QUOTATION_EDITED: 'تعديل عرض سعر', INVOICE_ADDED: 'صورة الفاتورة', PAYMENT_LOGGED: 'تسجيل الدفع', ACTUAL_COST_RECORDED: 'التكلفة الفعلية', MORE_QUOTES_REQUESTED: 'طلب عروض إضافية', PRICE_DIFF_REPORTED: 'فرق سعر', PRICE_DIFF_DECISION: 'قرار فرق السعر', REQUEST_EDITED: 'تعديل الطلب', PARTS_REQUESTED: 'طلب قطعة غيار', PARTS_APPROVED: 'اعتماد قطعة غيار', PARTS_RECEIVED: 'استلام قطعة غيار', PARTS_CANCELLED: 'إلغاء قطعة غيار', QUOTE_RESUBMITTED: 'إعادة إرسال العرض', ROLLBACK: 'إرجاع لمرحلة سابقة', ASSIGNED: 'تكليف', OWNER_DECISION: 'قرار صاحب الشركة', AUTO_CONFIRMED: 'تأكيد تلقائي', CHEF_REPAIR: 'إصلاح الشيف', CHEF_CLOSED: 'أقفله الشيف', WALLET_PAID: 'دفع من المحفظة' },
+    en: { CREATED: 'Request opened', QUOTATION_ADDED: 'New quote', QUOTATION_EDITED: 'Quote edited', INVOICE_ADDED: 'Invoice photo', PAYMENT_LOGGED: 'Payment logged', ACTUAL_COST_RECORDED: 'Actual cost', MORE_QUOTES_REQUESTED: 'More quotes requested', PRICE_DIFF_REPORTED: 'Price difference', PRICE_DIFF_DECISION: 'Price difference decision', REQUEST_EDITED: 'Request edited', PARTS_REQUESTED: 'Spare part requested', PARTS_APPROVED: 'Spare part approved', PARTS_RECEIVED: 'Spare part received', PARTS_CANCELLED: 'Spare part cancelled', QUOTE_RESUBMITTED: 'Quote sent back for approval', ROLLBACK: 'Moved back', ASSIGNED: 'Assigned', OWNER_DECISION: 'Owner decision', AUTO_CONFIRMED: 'Confirmed automatically', CHEF_REPAIR: 'Chef repair', CHEF_CLOSED: 'Closed by the chef', WALLET_PAID: 'Paid from wallet' }
+  };
+  function rvEventTitle(ev) {
+    const st = (s) => I18N.tMap('statuses', s);
+    const acts = RV_ACT[I18N.lang === 'ar' ? 'ar' : 'en'];
+    const a = ['STATUS_CHANGE', 'CREATED', 'ASSIGNED'].includes(ev.actionType) ? '' : acts[ev.actionType];
+    if (ev.fromStatus && ev.toStatus && ev.fromStatus !== ev.toStatus) return (a ? a + ': ' : '') + st(ev.toStatus);
+    return acts[ev.actionType] || st(ev.toStatus) || ev.actionType;
+  }
+  function rvNote(n) {
+    n = String(n || '').trim();
+    if (!n) return '';
+    const ar = I18N.lang === 'ar';
+    const cut = n.indexOf(' / ');
+    if (cut > 0 && /[\u0600-\u06FF]/.test(n.slice(cut + 3)) && !/[\u0600-\u06FF]/.test(n.slice(0, cut))) {
+      // a note the server writes in both languages, "English / Arabic"
+      if (ar) return n.slice(cut + 3);
+      const dash = n.slice(cut + 3).match(/ — (.*)$/);
+      return n.slice(0, cut) + (dash ? ' — ' + dash[1] : '');
+    }
+    if (!ar) return n;
+    const R = [
+      [/^Recommended: (.+) \(([\d.]+) KWD\)$/, 'رُشّح: $1 ($2 د.ك)'],
+      [/^Assigned (\d+) technician\(s\)$/, 'تكليف $1 فني'],
+      [/^Inspection started$/, 'بدأت المعاينة'],
+      [/^Approved \(([\d.]+) KWD\)\.?\s*(.*)$/, 'موافقة ($1 د.ك) $2'],
+      [/^Approved$/, 'موافقة'],
+      [/^Rejected: (.*)$/, 'رفض: $1'],
+      [/^Revision Requested: (.*)$/, 'طلب تعديل: $1'],
+      [/^Rejected quotation \((.+)\): (.*)$/, 'رُفض عرض $1: $2'],
+      [/^(.+) — ([\d.]+) KWD$/, '$1 — $2 د.ك'],
+      [/^Payment logged: ([\d.]+) KWD on (.+)$/, 'دُفع $1 د.ك بتاريخ $2'],
+      [/^Automatically closed after auto-confirmation\.?$/, 'أُغلق تلقائياً بعد التأكيد'],
+      [/^Auto-confirmed after (\d+) days without branch action\.?$/, 'تأكيد تلقائي بعد $1 أيام دون رد الفرع'],
+      [/^Internal repair \(no purchase required\)$/, 'إصلاح داخلي بدون تكلفة'],
+      [/^Work completed with after photo\(s\)$/, 'انتهى العمل مع صورة بعد الإصلاح'],
+      [/^Sent to GS Review$/, 'أُرسل لمراجعة الخدمات العامة'],
+      [/^Branch confirmed completion$/, 'أكّد الفرع انتهاء العمل'],
+      [/^Request closed$/, 'أُغلق الطلب'],
+      [/^Resumed from On Hold$/, 'استُؤنف بعد التعليق'],
+      [/^Note saved$/, 'حُفظت الملاحظة'],
+      [/^New quote$/, 'عرض سعر جديد'],
+    ];
+    for (const [re, to] of R) if (re.test(n)) return n.replace(re, to);
+    return n;
+  }
+
   function renderDetail() {
     const root = document.getElementById('app-root');
     if (!state.currentDetail) {
@@ -1380,8 +1487,11 @@
     if ((isGS || isSup) && ['New', 'Under Review', 'Assigned'].includes(req.status)) {
       actions.push(`<button class="btn btn-primary" data-act="assignTechs">${esc(I18N.t('assignTechsBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection'].includes(req.status)) {
+    const payLocked = req.ownerDecision === 'Approved' || ['Pending', 'Paid'].includes(req.paymentStatus); // v68
+    if ((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection'].includes(req.status) && !payLocked) {
       actions.push(`<button class="btn btn-success" data-act="internalRepair">${esc(I18N.t('internalRepairBtn'))}</button>`);
+    }
+    if ((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection'].includes(req.status)) {
       actions.push(`<button class="btn btn-outline" data-act="saveInspection">${esc(I18N.t('saveInspectionBtn'))}</button>`);
     }
     if ((((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection', 'Quotation Submitted'].includes(req.status)) || ((isGS || isAssignedTech) && ['New', 'Under Review'].includes(req.status))) && quotes.length < 5) {
@@ -1459,6 +1569,14 @@
       actions.push(`<button class="btn btn-danger" data-act="deletePermanent">🗑 ${esc(I18N.t('delThisBtn'))}</button>`);
     }
 
+    // v68: the next step first; rarely used buttons folded under "more options"
+    const RV = I18N.lang === 'ar'
+      ? { next: 'الخطوة التالية', more: 'خيارات أخرى', inStage: 'في هذه المرحلة', late: 'متأخر', photos: 'صور العطل' }
+      : { next: 'Next step', more: 'More options', inStage: 'in this stage', late: 'Late', photos: 'Photos of the problem' };
+    const RARE = ['hold', 'rollback', 'cancel', 'reject', 'deletePermanent', 'editRequest', 'requestMoreQuotes', 'saveInspection'];
+    const actOf = (h) => (h.match(/data-act="([a-zA-Z]+)"/) || [])[1];
+    const mainActs = actions.filter((h) => !RARE.includes(actOf(h)));
+    const moreActs = actions.filter((h) => RARE.includes(actOf(h)));
     root.innerHTML = `
       <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
         <button id="btn-back-list" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button>
@@ -1477,33 +1595,20 @@
         ${req.holdOrCancelReason ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(req.holdOrCancelReason)}</div>` : ''}
         <p style="font-size:15px;font-weight:600;margin:10px 0;">${esc(req.description)}</p>
 
-        <div class="kv-grid">
-          <div class="kv-item">
-            <div class="kv-label">${esc(I18N.t('branch'))}</div>
-            <div class="kv-value">${esc(I18N.localizedName(req.branch))}</div>
-            ${req.branch && req.branch.mapsUrl ? `<a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;">📍 ${esc(I18N.t('mapsLink'))}</a>` : ''}
-          </div>
-          <div class="kv-item">
-            <div class="kv-label">${esc(I18N.t('category'))}</div>
-            <div class="kv-value">${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
-          </div>
-          <div class="kv-item">
-            <div class="kv-label">${esc(I18N.t('openedBy'))}</div>
-            <div class="kv-value">${esc(getOpenedByLabel(req))}</div>
-          </div>
-          <div class="kv-item">
-            <div class="kv-label">${esc(I18N.t('assignedTechs'))}</div>
-            <div class="kv-value">${esc(techsText)}</div>
-          </div>
-          <div class="kv-item">
-            <div class="kv-label">${esc(I18N.t('stageDuration'))}</div>
-            <div class="kv-value">${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${req.isOverdue ? `· <span style="color:var(--danger)">${esc(I18N.t('overdueBadge'))}</span>` : ''}</div>
-          </div>
-        </div>
+        <div class="rv-meta">📍 ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
+        <div class="rv-meta">👤 ${esc(getOpenedByLabel(req))} · 🔧 ${esc(techsText)}</div>
+        <div class="rv-meta">⏱ ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
       </div>
 
+      ${(mainActs.length || moreActs.length) ? `
+        <div class="card rv-next">
+          ${mainActs.length ? `<h3 class="card-title">${esc(RV.next)}</h3><div style="display:flex;flex-direction:column;gap:8px;">${mainActs.join('')}</div>` : ''}
+          ${moreActs.length ? `<details class="rv-more"><summary>${esc(RV.more)} (${moreActs.length})</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">${moreActs.join('')}</div></details>` : ''}
+        </div>
+      ` : ''}
+
       <div class="card">
-        <h3 class="card-title">${esc(I18N.t('beforePhotos'))}</h3>
+        <h3 class="card-title">${esc(RV.photos)}</h3>
         <div class="photo-grid">
           ${(req.beforePhotos || []).map((p) => `
             <div class="photo-thumb-wrap">
@@ -1615,28 +1720,20 @@
 
       <div id="parts-slot"></div>
 
-      ${actions.length > 0 ? `
-        <div class="card">
-          <h3 class="card-title">${esc(I18N.t('actionsTitle'))}</h3>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${actions.join('')}
-          </div>
-        </div>
-      ` : ''}
 
       <div class="card">
         <h3 class="card-title">${esc(I18N.t('timelineTitle'))}</h3>
         <div class="timeline-list">
-          ${timeline.map((ev) => {
+          ${timeline.filter((ev) => ev.actionType !== 'REMINDER_SENT').map((ev) => {
             const actorName = I18N.lang === 'ar' ? (ev.actorNameAr || ev.actorNameEn) : (ev.actorNameEn || ev.actorNameAr);
             const title = ev.actorRole === 'Accountant' ? ` (${I18N.tMap('roles', 'Accountant')})` : '';
             return `
               <div class="timeline-item">
                 <div style="font-weight:700;font-size:13.5px;">
-                  ${esc(actorName + title)} · <span style="color:var(--primary);">${esc(ev.fromStatus ? `${ev.fromStatus} → ${ev.toStatus}` : ev.toStatus)}</span>
+                  ${esc(actorName + title)} · <span style="color:var(--primary);">${esc(rvEventTitle(ev))}</span>
                 </div>
                 <div style="font-size:12px;color:var(--text-muted);">${esc(formatDateShort(ev.timestamp))}${ev.durationInPrevStageHours ? ` · ${ev.durationInPrevStageHours} ${esc(I18N.t('hoursUnit'))}` : ''}</div>
-                ${ev.note ? `<div style="font-size:13px;margin-top:3px;">${esc(ev.note)}</div>` : ''}
+                ${rvNote(ev.note) ? `<div style="font-size:13px;margin-top:3px;">${esc(rvNote(ev.note))}</div>` : ''}
               </div>
             `;
           }).join('')}
