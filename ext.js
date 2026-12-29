@@ -403,7 +403,7 @@
   function day(v) { return String(v || '').substring(0, 10); }
   function stepLabel(st, T) {
     if (st.actionType === 'OWNER_DECISION') {
-      const d = /^Approved/.test(st.note) ? 'Approved' : (/^Revision/.test(st.note) ? 'Revision Requested' : 'Rejected');
+      const d = /^(Approved|موافقة)/.test(st.note || '') ? 'Approved' : (/^(Revision|طلب تعديل)/.test(st.note || '') ? 'Revision Requested' : 'Rejected');
       return `${T.decision}: ${T.decisions[d]}`;
     }
     if (T.actions[st.actionType]) return T.actions[st.actionType];
@@ -1080,20 +1080,87 @@
   }
   function needsTr(s, lang) { return lang === 'ar' ? /[A-Za-z]{2,}/.test(s) : /[\u0600-\u06FF]/.test(s); }
   const TR_FIELDS = ['description', 'equipment', 'vendorName', 'ownerNote', 'itemsSummary', 'rejectionReason', 'reason', 'note', 'label'];
+  // v62: names stay names, system words stay apart from typed text, and hand-checked translations kept on the server come first.
+  const trRe = (l) => l.map(([p, r]) => [new RegExp(p, 'g'), r]);
+  const TR_PRE = { en: trRe([["(?<![\\u0600-\\u06FF])(ال)?لكر(?![\\u0600-\\u06FF])", "اللوكر"], ["نيلون", "نيون"], ["برفايل", "بروفايل"], ["الكروس فت", "الكروسفت"]]), ar: trRe([["\\bTails\\b", "Tiles"], ["\\bSteem\\b", "Steam"]]) };
+  const TR_POST = { en: trRe([["\\blacquer\\b", "locker"], ["\\bLacquer\\b", "Locker"], ["\\b[Mm]acro (logo|menu|acrylic)", "Macro $1"], ["\\b[Ll]ate?x? pull[- ]down\\b", "lat pull-down"], ["\\bcross[- ]?(pitched|section|fit)\\b", "CrossFit"], ["\\bPravel\\b", "profile"], ["\\b[Rr]ocket\\b", "grinder"], ["\\bparchment\\b", "rack"], ["\\b[Nn]ylon (light|sign|ad)", "neon $1"]]), ar: trRe([["مصراع الكاميرا", "الشتر"], ["مصراع", "شتر"], ["سحب متأخر", "Lat Pull Down"], ["آلة صيد الذباب الصدري", "جهاز Chest Fly"], ["صيد الذباب", "Chest Fly"]]) };
+  const TR_WORDS_AR = { Other: 'أخرى', Vendor: 'المورد', Amount: 'المبلغ', Items: 'البنود', Phone: 'الهاتف', Attachment: 'المرفق', Warranty: 'الضمان', Description: 'الوصف' };
+  const TR_HEAD = {
+    en: /^(Rejected: |Revision Requested: |Approved \([\d.]+ KWD\)\.? ?|Rejected quotation \([^)]*\): |More quotations requested — |Actual cost [^—]+ — |Description \(was: )([\s\S]*?)(\)?)$/,
+    ar: /^(رفض: |طلب تعديل: |موافقة \([\d.]+ د\.ك\)\.? ?|عرض سعر مرفوض \([^)]*\): |مطلوب عروض أسعار إضافية — |تمت إضافة صورة الفاتورة — |التكلفة الفعلية [^—]+ — |الوصف \(كان: )([\s\S]*?)(\)?)$/
+  };
+  const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /** Pieces of one text: { t } is final, { n } is a name, { m } may need the machine. */
+  function trPieces(s, lang, nameRe, names) {
+    if (names.has(s.trim())) return [{ n: s.trim() }];
+    if (lang === 'ar' && /^ST-\d{4}-\d{4}( — |$)/.test(s)) return [{ t: s }];
+    const head = s.match(TR_HEAD[lang]);
+    if (head && head[2]) {
+      const tail = /\((was|كان): $/.test(head[1]) ? head[3] : '';
+      const body = tail ? head[2] : head[2] + head[3];
+      return [{ t: head[1] }].concat(trPieces(body, lang, nameRe, names), tail ? [{ t: tail }] : []);
+    }
+    const out = [];
+    const plain = (seg) => {
+      seg.split(/( — )/).forEach((part) => {
+        if (!part) return;
+        let g = part;
+        if (lang === 'ar') g = g.replace(/\b(Other|Vendor|Amount|Items|Phone|Attachment|Warranty|Description)\b/g, (w) => TR_WORDS_AR[w]);
+        if (!needsTr(g, lang)) { out.push({ t: g }); return; }
+        const lead = (part.match(/^\s*/) || [''])[0];
+        const trail = (part.match(/\s*$/) || [''])[0];
+        if (lead) out.push({ t: lead });
+        out.push({ m: part.trim() });
+        if (trail) out.push({ t: trail });
+      });
+    };
+    let last = 0;
+    if (nameRe) {
+      nameRe.lastIndex = 0;
+      let m;
+      while ((m = nameRe.exec(s))) {
+        const at = m.index + m[1].length;
+        plain(s.slice(last, at));
+        out.push({ n: m[2] });
+        last = at + m[2].length;
+        if (m[0].length === 0) nameRe.lastIndex++;
+      }
+    }
+    plain(s.slice(last));
+    return out;
+  }
+  function trPre(x, lang) { TR_PRE[lang].forEach(([re, to]) => { x = x.replace(re, to); }); return x; }
+  function trPost(x, lang) { TR_POST[lang].forEach(([re, to]) => { x = x.replace(re, to); }); return x; }
   /** A copy of the report (or of the payment rows) with every typed text in the picked language. */
   async function translateForExport(obj, lang) {
     const copy = JSON.parse(JSON.stringify(obj));
     const slots = [];
+    const names = new Set();
     (function walk(o) {
       if (Array.isArray(o)) { o.forEach(walk); return; }
       if (!o || typeof o !== 'object') return;
       Object.keys(o).forEach((k) => {
         const v = o[k];
-        if (typeof v === 'string') { if (TR_FIELDS.indexOf(k) !== -1 && v.trim()) { o[k] = trLocal(v, lang); slots.push([o, k]); } }
-        else if (v && typeof v === 'object') walk(v);
+        if (typeof v === 'string') {
+          if (k === 'vendorName' && v.trim()) names.add(v.trim());
+          if (TR_FIELDS.indexOf(k) !== -1 && v.trim()) { o[k] = trLocal(v, lang); slots.push([o, k]); }
+        } else if (v && typeof v === 'object') walk(v);
       });
     })(copy);
-    const want = [...new Set(slots.map(([o, k]) => o[k]).filter((v) => needsTr(v, lang)))];
+    const nm = [...names].sort((a, b) => b.length - a.length).map(escRe).join('|');
+    const nameRe = nm ? new RegExp(`(^|: |\\(|→ )(${nm})(?=$| — | \\(|\\)| →| -)`, 'g') : null;
+    const pieced = slots.map(([o, k]) => trPieces(o[k], lang, nameRe, names));
+    // 1) the hand-checked list on the server (whole texts, parts and names)
+    let fixed = {};
+    let nameMap = {};
+    const ask = [...new Set(slots.map(([o, k]) => o[k]).concat(...pieced.map((ps) => ps.filter((p) => p.m).map((p) => p.m))))];
+    try {
+      const fx = await API.call('translateFixed', { target: lang, texts: ask, names: [...names] });
+      fixed = (fx && fx.fixed) || {};
+      nameMap = (fx && fx.names) || {};
+    } catch (e) { /* older server: machine only */ }
+    // 2) the machine for the rest
+    const want = [...new Set([].concat(...slots.map(([o, k], i) => (fixed[o[k]] !== undefined ? [] : pieced[i].filter((p) => p.m && fixed[p.m] === undefined).map((p) => trPre(p.m, lang))))))];
     const map = {};
     let failed = 0;
     for (let i = 0; i < want.length; i += 300) {
@@ -1104,7 +1171,16 @@
         failed += Number((res && res.failed) || 0);
       } catch (e) { failed += part.length; }
     }
-    slots.forEach(([o, k]) => { if (map[o[k]]) o[k] = map[o[k]]; });
+    slots.forEach(([o, k], i) => {
+      if (fixed[o[k]] !== undefined) { o[k] = fixed[o[k]]; return; }
+      o[k] = pieced[i].map((p) => {
+        if (p.n !== undefined) return lang === 'en' && nameMap[p.n] ? nameMap[p.n] : p.n;
+        if (p.m === undefined) return p.t;
+        if (fixed[p.m] !== undefined) return fixed[p.m];
+        const src = trPre(p.m, lang);
+        return map[src] ? trPost(map[src], lang) : p.m;
+      }).join('');
+    });
     return { data: copy, failed };
   }
   function kwDayOf(v) {
