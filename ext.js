@@ -209,7 +209,7 @@
   const DASH_ACTIVE = ['New', 'Under Review', 'Assigned', 'Inspection', 'Quotation Submitted', 'GS Review', 'Owner Approval', 'In Progress', 'Completed', 'On Hold'];
   function dashCanOpen() { return ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician', 'Technician Supervisor'].indexOf(role()) !== -1; }
   function dashAll() { return role() === 'Finance' ? (ext.dashReqs || []) : (APP.state.requests || []); }
-  function paidAmt(r) { return r.ownerDecision === 'Approved' && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0; }
+  function paidAmt(r) { return (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0; }
   function byPayDate(l) { return l.slice().sort((a, b) => String(b.paymentDate || '').localeCompare(String(a.paymentDate || ''))); }
   function kwMonthOf(v) {
     const s = String(v || '');
@@ -227,7 +227,7 @@
       owner: all.filter((r) => r.status === 'Owner Approval'),
       confirm: all.filter((r) => r.status === 'Completed'),
       unassigned: all.filter((r) => r.status === 'New' || r.status === 'Under Review'),
-      pay: all.filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status)),
+      pay: all.filter((r) => r.paymentStatus === 'Pending' && (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status)),
       opened: all.filter((r) => kwMonthOf(r.createdAt) === ym),
       closed: all.filter((r) => r.status === 'Closed' && kwMonthOf(r.closedAt) === ym),
       paid: byPayDate(all.filter((r) => r.paymentStatus === 'Paid')),
@@ -1204,7 +1204,7 @@
     };
     let list = dashAll().filter((r) => !p.branchId || r.branchId === p.branchId);
     if (kind === 'paid') list = byPayDate(list.filter((r) => r.paymentStatus === 'Paid' && inPeriod(r.paymentDate)));
-    else list = list.filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status))
+    else list = list.filter((r) => r.paymentStatus === 'Pending' && (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status))
       .sort((a, b) => String(a.ownerDecisionAt || '').localeCompare(String(b.ownerDecisionAt || '')));
     const today = kwDayOf(new Date().toISOString());
     return list.map((r) => {
@@ -1214,7 +1214,7 @@
         branch: r.branch ? nm(r.branch, 'name', lang) : '',
         description: r.description || '',
         category: r.category ? nm(r.category, 'name', lang) : '',
-        tech: (r.assignedTechs || []).map((t) => nm(t, 'name', lang)).join(lang === 'ar' ? '، ' : ', '),
+        tech: r.chefPath && r.chefTechName ? r.chefTechName : (r.assignedTechs || []).map((t) => nm(t, 'name', lang)).join(lang === 'ar' ? '، ' : ', '),
         status: T.statuses[r.status] || r.status,
         amount: kind === 'paid' ? paidAmt(r) : (r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0),
         approvedOn: ok,

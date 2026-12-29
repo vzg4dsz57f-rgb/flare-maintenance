@@ -913,7 +913,7 @@
   function renderPayBox(all, tappable) {
     if (!canSeePayBox()) return '';
     const amt = (r) => (r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0);
-    const pend = (all || []).filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status));
+    const pend = (all || []).filter((r) => r.paymentStatus === 'Pending' && (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status));
     if (!pend.length) return '';
     const done = pend.filter((r) => ['Closed', 'Completed', 'Confirmed'].includes(r.status));
     const run = pend.filter((r) => done.indexOf(r) === -1);
@@ -935,7 +935,7 @@
     if (!canSeePayBox()) return '';
     const paid = (all || []).filter((r) => r.paymentStatus === 'Paid');
     if (!paid.length) return '';
-    const amt = (r) => (r.ownerDecision === 'Approved' && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0);
+    const amt = (r) => ((r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0);
     return `<div class="card pay-box paid-box">
         <div class="pay-head"${tappable ? ' data-dash="paid" role="button" tabindex="0"' : ''}><span>${esc(I18N.t('paidBoxTitle'))} · ${esc(payCountWord(paid.length))}</span><strong>${payMoney(paid.reduce((s, r) => s + amt(r), 0))} ${esc(I18N.t('kwd'))}</strong></div>
       </div>`;
@@ -1152,6 +1152,8 @@
           </div>
         </div>
 
+        ${state.session.role === 'Branch Responsible' && draft.branchId === 'BR-07' && draft.categoryId && draft.categoryId !== 'CAT-CIVIL' ? `<div class="alert alert-info" style="font-size:13px;">🧑‍🍳 ${esc(I18N.t('chefPathHint'))}</div>` : ''}
+
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('description'))}</label>
           <textarea id="nr-desc" class="form-control">${esc(draft.description)}</textarea>
@@ -1358,7 +1360,8 @@
     // Finance acts only on requests the owner approved or that have a payment (v59: finance can read the rest from the dashboard).
     const isFinance = role === 'Finance' && (req.ownerDecision === 'Approved' || ['Pending', 'Paid'].includes(req.paymentStatus));
 
-    const techsText = (req.assignedTechs && req.assignedTechs.length)
+    const isChef = !!req.chefPath; // v63: the chef repairs and closes kitchen requests himself
+    const techsText = isChef ? (req.chefTechName || I18N.t('chefTechPending')) : (req.assignedTechs && req.assignedTechs.length)
       ? req.assignedTechs.map((t) => getUserDisplayName(t)).join(', ')
       : I18N.t('notAssigned');
 
@@ -1400,19 +1403,22 @@
     if ((isAssignedTech || isGS) && req.ownerDecision === 'Approved' && !pdPending && !['Cancelled', 'Rejected'].includes(req.status)) {
       actions.push(`<button class="btn ${req.status === 'In Progress' ? 'btn-navy' : 'btn-outline'}" data-act="actualCost">${esc(I18N.t('actualCostBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS || isSup) && req.status === 'In Progress' && !pdPending) {
+    if (isChef && (isBranchResp || isGS) && req.status === 'In Progress') {
+      actions.push(`<button class="btn btn-success btn-big-cta" data-act="chefClose">${esc(I18N.t('chefCloseBtn'))}</button>`);
+    }
+    if (!isChef && (isAssignedTech || isGS || isSup) && req.status === 'In Progress' && !pdPending) {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="completeWork">${esc(I18N.t('completeWorkBtn'))}</button>`);
     }
     if ((isBranchResp || isGS) && req.status === 'Completed') {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="confirmWork">${esc(I18N.t('confirmCompletionBtn'))}</button>`);
     }
-    if (isFinance && req.ownerDecision === 'Approved' && req.paymentStatus === 'Pending' && !pdPending) {
+    if (isFinance && (req.ownerDecision === 'Approved' || (isChef && req.closedAt)) && req.paymentStatus === 'Pending' && !pdPending) {
       actions.push(`<button class="btn btn-primary btn-big-cta" data-act="logPayment">${esc(I18N.t('logPaymentBtn'))}</button>`);
     }
     const workDone = ['Completed', 'Confirmed', 'Closed'].includes(req.status);
     const invoiceMissing = req.ownerDecision === 'Approved' && workDone && !req.invoiceUrl;
     if ((isAssignedTech || isGS || isFinance) && !['Cancelled', 'Rejected'].includes(req.status) &&
-        (req.ownerDecision === 'Approved' || workDone || req.status === 'In Progress' || req.invoiceUrl)) {
+        (req.ownerDecision === 'Approved' || workDone || (req.status === 'In Progress' && !isChef) || req.invoiceUrl)) {
       actions.push(`<button class="btn ${invoiceMissing ? 'btn-warning btn-big-cta' : 'btn-outline'}" data-act="addInvoice">${esc(I18N.t(req.invoiceUrl ? 'changeInvoiceBtn' : 'addInvoiceBtn'))}</button>`);
     }
     if (isGS && req.status === 'On Hold') {
@@ -1502,6 +1508,7 @@
           `).join('')}
         </div>
         ${req.inspectionNotes ? `<div class="alert alert-info" style="margin-top:12px;margin-bottom:0;"><strong>${esc(I18N.t('inspectionNotes'))}:</strong> ${esc(req.inspectionNotes)}</div>` : ''}
+        ${isChef ? `<div class="alert alert-info" style="margin-top:12px;margin-bottom:0;">🧑‍🍳 ${req.closedAt ? `<strong>${esc(I18N.t('chefDoneTitle'))}</strong> · ${esc(I18N.t('chefTechLabel'))}: ${esc(req.chefTechName || '-')} · ${esc(I18N.t('chefAmountLabel'))}: ${esc(formatKwd(req.financeApprovedAmount || 0))}` : esc(I18N.t('chefPathNote'))}</div>` : ''}
       </div>
 
       ${quotes.length > 0 || (['Inspection', 'Quotation Submitted', 'GS Review'].includes(req.status) && (isAssignedTech || isGS || isSup)) ? `
@@ -1922,6 +1929,62 @@
       openReasonModal(I18N.t('ownerRevisionBtn'), true, (note) => execTransition({ action: 'OWNER_DECISION', decision: 'Revision Requested', note }));
     } else if (act === 'ownerReject') {
       openReasonModal(I18N.t('ownerRejectBtn'), true, (note) => execTransition({ action: 'OWNER_DECISION', decision: 'Rejected', note }));
+    } else if (act === 'chefClose') {
+      const ccPhotos = [];
+      let ccInvoice = null;
+      openModal(`
+        <h3 class="card-title">${esc(I18N.t('chefCloseBtn'))}</h3>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('afterPhotos'))}</label>
+          <input id="cc-photos" type="file" accept="image/*" multiple class="form-control" />
+          <div id="cc-preview" class="photo-grid"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('chefTechLabel'))}</label>
+          <input id="cc-tech" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('chefAmountLabel'))}</label>
+          <input id="cc-amount" type="number" inputmode="decimal" min="0" step="0.001" class="form-control" dir="ltr" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">${esc(I18N.t('chefInvoiceLabel'))}</label>
+          <input id="cc-invoice" type="file" accept="image/*,application/pdf" class="form-control" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="cc-ok" class="btn btn-success" style="flex:1;" type="button">${esc(I18N.t('chefCloseOk'))}</button>
+          <button id="cc-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button>
+        </div>
+      `);
+      document.getElementById('cc-cancel').onclick = closeModal;
+      document.getElementById('cc-photos').onchange = async (e) => {
+        showToast(I18N.t('compressingImg'));
+        for (const f of Array.from(e.target.files || [])) {
+          if (ccPhotos.length >= MAX_REQUEST_PHOTOS) { showToast(I18N.t('photosLimitReached')); break; }
+          ccPhotos.push(await FILES.compressImage(f));
+        }
+        document.getElementById('cc-preview').innerHTML = ccPhotos.map((p) => `<div class="photo-thumb-wrap"><img src="${esc(p.previewUrl)}" /></div>`).join('');
+      };
+      document.getElementById('cc-invoice').onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        ccInvoice = f ? await FILES.readAttachment(f) : null;
+      };
+      document.getElementById('cc-ok').onclick = () => {
+        const tech = document.getElementById('cc-tech').value.trim();
+        const rawAmt = document.getElementById('cc-amount').value.trim();
+        const amount = Number(rawAmt);
+        if (!ccPhotos.length) { showToast(I18N.formatError('AFTER_PHOTO_REQUIRED')); return; }
+        if (!tech) { showToast(I18N.formatError('CHEF_TECH_NAME_REQUIRED')); return; }
+        if (rawAmt === '' || isNaN(amount) || amount < 0) { showToast(I18N.formatError('CHEF_AMOUNT_REQUIRED')); return; }
+        if (amount > 0 && !ccInvoice) { showToast(I18N.formatError('INVOICE_REQUIRED_TO_COMPLETE')); return; }
+        execTransition({
+          action: 'CHEF_CLOSE',
+          photos: ccPhotos.map((p) => ({ fileName: p.fileName, mimeType: p.mimeType, base64Data: p.base64Data })),
+          techName: tech,
+          amount,
+          invoiceFile: ccInvoice ? { fileName: ccInvoice.fileName, mimeType: ccInvoice.mimeType, base64Data: ccInvoice.base64Data } : undefined
+        });
+      };
     } else if (act === 'completeWork') {
       const afterPhotos = [];
       const cwNeedsInvoice = req.ownerDecision === 'Approved' && !req.invoiceUrl;
