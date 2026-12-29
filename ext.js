@@ -221,10 +221,13 @@
   const DIFF_T = { ar: { title: 'فرق التكلفة', low: 'أقل من المعتمد', high: 'أعلى من المعتمد', approved: 'المعتمد', actual: 'الفعلية' },
     en: { title: 'Cost difference', low: 'Below the approved price', high: 'Above the approved price', approved: 'Approved', actual: 'Actual' } };
   function costDiffBox(S) {
-    if (!S || ['GS Manager', 'Finance'].indexOf(role()) === -1) return '';
+    if (!S) return '';
+    const fin = ['GS Manager', 'Finance'].indexOf(role()) !== -1;
+    const tech = ['Technician', 'Technician Supervisor'].indexOf(role()) !== -1; // v69: their own requests only, and only when they have a difference
     const T = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
     const sum = (l) => l.reduce((t, r) => t + Math.abs(costDiffOf(r)), 0);
     const n = S.diffLow.length + S.diffHigh.length;
+    if (!fin && !(tech && n > 0)) return '';
     const tile = (k, label, l, sign) => `<button type="button" class="pay-tile" data-dash="${k}"><span>${esc(label)} · ${l.length}</span><strong>${l.length ? sign : ''}${APP.payMoney(sum(l))}</strong></button>`;
     return `<div class="card pay-box diff-box">
         <div class="pay-head"><span>${esc(T.title)} · ${esc(APP.payCountWord(n))}</span></div>
@@ -300,7 +303,8 @@
     const body = !list.length ? `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`
       : diffList ? `<div class="card pay-box"><div class="pay-head"><span>${esc(APP.payCountWord(list.length))}</span><strong>${key === 'diffLow' ? '−' : '+'}${APP.payMoney(list.reduce((t, r) => t + Math.abs(costDiffOf(r)), 0))} ${esc(I18N.t('kwd'))}</strong></div><div class="pay-list">${list.map((r) => {
           const cn = r.costNote || {};
-          const note = I18N.lang === 'en' ? cn.finEn : cn.finAr;
+          const finSee = ['GS Manager', 'Finance'].indexOf(role()) !== -1;
+          const note = finSee ? (I18N.lang === 'en' ? cn.finEn : cn.finAr) : (I18N.lang === 'en' ? cn.en : cn.ar);
           return `<div class="pay-row" data-req-id="${esc(r.requestId)}" role="button" tabindex="0">
             <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.requestId)} · ${esc(r.branch ? I18N.localizedName(r.branch) : '')}</div>
             <div class="muted-sm">${esc(DT.approved)} ${APP.payMoney(r.priceDiff.quotedAmount)} · ${esc(DT.actual)} ${APP.payMoney(r.priceDiff.actualCost)}</div>${note ? `<div class="diff-note">${esc(note)}</div>` : ''}</div>
