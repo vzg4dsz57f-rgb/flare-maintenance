@@ -24,6 +24,9 @@
     repLang: I18N.lang,
     admin: null,
     adminTab: 'users',
+    // A figure on the dashboard that was tapped (v58): its requests show as one list.
+    dashList: '',
+    dashY: 0,
     loading: false
   };
 
@@ -102,8 +105,12 @@
   // -------------------------------------------------------------------------
   async function loadDashboard() {
     ext.loading = true; renderDashboard();
+    // The waiting-for-payment box (v58) is worked out from the full request list.
+    const needList = !APP.state.requests.length || APP.state.listIsFiltered || !APP.state.listFetchedAt || Date.now() - APP.state.listFetchedAt > 60000;
+    const listP = needList ? APP.refreshRequests().catch(() => {}) : Promise.resolve();
     try { ext.dashboard = await API.call('getDashboard', {}); }
     catch (e) { APP.showToast(I18N.formatError(e.message)); }
+    await listP;
     ext.loading = false; renderDashboard();
   }
 
@@ -180,34 +187,108 @@
     });
   }
 
+  // Tapping a figure on the dashboard (v58) opens the requests it counts, by the same rules as the server's count.
+  // Only for roles that see every request, because their request list is the same set that the server counts.
+  const DASH_ACTIVE = ['New', 'Under Review', 'Assigned', 'Inspection', 'Quotation Submitted', 'GS Review', 'Owner Approval', 'In Progress', 'Completed', 'On Hold'];
+  function dashCanOpen() { return ['GS Manager', 'Owner', 'Engineer'].indexOf(role()) !== -1; }
+  function kwMonthOf(v) {
+    const s = String(v || '');
+    if (!s) return '';
+    const dt = new Date(s);
+    if (isNaN(dt.getTime())) return s.substring(0, 7);
+    return new Date(dt.getTime() + 3 * 3600000).toISOString().substring(0, 7);
+  }
+  function dashSets(d) {
+    const all = APP.state.requests || [];
+    const ym = d.month.year + '-' + String(d.month.month).padStart(2, '0');
+    const sets = {
+      open: all.filter((r) => DASH_ACTIVE.includes(r.status)),
+      overdue: all.filter((r) => DASH_ACTIVE.includes(r.status) && r.isOverdue),
+      owner: all.filter((r) => r.status === 'Owner Approval'),
+      confirm: all.filter((r) => r.status === 'Completed'),
+      unassigned: all.filter((r) => r.status === 'New' || r.status === 'Under Review'),
+      pay: all.filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status)),
+      opened: all.filter((r) => kwMonthOf(r.createdAt) === ym),
+      closed: all.filter((r) => r.status === 'Closed' && kwMonthOf(r.closedAt) === ym)
+    };
+    (d.openByBranch || []).forEach((b) => {
+      sets['br:' + b.branchId] = all.filter((r) => r.branchId === b.branchId && DASH_ACTIVE.includes(r.status));
+      sets['bo:' + b.branchId] = all.filter((r) => r.branchId === b.branchId && DASH_ACTIVE.includes(r.status) && r.isOverdue);
+    });
+    return sets;
+  }
+  function dashTitle(d, key) {
+    const t = { open: 'kpiOpen', overdue: 'kpiOverdue', owner: 'kpiAwaitOwner', confirm: 'kpiAwaitConfirm', unassigned: 'kpiUnassigned', pay: 'payBoxTitle' }[key];
+    if (t) return I18N.t(t);
+    if (key === 'opened' || key === 'closed') return REP[I18N.lang][key];
+    const b = (d.openByBranch || []).find((x) => key.slice(3) === x.branchId);
+    return b ? nm(b, 'name') : '';
+  }
+  function openDashList(key) {
+    ext.dashY = window.pageYOffset || 0;
+    ext.dashList = key;
+    if (window.history && window.history.pushState) window.history.pushState({ dashList: key }, '', window.location.hash || '#/dashboard');
+    renderDashboard();
+    window.scrollTo(0, 0);
+  }
+  function closeDashList() {
+    if (!ext.dashList) return;
+    ext.dashList = '';
+    renderDashboard();
+    window.scrollTo(0, ext.dashY || 0);
+  }
+  // The phone's back button on a list opened from the dashboard returns to the dashboard.
+  window.addEventListener('popstate', () => {
+    if (APP.state.route === 'dashboard' && ext.dashList && !(window.history.state && window.history.state.dashList)) closeDashList();
+  });
+  function renderDashList(d) {
+    const key = ext.dashList;
+    let list = dashSets(d)[key] || [];
+    if (key === 'pay') list = list.slice().sort((a, b) => Number(b.financeApprovedAmount || 0) - Number(a.financeApprovedAmount || 0));
+    root().innerHTML = `
+      <div style="margin-bottom:12px;"><button id="dash-list-back" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button></div>
+      <h2 class="page-title">${esc(dashTitle(d, key))} (${list.length})</h2>
+      <div id="dash-list">${list.length ? list.map(APP.renderRequestCard).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}</div>`;
+    document.getElementById('dash-list-back').onclick = () => {
+      if (window.history.state && window.history.state.dashList) window.history.back();
+      else closeDashList();
+    };
+    APP.bindRequestCards(root());
+  }
+
   function renderDashboard() {
     if (APP.state.route !== 'dashboard') return;
     const d = ext.dashboard;
     if (!d) { root().innerHTML = loadingCard(); return; }
     if (d.finance) { renderFinanceDashboard(d); return; }
-    const k = d.kpi;
-    const maxOpen = Math.max(1, ...d.openByBranch.map((b) => b.open));
+    if (ext.dashList && dashCanOpen()) { renderDashList(d); return; }
+    const S = dashCanOpen() ? dashSets(d) : null;
+    const tap = (key) => (S ? ` data-dash="${esc(key)}" role="button" tabindex="0"` : '');
+    const k = S ? Object.assign({}, d.kpi, { open: S.open.length, overdue: S.overdue.length, awaitingOwner: S.owner.length, awaitingBranchConfirm: S.confirm.length, unassigned: S.unassigned.length }) : d.kpi;
+    const maxOpen = Math.max(1, ...d.openByBranch.map((b) => (S ? S['br:' + b.branchId].length : b.open)));
     const monthName = MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
+    const payBox = APP.renderPayBox(APP.state.requests, !!S);
 
     root().innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h2 class="page-title">${esc(I18N.t('dashTitle'))}</h2>
         <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
       </div>
+      ${payBox}
       <div class="kpi-grid">
-        <div class="kpi-box"><div class="kpi-val">${k.open}</div><div class="kpi-lbl">${esc(I18N.t('kpiOpen'))}</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--danger);">${k.overdue}</div><div class="kpi-lbl">${esc(I18N.t('kpiOverdue'))}</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--purple);">${k.awaitingOwner}</div><div class="kpi-lbl">${esc(I18N.t('kpiAwaitOwner'))}</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${k.pendingPayment}</div><div class="kpi-lbl">${esc(I18N.t('kpiPendingPay'))}</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--info);">${k.awaitingBranchConfirm}</div><div class="kpi-lbl">${esc(I18N.t('kpiAwaitConfirm'))}</div></div>
-        <div class="kpi-box"><div class="kpi-val">${k.unassigned}</div><div class="kpi-lbl">${esc(I18N.t('kpiUnassigned'))}</div></div>
+        <div class="kpi-box"${tap('open')}><div class="kpi-val">${k.open}</div><div class="kpi-lbl">${esc(I18N.t('kpiOpen'))}</div></div>
+        <div class="kpi-box"${tap('overdue')}><div class="kpi-val" style="color:var(--danger);">${k.overdue}</div><div class="kpi-lbl">${esc(I18N.t('kpiOverdue'))}</div></div>
+        <div class="kpi-box"${tap('owner')}><div class="kpi-val" style="color:var(--purple);">${k.awaitingOwner}</div><div class="kpi-lbl">${esc(I18N.t('kpiAwaitOwner'))}</div></div>
+        ${payBox ? '' : `<div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${k.pendingPayment}</div><div class="kpi-lbl">${esc(I18N.t('kpiPendingPay'))}</div></div>`}
+        <div class="kpi-box"${tap('confirm')}><div class="kpi-val" style="color:var(--info);">${k.awaitingBranchConfirm}</div><div class="kpi-lbl">${esc(I18N.t('kpiAwaitConfirm'))}</div></div>
+        <div class="kpi-box"${tap('unassigned')}><div class="kpi-val">${k.unassigned}</div><div class="kpi-lbl">${esc(I18N.t('kpiUnassigned'))}</div></div>
       </div>
 
       <div class="card">
         <h3 class="card-title">${esc(I18N.t('thisMonth'))} — ${esc(monthName)}</h3>
         <div class="kv-grid">
-          <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].opened)}</div><div class="kv-value">${d.month.opened}</div></div>
-          <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].closed)}</div><div class="kv-value">${d.month.closed}</div></div>
+          <div class="kv-item"${tap('opened')}><div class="kv-label">${esc(REP[I18N.lang].opened)}</div><div class="kv-value">${S ? S.opened.length : d.month.opened}</div></div>
+          <div class="kv-item"${tap('closed')}><div class="kv-label">${esc(REP[I18N.lang].closed)}</div><div class="kv-value">${S ? S.closed.length : d.month.closed}</div></div>
           <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].approvedCost)}</div><div class="kv-value">${num3(d.month.approvedCost)}</div></div>
           <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].paidCost)}</div><div class="kv-value">${num3(d.month.paidCost)}</div></div>
           <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].avgClose)}</div><div class="kv-value">${d.month.avgCloseHours}</div></div>
@@ -217,10 +298,10 @@
       <div class="card">
         <h3 class="card-title">${esc(I18N.t('openByBranchTitle'))}</h3>
         ${d.openByBranch.map((b) => `
-          <div class="bar-row">
+          <div class="bar-row"${tap('br:' + b.branchId)}>
             <div class="bar-label">${esc(nm(b, 'name'))}</div>
-            ${bar(b.open, maxOpen, 'var(--primary)')}
-            <div class="bar-num">${b.open}${b.overdue ? ` <span style="color:var(--danger);">(${b.overdue}⏰)</span>` : ''}</div>
+            ${bar(S ? S['br:' + b.branchId].length : b.open, maxOpen, 'var(--primary)')}
+            <div class="bar-num">${S ? S['br:' + b.branchId].length : b.open}${(S ? S['bo:' + b.branchId].length : b.overdue) ? ` <span style="color:var(--danger);">(${S ? S['bo:' + b.branchId].length : b.overdue}⏰)</span>` : ''}</div>
           </div>`).join('')}
       </div>
 
@@ -245,6 +326,11 @@
       </div>
     `;
     document.getElementById('dash-refresh').onclick = loadDashboard;
+    APP.bindPayBox(root(), renderDashboard);
+    root().querySelectorAll('[data-dash]').forEach((el) => {
+      el.onclick = () => openDashList(el.dataset.dash);
+      el.onkeydown = (e) => { if (e.key === 'Enter') openDashList(el.dataset.dash); };
+    });
     root().querySelectorAll('[data-open-req]').forEach((el) => {
       el.onclick = () => APP.navigate('detail', { requestId: el.getAttribute('data-open-req') });
     });
@@ -1425,6 +1511,7 @@
   // Public API used by app.js
   // -------------------------------------------------------------------------
   window.FLARE_EXT = {
+    resetView(route) { if (route === 'dashboard') ext.dashList = ''; },
     deleteRequests(ids, onDone) { if (role() === 'GS Manager') openDeleteRequests(ids, false, onDone); },
     loadExcelJs, downloadBlob,
     load(route) {

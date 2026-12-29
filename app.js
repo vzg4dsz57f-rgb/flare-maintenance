@@ -43,6 +43,8 @@
     // How a list of requests is split: by stage, or a section per technician.
     // Technician sections the person closed stay closed when the list is drawn again.
     closedTech: {},
+    // Which tile of the waiting-for-payment box is open ('done', 'run' or none).
+    payOpen: '',
     groupBy: (function () { try { return localStorage.getItem('flare-group-by') === 'tech' ? 'tech' : 'status'; } catch (e) { return 'status'; } })(),
     requests: [],
     actionRequiredCount: 0,
@@ -483,6 +485,8 @@
     } else if (!params.restore) {
       restorePlace = null;
     }
+    // A fresh visit to the dashboard opens the dashboard itself, not a list opened from it earlier.
+    if (!params.restore && window.FLARE_EXT && window.FLARE_EXT.resetView) window.FLARE_EXT.resetView(route);
     navigateTo(route, params);
     if (params.restore) applyPlace();
     else if (state.route === 'detail' && from === 'detail' && params.requestId === state.selectedRequestId) { /* same request again: stay */ }
@@ -878,6 +882,56 @@
     const sec = (key, items, cls) => items.length ? `<div class="req-group-h ${cls}" data-qb-sec="${key}"><span>${esc(I18N.t(key))}</span><span class="req-group-n">${items.length}</span></div>` + items.map(renderQuoteBackCard).join('') : '';
     if (qbIsTech()) return `<div class="muted-sm qb-hint">${esc(I18N.t('qbHintTech'))}</div>` + sec('qbSecWaitTech', wait, 'qb-sec-wait') + sec('qbSecReady', ready, 'qb-sec-ready');
     return `<div class="muted-sm qb-hint">${esc(I18N.t('qbHint'))}</div>` + sec('qbSecReady', ready, 'qb-sec-ready') + sec('qbSecWait', wait, 'qb-sec-wait');
+  }
+
+  // Waiting for payment (v58): one box at the top of the dashboard (ext.js draws the page). The owner approved, payment is still pending.
+  // Finished work = closed or completed; anything else still open is work in progress. Amounts as finance approved them.
+  function canSeePayBox() {
+    return !!state.session && ['GS Manager', 'Owner', 'Engineer', 'Finance'].indexOf(state.session.role) !== -1;
+  }
+  function payDaysAgo(v) {
+    const day = kuwaitDay(v);
+    if (!day) return '';
+    const today = kuwaitDay(new Date().toISOString());
+    const n = Math.max(0, Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(day + 'T00:00:00Z')) / 86400000));
+    if (I18N.lang !== 'ar') return n === 0 ? I18N.t('payToday') : n === 1 ? '1 day ago' : n + ' days ago';
+    if (n === 0) return I18N.t('payToday');
+    if (n === 1) return 'منذ يوم';
+    if (n === 2) return 'منذ يومين';
+    return 'منذ ' + n + (n <= 10 ? ' أيام' : ' يومًا');
+  }
+  function payCountWord(n) {
+    if (I18N.lang !== 'ar') return n + (n === 1 ? ' request' : ' requests');
+    if (n === 1) return 'طلب واحد';
+    if (n === 2) return 'طلبان';
+    return n + (n <= 10 ? ' طلبات' : ' طلبًا');
+  }
+  function payMoney(n) {
+    return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  }
+  function renderPayBox(all, tappable) {
+    if (!canSeePayBox()) return '';
+    const amt = (r) => (r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0);
+    const pend = (all || []).filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status));
+    if (!pend.length) return '';
+    const done = pend.filter((r) => ['Closed', 'Completed', 'Confirmed'].includes(r.status));
+    const run = pend.filter((r) => done.indexOf(r) === -1);
+    const sum = (l) => l.reduce((s, r) => s + amt(r), 0);
+    const cur = I18N.t('kwd');
+    const open = state.payOpen === 'done' ? done : state.payOpen === 'run' ? run : null;
+    const tile = (k, label, l) => `<button type="button" class="pay-tile ${state.payOpen === k ? 'active' : ''}" data-pay="${k}"><span>${esc(label)} · ${l.length}</span><strong>${payMoney(sum(l))}</strong></button>`;
+    const rows = open ? open.slice().sort((a, b) => amt(b) - amt(a)).map((r) => `<div class="pay-row" data-req-id="${esc(r.requestId)}">
+        <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.branch ? I18N.localizedName(r.branch) : '')} · ${esc(payDaysAgo(r.ownerDecisionAt))}</div></div>
+        <strong class="pay-amt">${payMoney(amt(r))}</strong></div>`).join('') : '';
+    return `<div class="card pay-box">
+        <div class="pay-head"${tappable ? ' data-dash="pay" role="button" tabindex="0"' : ''}><span>${esc(I18N.t('payBoxTitle'))} · ${esc(payCountWord(pend.length))}</span><strong>${payMoney(sum(pend))} ${esc(cur)}</strong></div>
+        <div class="pay-tiles">${tile('done', I18N.t('payDone'), done)}${tile('run', I18N.t('payRun'), run)}</div>
+        ${open ? `<div class="pay-list">${rows || ''}</div>` : ''}
+      </div>`;
+  }
+  function bindPayBox(root, rerender) {
+    root.querySelectorAll('[data-pay]').forEach((b) => { b.onclick = () => { state.payOpen = state.payOpen === b.dataset.pay ? '' : b.dataset.pay; rerender(); }; });
+    root.querySelectorAll('.pay-row[data-req-id]').forEach((row) => { row.onclick = () => navigate('detail', { requestId: row.dataset.reqId }); });
   }
 
   function renderHome() {
@@ -2090,7 +2144,8 @@
   // Shared helpers for the Dashboard / Reports / Admin module (ext.js)
   window.FLARE_APP = {
     state, esc, showToast, openModal, closeModal, navigate, render,
-    formatKwd, formatDateShort, statusClass, refreshRequests, renderChrome, smallThumb, openLightbox, openReasonModal
+    formatKwd, formatDateShort, statusClass, refreshRequests, renderChrome, smallThumb, openLightbox, openReasonModal,
+    renderPayBox, bindPayBox, renderRequestCard, bindRequestCards
   };
 
   // --- Global Events & Boot ---
