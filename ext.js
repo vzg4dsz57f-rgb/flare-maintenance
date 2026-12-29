@@ -1390,7 +1390,10 @@
                 ${u.isActive ? '' : `<span class="badge prio-low">${esc(I18N.t('inactive'))}</span>`}
               </div>
             </div>
-            <button class="btn btn-outline btn-sm" data-edit-user="${esc(u.userId)}" type="button">${esc(I18N.t('edit'))}</button>
+            <div class="adm-u-btns">
+              <button class="btn btn-outline btn-sm" data-edit-user="${esc(u.userId)}" type="button">${esc(I18N.t('edit'))}</button>
+              ${u.isActive && u.userId !== (APP.state.session || {}).userId ? `<button class="btn btn-outline btn-sm" data-view-as="${esc(u.userId)}" type="button">👁 ${esc(I18N.lang === 'ar' ? 'عرض كمستخدم' : 'View as user')}</button>` : ''}
+            </div>
           </div>`).join('');
     } else if (ext.adminTab === 'branches') {
       body = `<button id="adm-add" class="btn btn-primary btn-block" style="margin-bottom:12px;" type="button">${esc(I18N.t('addBranch'))}</button>` +
@@ -1474,6 +1477,7 @@
     if (add) add.onclick = () => (ext.adminTab === 'users' ? openUserForm(null) : ext.adminTab === 'branches' ? openBranchForm(null) : openCategoryForm(null));
     root().querySelectorAll('[data-add-role]').forEach((b) => { b.onclick = () => openUserForm(null, b.dataset.addRole); });
     root().querySelectorAll('[data-edit-user]').forEach((b) => { b.onclick = () => openUserForm(a.users.find((u) => u.userId === b.dataset.editUser)); });
+    root().querySelectorAll('[data-view-as]').forEach((b) => { b.onclick = () => APP.startViewAs(b.dataset.viewAs); });
     root().querySelectorAll('[data-edit-branch]').forEach((b) => { b.onclick = () => openBranchForm(a.branches.find((x) => x.branchId === b.dataset.editBranch)); });
     root().querySelectorAll('[data-resp-branch]').forEach((b) => { b.onclick = () => openResponsiblesForm(a.branches.find((x) => x.branchId === b.dataset.respBranch)); });
     root().querySelectorAll('[data-add-person]').forEach((b) => { b.onclick = () => openBranchPersonForm(a.branches.find((x) => x.branchId === b.dataset.addPerson)); });
@@ -1839,6 +1843,7 @@
   // -------------------------------------------------------------------------
   window.FLARE_EXT = {
     resetView(route) { if (route === 'dashboard') ext.dashList = ''; },
+    resetData() { ext.dashboard = null; ext.report = null; ext.dashReqs = null; ext.dashList = ''; ext.dashY = 0; },
     deleteRequests(ids, onDone) { if (role() === 'GS Manager') openDeleteRequests(ids, false, onDone); },
     loadExcelJs, downloadBlob,
     load(route) {

@@ -184,6 +184,9 @@
     lblNeedsAction.textContent = I18N.t('needsAction');
 
     if (!state.session) {
+      if (state.viewAs) { state.viewAs = null; API.setViewAs(''); }
+      const vb0 = document.getElementById('viewas-bar'); if (vb0) vb0.remove();
+      document.body.classList.remove('viewing-as');
       topTitle.textContent = I18N.t('appTitle');
       topSub.textContent = I18N.t('appSub');
       btnLogout.classList.add('hidden');
@@ -192,6 +195,25 @@
       btnCounter.classList.add('hidden');
       nav.classList.add('hidden');
       return;
+    }
+
+    // v71: a bar that names whose view this is, with a way out.
+    let vb = document.getElementById('viewas-bar');
+    if (state.viewAs) {
+      if (!vb) {
+        vb = document.createElement('div');
+        vb.id = 'viewas-bar';
+        vb.className = 'viewas-bar';
+        const tb = document.getElementById('topbar');
+        tb.parentNode.insertBefore(vb, tb.nextSibling);
+      }
+      vb.innerHTML = `<span class="viewas-txt">👁 ${esc(I18N.lang === 'ar' ? 'تشاهد البرنامج كما يراه' : 'Viewing the app as')} <strong>${esc(getUserDisplayName(state.session))}</strong> · ${esc(I18N.lang === 'ar' ? 'للمشاهدة فقط' : 'view only')}</span>
+        <button type="button" id="btn-viewas-exit" class="btn btn-sm viewas-exit">${esc(I18N.lang === 'ar' ? 'خروج من العرض' : 'Leave this view')}</button>`;
+      vb.querySelector('#btn-viewas-exit').onclick = endViewAs;
+      document.body.classList.add('viewing-as');
+    } else {
+      if (vb) vb.remove();
+      document.body.classList.remove('viewing-as');
     }
 
     topTitle.textContent = getUserDisplayName(state.session);
@@ -203,13 +225,13 @@
     }
     topSub.textContent = sub;
 
-    btnLogout.classList.remove('hidden');
+    btnLogout.classList.toggle('hidden', !!state.viewAs);
     const btnPin = document.getElementById('btn-change-pin');
-    btnPin.classList.remove('hidden');
+    btnPin.classList.toggle('hidden', !!state.viewAs);
     btnPin.title = I18N.t('changePin');
     btnPin.setAttribute('aria-label', I18N.t('changePin'));
     const btnNotify = document.getElementById('btn-notify');
-    btnNotify.classList.remove('hidden');
+    btnNotify.classList.toggle('hidden', !!state.viewAs);
     btnNotify.title = I18N.t('notifyBtn');
     btnNotify.setAttribute('aria-label', I18N.t('notifyBtn'));
     btnCounter.classList.remove('hidden');
@@ -2347,8 +2369,66 @@
     else renderHome();
   }
 
+  // v71: the GS manager sees the app as another user sees it, to look only. The server refuses every action
+  // in that mode; the phone keeps nothing of that user's, and a reload brings the manager back.
+  function clearUserData() {
+    state.requests = [];
+    state.listFetchedAt = 0;
+    state.listIsFiltered = false;
+    state.currentDetail = null;
+    state.selectedRequestId = null;
+    state.actionRequiredCount = 0;
+    state.storeActionCount = 0;
+    state.cleaningActionCount = 0;
+    state.cleaningToo = false;
+    state.filters = { search: '', branchId: '', status: '', categoryId: '', techId: '', priority: '', paymentStatus: '', dateFrom: '', dateTo: '' };
+    state.filtersOpen = false;
+    state.closedTech = {};
+    state.homeTab = 'inbox';
+    state.meta = { branches: [], categories: [], technicians: [] };
+    Object.keys(detailCache).forEach((k) => { delete detailCache[k]; });
+    backPlace = null; restorePlace = null; detailPushed = false;
+    if (window.FLARE_STORE) window.FLARE_STORE.reset();
+    if (window.FLARE_CLEANING) window.FLARE_CLEANING.reset();
+    if (window.FLARE_WALLET) window.FLARE_WALLET.reset();
+    if (window.FLARE_EXT && window.FLARE_EXT.resetData) window.FLARE_EXT.resetData();
+  }
+  async function startViewAs(userId) {
+    if (state.busy || !state.session || state.session.role !== 'GS Manager' || state.viewAs) return;
+    state.busy = true;
+    const real = state.session;
+    try {
+      API.setViewAs(userId);
+      const data = await API.call('me', {});
+      if (!data || !data.session || data.session.userId !== userId) throw new Error('USER_NOT_FOUND');
+      clearUserData();
+      state.viewAs = { real };
+      state.session = data.session;
+      state.cleaningToo = !!data.session.cleaningToo;
+      state.busy = false;
+      navigate('home');
+    } catch (e) {
+      API.setViewAs('');
+      state.session = real;
+      showToast(I18N.formatError(e.message), 4000);
+    } finally {
+      state.busy = false;
+    }
+  }
+  function endViewAs() {
+    if (!state.viewAs) return;
+    const real = state.viewAs.real;
+    API.setViewAs('');
+    state.viewAs = null;
+    closeModal();
+    clearUserData();
+    state.session = real;
+    navigate('admin');
+  }
+
   // Shared helpers for the Dashboard / Reports / Admin module (ext.js)
   window.FLARE_APP = {
+    startViewAs, endViewAs,
     state, esc, showToast, openModal, closeModal, navigate, render,
     formatKwd, formatDateShort, statusClass, refreshRequests, renderChrome, smallThumb, openLightbox, openReasonModal,
     renderPayBox, bindPayBox, renderRequestCard, bindRequestCards, renderPaidBox, payCountWord, payMoney
@@ -2359,7 +2439,7 @@
     const nextLang = I18N.lang === 'ar' ? 'en' : 'ar';
     I18N.setLanguage(nextLang);
     render();
-    if (state.session && API.isConfigured()) {
+    if (state.session && API.isConfigured() && !state.viewAs) {
       try {
         await API.call('setLanguage', { lang: nextLang });
         state.session.preferredLang = nextLang;
@@ -2447,7 +2527,7 @@
   }
   async function syncPushSilently() {
     try {
-      if (!state.session || !pushSupported() || Notification.permission !== 'granted') return;
+      if (!state.session || state.viewAs || !pushSupported() || Notification.permission !== 'granted') return;
       if (!(await currentPushSub())) return;
       await subscribePush();
     } catch (ignored) {}

@@ -1075,3 +1075,9 @@ input.form-control, select.form-control, textarea.form-control {
 .who-sec.who-done > .tech-sec-h { background: var(--surface-alt, #f1f5f9); color: var(--text-muted, #64748b); }
 .who-body { padding-top: 10px; }
 .who-body > .req-card:last-child { margin-bottom: 4px; }
+
+/* v71: view as a user */
+.viewas-bar { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fef3c7; border-bottom: 2px solid #f59e0b; color: #78350f; padding: 10px 14px; font-size: 14px; }
+.viewas-txt { flex: 1; min-width: 0; line-height: 1.5; }
+.viewas-exit { flex: none; background: #78350f; color: #fff; border: 0; }
+.adm-u-btns { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }

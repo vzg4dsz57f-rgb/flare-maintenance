@@ -15,7 +15,13 @@ window.FLARE_API = {
     return localStorage.getItem('flare_session_token') || '';
   },
 
+  // v71: "view as a user" (GS manager only). Kept in memory only, so a reload ends it.
+  _viewAs: '',
+  setViewAs(userId) { this._viewAs = String(userId || ''); },
+  viewingAs() { return this._viewAs; },
+
   setSession(session) {
+    if (this._viewAs) return;
     if (session && session.token) {
       localStorage.setItem('flare_session_token', session.token);
       localStorage.setItem('flare_session_user', JSON.stringify(session));
@@ -32,6 +38,7 @@ window.FLARE_API = {
   },
 
   clearSession() {
+    this._viewAs = '';
     localStorage.removeItem('flare_session_token');
     localStorage.removeItem('flare_session_user');
     this.cacheClear();
@@ -39,9 +46,11 @@ window.FLARE_API = {
 
   // --- Small local cache so screens appear instantly and refresh in the background ---
   cacheGet(key) {
+    if (this._viewAs && key !== 'loginUsers') return null;
     try { const raw = localStorage.getItem('flare_cache_' + key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   },
   cacheSet(key, value) {
+    if (this._viewAs) return;
     try { localStorage.setItem('flare_cache_' + key, JSON.stringify(value)); } catch (e) { /* storage full or blocked: ignore */ }
   },
   cacheClear() {
@@ -80,7 +89,8 @@ window.FLARE_API = {
       body: JSON.stringify({
         action,
         payload,
-        token: this.getToken()
+        token: this.getToken(),
+        viewAs: this._viewAs || undefined
       })
     });
 
