@@ -8,7 +8,7 @@
   const FILES = window.FLARE_FILES;
 
   const WORKFLOW_ORDER = [
-    'New', 'Under Review', 'Assigned', 'Inspection',
+    'New', 'Under Review', 'Assigned',
     'Quotation Submitted', 'GS Review', 'Owner Approval',
     'In Progress', 'Completed', 'Confirmed', 'Closed'
   ];
@@ -694,7 +694,7 @@
   // Inside a group: needs my action first, then overdue, then the server's order (newest first).
   const REQ_GROUPS = [
     { key: 'grpNew', statuses: ['New', 'Under Review'] },
-    { key: 'grpReview', statuses: ['Assigned', 'Inspection', 'Quotation Submitted', 'GS Review'] },
+    { key: 'grpReview', statuses: ['Assigned', 'Quotation Submitted', 'GS Review'] },
     { key: 'grpOwner', statuses: ['Owner Approval'] },
     { key: 'grpWork', statuses: ['In Progress'] },
     { key: 'grpHold', statuses: ['On Hold'] },
@@ -1373,9 +1373,6 @@
     if ((isGS || isSup) && ['New', 'Under Review', 'Assigned'].includes(req.status)) {
       actions.push(`<button class="btn btn-primary" data-act="assignTechs">${esc(I18N.t('assignTechsBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS || isSup) && req.status === 'Assigned') {
-      actions.push(`<button class="btn btn-primary" data-act="startInspection">${esc(I18N.t('startInspectionBtn'))}</button>`);
-    }
     if ((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection'].includes(req.status)) {
       actions.push(`<button class="btn btn-success" data-act="internalRepair">${esc(I18N.t('internalRepairBtn'))}</button>`);
       actions.push(`<button class="btn btn-outline" data-act="saveInspection">${esc(I18N.t('saveInspectionBtn'))}</button>`);
@@ -1406,7 +1403,7 @@
     if (isChef && (isBranchResp || isGS) && req.status === 'In Progress') {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="chefClose">${esc(I18N.t('chefCloseBtn'))}</button>`);
     }
-    if (!isChef && (isAssignedTech || isGS || isSup) && req.status === 'In Progress' && !pdPending) {
+    if (!isChef && (isAssignedTech || isGS || isSup) && (req.status === 'In Progress' || (['Assigned', 'Inspection'].includes(req.status) && req.ownerDecision === 'Approved')) && !pdPending) {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="completeWork">${esc(I18N.t('completeWorkBtn'))}</button>`);
     }
     if ((isBranchResp || isGS) && req.status === 'Completed') {
@@ -1511,7 +1508,7 @@
         ${isChef ? `<div class="alert alert-info" style="margin-top:12px;margin-bottom:0;">🧑‍🍳 ${req.closedAt ? `<strong>${esc(I18N.t('chefDoneTitle'))}</strong> · ${esc(I18N.t('chefTechLabel'))}: ${esc(req.chefTechName || '-')} · ${esc(I18N.t('chefAmountLabel'))}: ${esc(formatKwd(req.financeApprovedAmount || 0))}` : esc(I18N.t('chefPathNote'))}</div>` : ''}
       </div>
 
-      ${quotes.length > 0 || (['Inspection', 'Quotation Submitted', 'GS Review'].includes(req.status) && (isAssignedTech || isGS || isSup)) ? `
+      ${quotes.length > 0 || (['Assigned', 'Inspection', 'Quotation Submitted', 'GS Review'].includes(req.status) && (isAssignedTech || isGS || isSup)) ? `
         <div class="card">
           <h3 class="card-title">
             <span>${esc(I18N.t('quotationsTitle'))}</span>
@@ -1859,8 +1856,6 @@
         if (!selected.length) { showToast(I18N.t('selectTechsPrompt')); return; }
         execTransition({ action: 'ASSIGN_TECHS', techIds: selected });
       };
-    } else if (act === 'startInspection') {
-      execTransition({ action: 'START_INSPECTION' });
     } else if (act === 'internalRepair') {
       openReasonModal(I18N.t('internalRepairBtn'), false, (note) => {
         execTransition({ action: 'INSPECTION_INTERNAL', inspectionNotes: note, note });

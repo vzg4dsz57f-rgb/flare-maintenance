@@ -1049,6 +1049,7 @@
     [/^Assigned (\d+) technician\(s\)$/, 'تكليف $1 فني'],
     [/^Inspection started$/, 'بدأت المعاينة'],
     [/^Inspection notes saved$/, 'حُفظت ملاحظات المعاينة'],
+    [/^Note saved$/, 'حُفظت ملاحظة'],
     [/^Approved \(([\d.]+) (?:KWD|د\.ك)\)\s*(.*)$/s, 'موافقة ($1 د.ك) $2'],
     [/^Rejected: (.*)$/s, 'رفض: $1'],
     [/^Revision Requested: (.*)$/s, 'طلب تعديل: $1'],
