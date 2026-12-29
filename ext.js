@@ -22,6 +22,7 @@
     repTo: kwNow.toISOString().substring(0, 10),
     repBranch: '',
     repLang: I18N.lang,
+    repPay: 'all',
     admin: null,
     adminTab: 'users',
     // A figure on the dashboard that was tapped (v58): its requests show as one list.
@@ -51,6 +52,7 @@
       none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)',
       custom: 'Maintenance Report', allBranches: 'All branches', invoices: 'Invoices', approvedBy: 'Approved by', approvedOn: 'Approved on',
       priceDiffs: 'Price differences', pdQuoted: 'Approved price (KWD)', pdActual: 'Actual cost (KWD)', pdDiff: 'Difference (KWD)', pdStatus: 'Difference status', pdBy: 'Difference approved by', pdReason: 'Reason', pdSt: { Pending: 'Waiting for approval', Approved: 'Approved', Rejected: 'Rejected', '': 'No increase' },
+      paidSheet: 'Paid requests', pendingSheet: 'Awaiting payment', waitDays: 'Days waiting', asOf: 'as of', kwdWord: 'KWD',
       paidAmount: 'Paid (KWD)', paidOn: 'Paid on', invoice: 'Invoice', open: 'Open', branchDetails: 'Branch Details — every request',
       requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
       before: 'Before', after: 'After', invoicePhoto: 'Invoice', noPhotos: 'No photos', decision: 'Owner decision', notPaid: 'Not paid yet',
@@ -76,6 +78,7 @@
       none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)',
       custom: 'تقرير الصيانة', allBranches: 'كل الفروع', invoices: 'الفواتير', approvedBy: 'وافق عليها', approvedOn: 'تاريخ الموافقة',
       priceDiffs: 'فروق الأسعار', pdQuoted: 'السعر المعتمد (د.ك)', pdActual: 'التكلفة الفعلية (د.ك)', pdDiff: 'الفرق (د.ك)', pdStatus: 'حالة الفرق', pdBy: 'وافق على الفرق', pdReason: 'السبب', pdSt: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Rejected: 'مرفوض', '': 'لا توجد زيادة' },
+      paidSheet: 'الطلبات المدفوعة', pendingSheet: 'بانتظار الدفع', waitDays: 'أيام الانتظار', asOf: 'حتى', kwdWord: 'د.ك',
       paidAmount: 'المدفوع (د.ك)', paidOn: 'تاريخ الدفع', invoice: 'الفاتورة', open: 'فتح', branchDetails: 'تفاصيل الفروع — كل طلب',
       requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
       before: 'قبل', after: 'بعد', invoicePhoto: 'الفاتورة', noPhotos: 'لا توجد صور', decision: 'قرار صاحب الشركة', notPaid: 'لم يُدفع بعد',
@@ -681,6 +684,11 @@
             <option value="ar" ${ext.repLang === 'ar' ? 'selected' : ''}>${esc(I18N.t('repLangAr'))}</option>
             <option value="en" ${ext.repLang === 'en' ? 'selected' : ''}>${esc(I18N.t('repLangEn'))}</option>
           </select>
+          <select id="rep-pay" class="form-control">
+            <option value="all" ${ext.repPay === 'all' ? 'selected' : ''}>${esc(I18N.t('repPayAll'))}</option>
+            <option value="paid" ${ext.repPay === 'paid' ? 'selected' : ''}>${esc(I18N.t('repPayPaid'))}</option>
+            <option value="pending" ${ext.repPay === 'pending' ? 'selected' : ''}>${esc(I18N.t('repPayPending'))}</option>
+          </select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button id="rep-excel" class="btn btn-success btn-sm" type="button" ${ext.report ? '' : 'disabled'}>${esc(I18N.t('exportExcel'))}</button>
@@ -709,6 +717,7 @@
     const mSel = document.getElementById('rep-month');
     if (mSel) mSel.onchange = (e) => { ext.repMonth = Number(e.target.value); ext.report = null; loadReport(); };
     document.getElementById('rep-lang').onchange = (e) => { ext.repLang = e.target.value; renderReports(); };
+    document.getElementById('rep-pay').onchange = (e) => { ext.repPay = e.target.value; };
     document.getElementById('rep-pdf').onclick = printReport;
     wireReportTools();
     document.getElementById('rep-excel').onclick = exportExcel;
@@ -778,7 +787,7 @@
    * Formatted Excel workbook (ExcelJS) in one language: a summary sheet with all the overview tables,
    * then one sheet per branch with its requests (totals row) and its quotations.
    */
-  function buildWorkbook(ExcelJS, rep, lang) {
+  function buildWorkbook(ExcelJS, rep, lang, pay) {
     const T = REP[lang];
     const rtl = lang === 'ar';
     const FONT = 'Arial';
@@ -924,6 +933,27 @@
       });
     }
 
+    // ---- v60: paid or awaiting payment only, one sheet with status, technician and amount
+    if (pay) {
+      const pTitle = pay.kind === 'paid' ? T.paidSheet : T.pendingSheet;
+      const ws = newSheet(pTitle);
+      const total = pay.rows.reduce((a, row) => a + (Number(row.amount) || 0), 0);
+      band(ws, 1, 'Flare Fitness', 9, 'band');
+      band(ws, 2, pay.title, 9, 'sub');
+      band(ws, 3, `${T.requests}: ${pay.rows.length}    |    ${T.total}: ${num3(total)} ${T.kwdWord}    |    ${T.generated}: ${pay.today}`, 9, 'muted');
+      const pCols = [{ h: T.request }, { h: T.branch }, { h: T.item, wrap: 40 }, { h: T.category }, { h: T.tech }, { h: T.status }, { h: T.amount, money: true }, { h: T.approvedOn },
+        pay.kind === 'paid' ? { h: T.paidOn } : { h: T.waitDays, num: true }];
+      const pRows = pay.rows.map((row) => [row.requestId, row.branch, row.description, row.category, row.tech, row.status, row.amount, row.approvedOn,
+        pay.kind === 'paid' ? row.paidOn : row.waitDays]);
+      const res = writeTable(ws, 5, pTitle, pCols, pRows, { label: `${T.total} (${pRows.length})`, sum: [6] });
+      if (pRows.length) {
+        ws.views = [{ rightToLeft: rtl, state: 'frozen', ySplit: res.headRow, xSplit: 1 }];
+        ws.autoFilter = { from: { row: res.headRow, column: 1 }, to: { row: res.lastData, column: pCols.length } };
+      }
+      finish(ws);
+      return wb;
+    }
+
     // ---- Summary sheet: the overview tables
     const sum = newSheet(T.summary);
     band(sum, 1, 'Flare Fitness', 8, 'band');
@@ -1011,33 +1041,173 @@
     return wb;
   }
 
+  // ---- v60: the whole Excel in the picked language, typed text included (the server translates it and keeps it for 6 hours).
+  const TR_BI = /^(Assigned automatically[^/]*|Invoice photo added|Invoice photo replaced|Actual cost [^/]*|More quotations requested|Price difference [^/]*) \/ (.+)$/s;
+  const TR_AR = [
+    [/^SLA reminder sent after (\d+)h \(limit (\d+)h\)\.?$/, 'تذكير بالتأخير بعد $1 ساعة (الحد $2 ساعة)'],
+    [/^Recommended: (.+) \(([\d.]+) (?:KWD|د\.ك)\)$/, 'ترشيح: $1 ($2 د.ك)'],
+    [/^Assigned (\d+) technician\(s\)$/, 'تكليف $1 فني'],
+    [/^Inspection started$/, 'بدأت المعاينة'],
+    [/^Inspection notes saved$/, 'حُفظت ملاحظات المعاينة'],
+    [/^Approved \(([\d.]+) (?:KWD|د\.ك)\)\s*(.*)$/s, 'موافقة ($1 د.ك) $2'],
+    [/^Rejected: (.*)$/s, 'رفض: $1'],
+    [/^Revision Requested: (.*)$/s, 'طلب تعديل: $1'],
+    [/^Payment logged: ([\d.]+) (?:KWD|د\.ك) on (.+)$/, 'تسجيل دفع $1 د.ك بتاريخ $2'],
+    [/^Automatically closed after auto-confirmation\.?$/, 'أُغلق تلقائياً بعد التأكيد التلقائي'],
+    [/^Auto-confirmed after (\d+) days without branch action\.?$/, 'تأكيد تلقائي بعد $1 أيام دون رد الفرع'],
+    [/^Internal repair \(no purchase required\)$/, 'إصلاح داخلي بدون تكلفة'],
+    [/^Work completed with after photo\(s\)$/, 'انتهى العمل مع صورة بعد الإصلاح'],
+    [/^Sent to GS Review$/, 'أُرسل لمراجعة الخدمات العامة'],
+    [/^New quote$/, 'عرض سعر جديد'],
+    [/^Branch confirmed completion$/, 'أكد الفرع انتهاء العمل'],
+    [/^Request closed$/, 'أُغلق الطلب']
+  ];
+  const TR_PAIRS = [['Same quote sent back for approval', 'نفس عرض السعر رجع للموافقة'], ['Request edited by the sender', 'عدّل صاحب الطلب الطلب'], ['Price difference rejected', 'تم رفض فرق السعر'],
+    ['No changes', 'بدون تغيير'], ['Items', 'البنود'], ['Vendor', 'المورد'], ['Attachment', 'المرفق'], ['Photos', 'الصور'], ['Amount', 'المبلغ'], ['Description', 'الوصف'],
+    ['Warranty', 'الضمان'], ['Phone', 'الهاتف'], ['Priority', 'الأولوية'], ['Status', 'الحالة'], ['was', 'كان']];
+  function trLocal(s, lang) {
+    s = String(s === undefined || s === null ? '' : s);
+    TR_PAIRS.forEach(([en, ar]) => { s = s.split(`${en} / ${ar}`).join(lang === 'ar' ? ar : en); });
+    s = lang === 'ar' ? s.replace(/(\d) KWD\b/g, '$1 د.ك') : s.replace(/(\d) د\.ك/g, '$1 KWD');
+    const bi = s.match(TR_BI);
+    if (bi) {
+      if (lang === 'ar') return bi[2];
+      const dash = bi[2].indexOf(' — ');
+      return bi[1] + (dash !== -1 ? bi[2].substring(dash) : '');
+    }
+    if (lang === 'ar') { for (const [re, to] of TR_AR) if (re.test(s)) return s.replace(re, to); }
+    return s;
+  }
+  function needsTr(s, lang) { return lang === 'ar' ? /[A-Za-z]{2,}/.test(s) : /[\u0600-\u06FF]/.test(s); }
+  const TR_FIELDS = ['description', 'equipment', 'vendorName', 'ownerNote', 'itemsSummary', 'rejectionReason', 'reason', 'note', 'label'];
+  /** A copy of the report (or of the payment rows) with every typed text in the picked language. */
+  async function translateForExport(obj, lang) {
+    const copy = JSON.parse(JSON.stringify(obj));
+    const slots = [];
+    (function walk(o) {
+      if (Array.isArray(o)) { o.forEach(walk); return; }
+      if (!o || typeof o !== 'object') return;
+      Object.keys(o).forEach((k) => {
+        const v = o[k];
+        if (typeof v === 'string') { if (TR_FIELDS.indexOf(k) !== -1 && v.trim()) { o[k] = trLocal(v, lang); slots.push([o, k]); } }
+        else if (v && typeof v === 'object') walk(v);
+      });
+    })(copy);
+    const want = [...new Set(slots.map(([o, k]) => o[k]).filter((v) => needsTr(v, lang)))];
+    const map = {};
+    let failed = 0;
+    for (let i = 0; i < want.length; i += 300) {
+      const part = want.slice(i, i + 300);
+      try {
+        const res = await API.call('translateTexts', { target: lang, texts: part });
+        Object.assign(map, (res && res.map) || {});
+        failed += Number((res && res.failed) || 0);
+      } catch (e) { failed += part.length; }
+    }
+    slots.forEach(([o, k]) => { if (map[o[k]]) o[k] = map[o[k]]; });
+    return { data: copy, failed };
+  }
+  function kwDayOf(v) {
+    const s = String(v || '');
+    if (!s) return '';
+    const dt = new Date(s);
+    if (isNaN(dt.getTime())) return s.substring(0, 10);
+    return new Date(dt.getTime() + 3 * 3600000).toISOString().substring(0, 10);
+  }
+  /** The same requests as the dashboard's paid and awaiting-payment boxes; paid ones by payment day inside the report's period. */
+  function payRowsFor(kind, rep, lang) {
+    const T = REP[lang];
+    const p = rep.period;
+    const ym = p.type === 'month' ? `${p.year}-${String(p.month).padStart(2, '0')}` : '';
+    const inPeriod = (v) => {
+      const d = kwDayOf(v);
+      if (!d) return false;
+      if (p.type === 'range') return d >= p.from && d <= p.to;
+      if (p.type === 'year') return d.substring(0, 4) === String(p.year);
+      return d.substring(0, 7) === ym;
+    };
+    let list = dashAll().filter((r) => !p.branchId || r.branchId === p.branchId);
+    if (kind === 'paid') list = byPayDate(list.filter((r) => r.paymentStatus === 'Paid' && inPeriod(r.paymentDate)));
+    else list = list.filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status))
+      .sort((a, b) => String(a.ownerDecisionAt || '').localeCompare(String(b.ownerDecisionAt || '')));
+    const today = kwDayOf(new Date().toISOString());
+    return list.map((r) => {
+      const ok = kwDayOf(r.ownerDecisionAt);
+      return {
+        requestId: r.requestId,
+        branch: r.branch ? nm(r.branch, 'name', lang) : '',
+        description: r.description || '',
+        category: r.category ? nm(r.category, 'name', lang) : '',
+        tech: (r.assignedTechs || []).map((t) => nm(t, 'name', lang)).join(lang === 'ar' ? '، ' : ', '),
+        status: T.statuses[r.status] || r.status,
+        amount: kind === 'paid' ? paidAmt(r) : (r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0),
+        approvedOn: ok,
+        paidOn: kwDayOf(r.paymentDate),
+        waitDays: ok ? Math.max(0, Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(ok + 'T00:00:00Z')) / 86400000)) : ''
+      };
+    });
+  }
+  function payTitle(kind, rep, lang, today) {
+    const T = REP[lang];
+    if (kind === 'paid') return `${T.paidSheet} — ${periodTitle(rep, lang)}`;
+    return `${T.pendingSheet} — ${T.asOf} ${today}${branchTitle(rep, lang)}`;
+  }
+  function payAoa(pay, lang) {
+    const T = REP[lang];
+    const aoa = [['Flare Fitness'], [pay.title], [], [T.request, T.branch, T.item, T.category, T.tech, T.status, T.amount, T.approvedOn, pay.kind === 'paid' ? T.paidOn : T.waitDays]];
+    pay.rows.forEach((r) => aoa.push([r.requestId, r.branch, r.description, r.category, r.tech, r.status, r.amount, r.approvedOn, pay.kind === 'paid' ? r.paidOn : r.waitDays]));
+    return aoa;
+  }
+
   async function exportExcel() {
-    const rep = ext.report;
-    if (!rep) return;
-    const base = reportFileName(rep);
+    const rep0 = ext.report;
+    if (!rep0) return;
+    const lang = ext.repLang === 'en' ? 'en' : 'ar';
+    const kind = ext.repPay === 'paid' || ext.repPay === 'pending' ? ext.repPay : '';
+    const btn = document.getElementById('rep-excel');
+    const btnText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = I18N.t('excelPreparing'); }
     try {
-      const ExcelJS = await loadExcelJs();
-      const wb = buildWorkbook(ExcelJS, rep, ext.repLang === 'en' ? 'en' : 'ar');
-      const buf = await wb.xlsx.writeBuffer();
-      downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base + '.xlsx');
-      return;
-    } catch (e) { /* fall through to the plain workbook */ }
-    try {
-      const XLSX = await loadSheetJs();
-      const wb = XLSX.utils.book_new();
-      const wsAr = XLSX.utils.aoa_to_sheet(tablesToAoa(rep, 'ar'));
-      wsAr['!views'] = [{ rightToLeft: true }];
-      const wsEn = XLSX.utils.aoa_to_sheet(tablesToAoa(rep, 'en'));
-      [wsAr, wsEn].forEach((ws) => { ws['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 22 }, { wch: 40 }, { wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 14 }, { wch: 14 }]; });
-      XLSX.utils.book_append_sheet(wb, wsAr, 'عربي');
-      XLSX.utils.book_append_sheet(wb, wsEn, 'English');
-      wb.Workbook = { Views: [{ RTL: false }] };
-      XLSX.writeFile(wb, base + '.xlsx');
-    } catch (e) {
-      // No internet for the Excel library -> fall back to a CSV that Excel opens (UTF-8 with BOM for Arabic).
-      const csv = tablesToAoa(rep, ext.repLang).map((r) => r.map((c) => `"${String(c === undefined || c === null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-      downloadBlob(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }), base + '.csv');
-      APP.showToast(I18N.t('excelFallback'), 5000);
+      if (kind && role() === 'Finance' && !ext.dashReqs) {
+        try { const r = await API.call('listDashRequests', {}); ext.dashReqs = (r && r.requests) || []; } catch (e) { /* the list below stays empty */ }
+      }
+      const today = kwDayOf(new Date().toISOString());
+      const tr = await translateForExport(kind ? payRowsFor(kind, rep0, lang) : rep0, lang);
+      const rep = kind ? rep0 : tr.data;
+      const pay = kind ? { kind, rows: tr.data, today, title: payTitle(kind, rep0, lang, today) } : null;
+      const base = reportFileName(rep0) + (kind === 'paid' ? '_Paid' : (kind === 'pending' ? '_Awaiting_Payment' : '')) + (lang === 'ar' ? '_AR' : '_EN');
+      let done = false;
+      try {
+        const ExcelJS = await loadExcelJs();
+        const wb = buildWorkbook(ExcelJS, rep, lang, pay);
+        const buf = await wb.xlsx.writeBuffer();
+        downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base + '.xlsx');
+        done = true;
+      } catch (e) { /* fall through to the plain workbook */ }
+      const aoa = () => (pay ? payAoa(pay, lang) : tablesToAoa(rep, lang));
+      if (!done) {
+        try {
+          const XLSX = await loadSheetJs();
+          const wb = XLSX.utils.book_new();
+          const ws = XLSX.utils.aoa_to_sheet(aoa());
+          ws['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 22 }, { wch: 40 }, { wch: 16 }, { wch: 24 }, { wch: 16 }, { wch: 14 }, { wch: 14 }];
+          if (lang === 'ar') ws['!views'] = [{ rightToLeft: true }];
+          XLSX.utils.book_append_sheet(wb, ws, lang === 'ar' ? 'التقرير' : 'Report');
+          wb.Workbook = { Views: [{ RTL: lang === 'ar' }] };
+          XLSX.writeFile(wb, base + '.xlsx');
+          done = true;
+        } catch (e) { /* fall through to CSV */ }
+      }
+      if (!done) {
+        // No internet for the Excel library -> a CSV that Excel opens (UTF-8 with BOM for Arabic).
+        const csv = aoa().map((r) => r.map((c) => `"${String(c === undefined || c === null ? '' : (c && typeof c === 'object' && c.href ? c.href : c)).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+        downloadBlob(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), base + '.csv');
+        APP.showToast(I18N.t('excelFallback'), 5000);
+      }
+      if (tr.failed) APP.showToast(I18N.t('trSomeFailed'), 6000);
+    } finally {
+      const b = document.getElementById('rep-excel');
+      if (b) { b.disabled = false; b.textContent = btnText; }
     }
   }
 
