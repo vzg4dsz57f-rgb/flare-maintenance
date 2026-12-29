@@ -887,7 +887,8 @@
   // Waiting for payment (v58): one box at the top of the dashboard (ext.js draws the page). The owner approved, payment is still pending.
   // Finished work = closed or completed; anything else still open is work in progress. Amounts as finance approved them.
   function canSeePayBox() {
-    return !!state.session && ['GS Manager', 'Owner', 'Engineer', 'Finance'].indexOf(state.session.role) !== -1;
+    // v59: technicians too, from their own requests only (their list holds nothing else).
+    return !!state.session && ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician', 'Technician Supervisor'].indexOf(state.session.role) !== -1;
   }
   function payDaysAgo(v) {
     const day = kuwaitDay(v);
@@ -927,6 +928,16 @@
         <div class="pay-head"${tappable ? ' data-dash="pay" role="button" tabindex="0"' : ''}><span>${esc(I18N.t('payBoxTitle'))} · ${esc(payCountWord(pend.length))}</span><strong>${payMoney(sum(pend))} ${esc(cur)}</strong></div>
         <div class="pay-tiles">${tile('done', I18N.t('payDone'), done)}${tile('run', I18N.t('payRun'), run)}</div>
         ${open ? `<div class="pay-list">${rows || ''}</div>` : ''}
+      </div>`;
+  }
+  // Paid (v59): every paid request to date, under the waiting-for-payment box; a tap opens them, newest payment first.
+  function renderPaidBox(all, tappable) {
+    if (!canSeePayBox()) return '';
+    const paid = (all || []).filter((r) => r.paymentStatus === 'Paid');
+    if (!paid.length) return '';
+    const amt = (r) => (r.ownerDecision === 'Approved' && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0);
+    return `<div class="card pay-box paid-box">
+        <div class="pay-head"${tappable ? ' data-dash="paid" role="button" tabindex="0"' : ''}><span>${esc(I18N.t('paidBoxTitle'))} · ${esc(payCountWord(paid.length))}</span><strong>${payMoney(paid.reduce((s, r) => s + amt(r), 0))} ${esc(I18N.t('kwd'))}</strong></div>
       </div>`;
   }
   function bindPayBox(root, rerender) {
@@ -1344,7 +1355,8 @@
     const isAssignedTech = (role === 'Technician' || role === 'Technician Supervisor') && (req.assignedTechIds || []).includes(state.session.userId);
     const isBranchResp = role === 'Branch Responsible' && (state.session.branchIds || []).includes(req.branchId);
     const isOwner = (role === 'Owner' || role === 'Engineer');
-    const isFinance = role === 'Finance';
+    // Finance acts only on requests the owner approved or that have a payment (v59: finance can read the rest from the dashboard).
+    const isFinance = role === 'Finance' && (req.ownerDecision === 'Approved' || ['Pending', 'Paid'].includes(req.paymentStatus));
 
     const techsText = (req.assignedTechs && req.assignedTechs.length)
       ? req.assignedTechs.map((t) => getUserDisplayName(t)).join(', ')
@@ -2145,7 +2157,7 @@
   window.FLARE_APP = {
     state, esc, showToast, openModal, closeModal, navigate, render,
     formatKwd, formatDateShort, statusClass, refreshRequests, renderChrome, smallThumb, openLightbox, openReasonModal,
-    renderPayBox, bindPayBox, renderRequestCard, bindRequestCards
+    renderPayBox, bindPayBox, renderRequestCard, bindRequestCards, renderPaidBox, payCountWord, payMoney
   };
 
   // --- Global Events & Boot ---

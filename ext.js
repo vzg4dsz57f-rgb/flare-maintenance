@@ -27,6 +27,8 @@
     // A figure on the dashboard that was tapped (v58): its requests show as one list.
     dashList: '',
     dashY: 0,
+    // v59: finance's dashboard counts every request, so it reads the whole list (read only; their own list stays as it is).
+    dashReqs: null,
     loading: false
   };
 
@@ -107,7 +109,9 @@
     ext.loading = true; renderDashboard();
     // The waiting-for-payment box (v58) is worked out from the full request list.
     const needList = !APP.state.requests.length || APP.state.listIsFiltered || !APP.state.listFetchedAt || Date.now() - APP.state.listFetchedAt > 60000;
-    const listP = needList ? APP.refreshRequests().catch(() => {}) : Promise.resolve();
+    const listP = role() === 'Finance'
+      ? API.call('listDashRequests', {}).then((r) => { ext.dashReqs = (r && r.requests) || []; }).catch(() => {})
+      : (needList ? APP.refreshRequests().catch(() => {}) : Promise.resolve());
     try { ext.dashboard = await API.call('getDashboard', {}); }
     catch (e) { APP.showToast(I18N.formatError(e.message)); }
     await listP;
@@ -119,7 +123,23 @@
     return `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>`;
   }
 
+  // Older server answer: finance's own dashboard only.
   function renderFinanceDashboard(d) {
+    root().innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 class="page-title">${esc(I18N.t('finDashTitle'))}</h2>
+        <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
+      </div>
+      ${finSectionsHtml(d, true)}`;
+    document.getElementById('dash-refresh').onclick = loadDashboard;
+    root().querySelectorAll('[data-open-req]').forEach((el) => {
+      el.onclick = () => APP.navigate('detail', { requestId: el.getAttribute('data-open-req') });
+    });
+  }
+
+  // Finance's own parts. Since v59 they also sit under the shared dashboard, without the pending count and
+  // amount tiles, because the waiting-for-payment box at the top already shows those.
+  function finSectionsHtml(d, withPending) {
     const L = I18N.lang;
     const k = d.kpi;
     const monthName = MONTHS[L][d.month - 1] + ' ' + d.year;
@@ -134,14 +154,11 @@
         </div>
         <div style="text-align:end;white-space:nowrap;">${right}</div>
       </div>`;
-    root().innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 class="page-title">${esc(I18N.t('finDashTitle'))}</h2>
-        <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
-      </div>
+    return `
+      ${withPending ? '' : `<h2 class="page-title" style="margin-top:6px;">${esc(I18N.t('finDashTitle'))}</h2>`}
       <div class="kpi-grid">
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${k.pendingCount}</div><div class="kpi-lbl">${esc(I18N.t('finPendingCount'))}</div></div>
-        <div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${num3(k.pendingAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPendingAmount'))}</div></div>
+        ${withPending ? `<div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${k.pendingCount}</div><div class="kpi-lbl">${esc(I18N.t('finPendingCount'))}</div></div>
+        <div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${num3(k.pendingAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPendingAmount'))}</div></div>` : ''}
         <div class="kpi-box"><div class="kpi-val" style="color:var(--success);">${num3(k.paidMonthAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPaidMonth'))} (${k.paidMonthCount})</div></div>
         <div class="kpi-box"><div class="kpi-val">${num3(k.paidYearAmount)}</div><div class="kpi-lbl">${esc(I18N.t('finPaidYear'))} ${d.year} (${k.paidYearCount})</div></div>
         <div class="kpi-box"><div class="kpi-val">${k.noInvoiceYearCount}</div><div class="kpi-lbl">${esc(I18N.t('finNoInvoice'))} ${d.year}</div></div>
@@ -181,16 +198,16 @@
       </div>
       <div class="muted-sm">${esc(I18N.t('thisMonth'))}: ${esc(monthName)}</div>
     `;
-    document.getElementById('dash-refresh').onclick = loadDashboard;
-    root().querySelectorAll('[data-open-req]').forEach((el) => {
-      el.onclick = () => APP.navigate('detail', { requestId: el.getAttribute('data-open-req') });
-    });
   }
 
   // Tapping a figure on the dashboard (v58) opens the requests it counts, by the same rules as the server's count.
-  // Only for roles that see every request, because their request list is the same set that the server counts.
+  // v59: every role with this dashboard. Technicians count only their own requests (the server counts the same set);
+  // finance counts every request from a read-only list.
   const DASH_ACTIVE = ['New', 'Under Review', 'Assigned', 'Inspection', 'Quotation Submitted', 'GS Review', 'Owner Approval', 'In Progress', 'Completed', 'On Hold'];
-  function dashCanOpen() { return ['GS Manager', 'Owner', 'Engineer'].indexOf(role()) !== -1; }
+  function dashCanOpen() { return ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Technician', 'Technician Supervisor'].indexOf(role()) !== -1; }
+  function dashAll() { return role() === 'Finance' ? (ext.dashReqs || []) : (APP.state.requests || []); }
+  function paidAmt(r) { return r.ownerDecision === 'Approved' && r.financeApprovedAmount !== null && r.financeApprovedAmount !== undefined && !isNaN(Number(r.financeApprovedAmount)) ? Number(r.financeApprovedAmount) : 0; }
+  function byPayDate(l) { return l.slice().sort((a, b) => String(b.paymentDate || '').localeCompare(String(a.paymentDate || ''))); }
   function kwMonthOf(v) {
     const s = String(v || '');
     if (!s) return '';
@@ -199,7 +216,7 @@
     return new Date(dt.getTime() + 3 * 3600000).toISOString().substring(0, 7);
   }
   function dashSets(d) {
-    const all = APP.state.requests || [];
+    const all = dashAll();
     const ym = d.month.year + '-' + String(d.month.month).padStart(2, '0');
     const sets = {
       open: all.filter((r) => DASH_ACTIVE.includes(r.status)),
@@ -209,7 +226,9 @@
       unassigned: all.filter((r) => r.status === 'New' || r.status === 'Under Review'),
       pay: all.filter((r) => r.paymentStatus === 'Pending' && r.ownerDecision === 'Approved' && !['Cancelled', 'Rejected'].includes(r.status)),
       opened: all.filter((r) => kwMonthOf(r.createdAt) === ym),
-      closed: all.filter((r) => r.status === 'Closed' && kwMonthOf(r.closedAt) === ym)
+      closed: all.filter((r) => r.status === 'Closed' && kwMonthOf(r.closedAt) === ym),
+      paid: byPayDate(all.filter((r) => r.paymentStatus === 'Paid')),
+      paidMonth: byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate) === ym))
     };
     (d.openByBranch || []).forEach((b) => {
       sets['br:' + b.branchId] = all.filter((r) => r.branchId === b.branchId && DASH_ACTIVE.includes(r.status));
@@ -218,9 +237,10 @@
     return sets;
   }
   function dashTitle(d, key) {
-    const t = { open: 'kpiOpen', overdue: 'kpiOverdue', owner: 'kpiAwaitOwner', confirm: 'kpiAwaitConfirm', unassigned: 'kpiUnassigned', pay: 'payBoxTitle' }[key];
+    const t = { open: 'kpiOpen', overdue: 'kpiOverdue', owner: 'kpiAwaitOwner', confirm: 'kpiAwaitConfirm', unassigned: 'kpiUnassigned', pay: 'payBoxTitle', paid: 'paidBoxTitle' }[key];
     if (t) return I18N.t(t);
     if (key === 'opened' || key === 'closed') return REP[I18N.lang][key];
+    if (key === 'paidMonth') return I18N.t('paidBoxTitle') + ' — ' + MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
     const b = (d.openByBranch || []).find((x) => key.slice(3) === x.branchId);
     return b ? nm(b, 'name') : '';
   }
@@ -245,10 +265,21 @@
     const key = ext.dashList;
     let list = dashSets(d)[key] || [];
     if (key === 'pay') list = list.slice().sort((a, b) => Number(b.financeApprovedAmount || 0) - Number(a.financeApprovedAmount || 0));
+    // Paid requests (v59): one line each with branch, payment date and amount, newest payment first.
+    const paidList = key === 'paid' || key === 'paidMonth';
+    const body = !list.length ? `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`
+      : paidList ? `<div class="card pay-box"><div class="pay-head"><span>${esc(APP.payCountWord(list.length))}</span><strong>${APP.payMoney(list.reduce((t, r) => t + paidAmt(r), 0))} ${esc(I18N.t('kwd'))}</strong></div><div class="pay-list">${list.map((r) => `<div class="pay-row" data-req-id="${esc(r.requestId)}" role="button" tabindex="0">
+            <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.requestId)} · ${esc(r.branch ? I18N.localizedName(r.branch) : '')} · ${esc(String(r.paymentDate || '').substring(0, 10))}</div></div>
+            <strong class="pay-amt">${APP.payMoney(paidAmt(r))}</strong></div>`).join('')}</div></div>`
+      : list.map(APP.renderRequestCard).join('');
     root().innerHTML = `
       <div style="margin-bottom:12px;"><button id="dash-list-back" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button></div>
       <h2 class="page-title">${esc(dashTitle(d, key))} (${list.length})</h2>
-      <div id="dash-list">${list.length ? list.map(APP.renderRequestCard).join('') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}</div>`;
+      <div id="dash-list">${body}</div>`;
+    root().querySelectorAll('#dash-list .pay-row[data-req-id]').forEach((row) => {
+      row.onclick = () => APP.navigate('detail', { requestId: row.dataset.reqId });
+      row.onkeydown = (e) => { if (e.key === 'Enter') row.onclick(); };
+    });
     document.getElementById('dash-list-back').onclick = () => {
       if (window.history.state && window.history.state.dashList) window.history.back();
       else closeDashList();
@@ -261,13 +292,14 @@
     const d = ext.dashboard;
     if (!d) { root().innerHTML = loadingCard(); return; }
     if (d.finance) { renderFinanceDashboard(d); return; }
+    if (role() === 'Finance' && !ext.dashReqs) { root().innerHTML = loadingCard(); return; }
     if (ext.dashList && dashCanOpen()) { renderDashList(d); return; }
     const S = dashCanOpen() ? dashSets(d) : null;
     const tap = (key) => (S ? ` data-dash="${esc(key)}" role="button" tabindex="0"` : '');
     const k = S ? Object.assign({}, d.kpi, { open: S.open.length, overdue: S.overdue.length, awaitingOwner: S.owner.length, awaitingBranchConfirm: S.confirm.length, unassigned: S.unassigned.length }) : d.kpi;
     const maxOpen = Math.max(1, ...d.openByBranch.map((b) => (S ? S['br:' + b.branchId].length : b.open)));
     const monthName = MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
-    const payBox = APP.renderPayBox(APP.state.requests, !!S);
+    const payBox = APP.renderPayBox(dashAll(), !!S) + APP.renderPaidBox(dashAll(), !!S);
 
     root().innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -290,7 +322,7 @@
           <div class="kv-item"${tap('opened')}><div class="kv-label">${esc(REP[I18N.lang].opened)}</div><div class="kv-value">${S ? S.opened.length : d.month.opened}</div></div>
           <div class="kv-item"${tap('closed')}><div class="kv-label">${esc(REP[I18N.lang].closed)}</div><div class="kv-value">${S ? S.closed.length : d.month.closed}</div></div>
           <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].approvedCost)}</div><div class="kv-value">${num3(d.month.approvedCost)}</div></div>
-          <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].paidCost)}</div><div class="kv-value">${num3(d.month.paidCost)}</div></div>
+          <div class="kv-item"${tap('paidMonth')}><div class="kv-label">${esc(REP[I18N.lang].paidCost)}</div><div class="kv-value">${num3(S ? S.paidMonth.reduce((t, r) => t + paidAmt(r), 0) : d.month.paidCost)}</div></div>
           <div class="kv-item"><div class="kv-label">${esc(REP[I18N.lang].avgClose)}</div><div class="kv-value">${d.month.avgCloseHours}</div></div>
         </div>
       </div>
@@ -324,6 +356,7 @@
           <div class="list-row"><div><strong>${esc(r.label)}</strong><div class="muted-sm">${esc(nm(r, 'branchName'))}</div></div><span class="badge prio-urgent">× ${r.count}</span></div>`).join('')
           : `<div class="muted-sm">${esc(I18N.t('noData'))}</div>`}
       </div>
+      ${d.fin ? finSectionsHtml(d.fin, false) : ''}
     `;
     document.getElementById('dash-refresh').onclick = loadDashboard;
     APP.bindPayBox(root(), renderDashboard);
