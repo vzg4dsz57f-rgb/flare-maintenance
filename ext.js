@@ -684,7 +684,7 @@
             <option value="ar" ${ext.repLang === 'ar' ? 'selected' : ''}>${esc(I18N.t('repLangAr'))}</option>
             <option value="en" ${ext.repLang === 'en' ? 'selected' : ''}>${esc(I18N.t('repLangEn'))}</option>
           </select>
-          <select id="rep-pay" class="form-control">
+          <select id="rep-pay" class="form-control" style="grid-column:1 / -1;">
             <option value="all" ${ext.repPay === 'all' ? 'selected' : ''}>${esc(I18N.t('repPayAll'))}</option>
             <option value="paid" ${ext.repPay === 'paid' ? 'selected' : ''}>${esc(I18N.t('repPayPaid'))}</option>
             <option value="pending" ${ext.repPay === 'pending' ? 'selected' : ''}>${esc(I18N.t('repPayPending'))}</option>
