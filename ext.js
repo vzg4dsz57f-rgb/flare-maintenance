@@ -62,7 +62,7 @@
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
         'Closed': 'Closed', 'Rejected': 'Rejected', 'Cancelled': 'Cancelled', 'On Hold': 'On hold' },
-      actions: { PRICE_DIFF_REPORTED: 'Price difference sent for approval', ACTUAL_COST_RECORDED: 'Actual cost recorded', PRICE_DIFF_DECISION: 'Price difference decision', CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', QUOTATION_EDITED: 'Quotation edited', REQUEST_EDITED: 'Request edited by sender', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested', QUOTE_RESUBMITTED: 'Same quote sent back for approval', PARTS_REQUESTED: 'Spare parts requested', PARTS_APPROVED: 'Spare parts prepared', PARTS_REJECTED: 'Spare parts declined', PARTS_RECEIVED: 'Spare parts received', PARTS_CANCELLED: 'Spare parts order cancelled' },
+      actions: { PRICE_DIFF_REPORTED: 'Price difference sent for approval', ACTUAL_COST_RECORDED: 'Actual cost recorded', PRICE_DIFF_DECISION: 'Price difference decision', CREATED: 'Request created', ASSIGNED: 'Technician assigned', QUOTATION_ADDED: 'Quotation added', QUOTATION_EDITED: 'Quotation edited', REQUEST_EDITED: 'Request edited by sender', PAYMENT_LOGGED: 'Payment recorded', INVOICE_ADDED: 'Invoice photo added', ROLLBACK: 'Step reversed', MORE_QUOTES_REQUESTED: 'More quotes requested', QUOTE_RESUBMITTED: 'Same quote sent back for approval', PARTS_REQUESTED: 'Spare parts requested', PARTS_APPROVED: 'Spare parts prepared', PARTS_REJECTED: 'Spare parts declined', PARTS_RECEIVED: 'Spare parts received', PARTS_CANCELLED: 'Spare parts order cancelled', WALLET_PAID: 'Paid from the wallet' },
       decisions: { 'Approved': 'Approved', 'Rejected': 'Rejected', 'Revision Requested': 'Revision requested' },
       pay: { 'Not Required': 'No payment needed', 'Pending': 'Awaiting payment', 'Paid': 'Paid' }
     },
@@ -88,7 +88,7 @@
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
         'Closed': 'مقفل', 'Rejected': 'مرفوض', 'Cancelled': 'ملغي', 'On Hold': 'متوقف مؤقتاً' },
-      actions: { PRICE_DIFF_REPORTED: 'إرسال فرق السعر للموافقة', ACTUAL_COST_RECORDED: 'تسجيل التكلفة الفعلية', PRICE_DIFF_DECISION: 'قرار فرق السعر', CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', QUOTATION_EDITED: 'تعديل عرض سعر', REQUEST_EDITED: 'تعديل الطلب من صاحبه', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية', QUOTE_RESUBMITTED: 'إرجاع نفس العرض للموافقة', PARTS_REQUESTED: 'طلب قطع غيار', PARTS_APPROVED: 'تجهيز قطع الغيار', PARTS_REJECTED: 'الاعتذار عن قطع الغيار', PARTS_RECEIVED: 'استلام قطع الغيار', PARTS_CANCELLED: 'إلغاء طلب قطع الغيار' },
+      actions: { PRICE_DIFF_REPORTED: 'إرسال فرق السعر للموافقة', ACTUAL_COST_RECORDED: 'تسجيل التكلفة الفعلية', PRICE_DIFF_DECISION: 'قرار فرق السعر', CREATED: 'إنشاء الطلب', ASSIGNED: 'تعيين الفني', QUOTATION_ADDED: 'إضافة عرض سعر', QUOTATION_EDITED: 'تعديل عرض سعر', REQUEST_EDITED: 'تعديل الطلب من صاحبه', PAYMENT_LOGGED: 'تسجيل الدفع', INVOICE_ADDED: 'إضافة صورة الفاتورة', ROLLBACK: 'إرجاع خطوة', MORE_QUOTES_REQUESTED: 'طلب عروض أسعار إضافية', QUOTE_RESUBMITTED: 'إرجاع نفس العرض للموافقة', PARTS_REQUESTED: 'طلب قطع غيار', PARTS_APPROVED: 'تجهيز قطع الغيار', PARTS_REJECTED: 'الاعتذار عن قطع الغيار', PARTS_RECEIVED: 'استلام قطع الغيار', PARTS_CANCELLED: 'إلغاء طلب قطع الغيار', WALLET_PAID: 'خصم من المحفظة' },
       decisions: { 'Approved': 'موافقة', 'Rejected': 'رفض', 'Revision Requested': 'طلب تعديل' },
       pay: { 'Not Required': 'لا يحتاج دفع', 'Pending': 'بانتظار الدفع', 'Paid': 'مدفوع' }
     }
@@ -1042,7 +1042,7 @@
   }
 
   // ---- v60: the whole Excel in the picked language, typed text included (the server translates it and keeps it for 6 hours).
-  const TR_BI = /^(Assigned automatically[^/]*|Invoice photo added|Invoice photo replaced|Actual cost [^/]*|More quotations requested|Price difference [^/]*) \/ (.+)$/s;
+  const TR_BI = /^(Assigned automatically[^/]*|Invoice photo added|Invoice photo replaced|Actual cost [^/]*|More quotations requested|Price difference [^/]*|Paid from [^/]*) \/ (.+)$/s;
   const TR_AR = [
     [/^SLA reminder sent after (\d+)h \(limit (\d+)h\)\.?$/, 'تذكير بالتأخير بعد $1 ساعة (الحد $2 ساعة)'],
     [/^Recommended: (.+) \(([\d.]+) (?:KWD|د\.ك)\)$/, 'ترشيح: $1 ($2 د.ك)'],

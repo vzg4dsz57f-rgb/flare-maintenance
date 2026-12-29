@@ -236,6 +236,7 @@
     if (seesReports || role === 'Finance') {
       navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
     }
+    if (window.FLARE_WALLET && window.FLARE_WALLET.canSee(state.session)) navItems.push({ id: 'wallet', icon: '💼', label: window.FLARE_WALLET.label(state.session) }); // v65 wallets
     if (isBoth()) navItems.splice(1, 0, cleaningItem);
     if (role === 'Finance') navItems.splice(3, 0, cleaningItem);
     if (role === 'GS Manager') {
@@ -358,7 +359,7 @@
   // Back (the button in the request, the phone's back button or a swipe) returns there, at the same card, and the late
   // refresh of the list keeps it there. If the request moved to another stage or is no longer listed, the page stays
   // where it was. A tap on the bottom menu still opens a page at the top.
-  const PLACE_ROUTES = ['home', 'requests', 'store', 'dashboard', 'reports', 'admin'];
+  const PLACE_ROUTES = ['home', 'requests', 'store', 'dashboard', 'reports', 'admin', 'wallet'];
   let backPlace = null; // where the open request was opened from
   let restorePlace = null; // the place being kept after going back, until the person touches the screen
   let detailPushed = false; // opening the request added a step to the phone's back history
@@ -454,7 +455,7 @@
     }
     if (h === '' || h === '#' || h === '#/') return { route: 'home' };
     const r = h.replace('#/', '');
-    return ['home', 'requests', 'store', 'cleaning', 'dashboard', 'reports', 'admin'].indexOf(r) !== -1 ? { route: r } : null;
+    return ['home', 'requests', 'store', 'cleaning', 'dashboard', 'reports', 'admin', 'wallet'].indexOf(r) !== -1 ? { route: r } : null;
   }
   /** The phone's back (or forward) button, a swipe back, or the Android app's back. */
   function onHashChange() {
@@ -518,6 +519,12 @@
       setHash('#/' + route, replace);
       render();
       if (window.FLARE_EXT) window.FLARE_EXT.load(route);
+      return;
+    }
+    if (route === 'wallet') {
+      setHash('#/wallet', replace);
+      render();
+      if (window.FLARE_WALLET) window.FLARE_WALLET.load();
       return;
     }
     if (route === 'store') {
@@ -1397,7 +1404,7 @@
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="pdApprove">${esc(I18N.t('pdApproveBtn'))}</button>`);
       actions.push(`<button class="btn btn-danger" data-act="pdReject">${esc(I18N.t('pdRejectBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && req.ownerDecision === 'Approved' && !pdPending && !['Cancelled', 'Rejected'].includes(req.status)) {
+    if ((isAssignedTech || isGS) && req.ownerDecision === 'Approved' && !pdPending && !req.walletUserId && !['Cancelled', 'Rejected'].includes(req.status)) {
       actions.push(`<button class="btn ${req.status === 'In Progress' ? 'btn-navy' : 'btn-outline'}" data-act="actualCost">${esc(I18N.t('actualCostBtn'))}</button>`);
     }
     if (isChef && (isBranchResp || isGS) && req.status === 'In Progress') {
@@ -2207,6 +2214,7 @@
     else if (state.route === 'requests') renderRequestsList();
     else if (state.route === 'store' && window.FLARE_STORE) window.FLARE_STORE.render();
     else if (state.route === 'cleaning' && window.FLARE_CLEANING) window.FLARE_CLEANING.render();
+    else if (state.route === 'wallet' && window.FLARE_WALLET) window.FLARE_WALLET.render();
     else if (['dashboard', 'reports', 'admin'].includes(state.route) && window.FLARE_EXT) window.FLARE_EXT.render(state.route);
     else renderHome();
   }
@@ -2468,6 +2476,12 @@
           navigate('detail', { requestId: rid });
           return;
         }
+      }
+      if (hash === '#/wallet' && window.FLARE_WALLET && window.FLARE_WALLET.canSee(state.session)) {
+        navigate('wallet');
+        refreshRequests();
+        syncPushSilently();
+        return;
       }
       if (hash === '#/store') {
         navigate('store');

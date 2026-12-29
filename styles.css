@@ -1021,3 +1021,20 @@ input.form-control, select.form-control, textarea.form-control {
 [data-dash] { cursor: pointer; }
 .kpi-box[data-dash]:active, .kv-item[data-dash]:active, .bar-row[data-dash]:active { opacity: .7; }
 .pay-head[data-dash] { cursor: pointer; }
+
+/* v65 wallets */
+.wl-total { margin: 0 2px 10px; font-size: 14px; color: var(--text-muted); }
+.wl-card { padding-bottom: 12px; }
+.wl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+.wl-name { font-weight: 800; font-size: 16px; }
+.wl-bal { font-weight: 800; font-size: 20px; white-space: nowrap; }
+.wl-plus { color: var(--success); }
+.wl-minus { color: var(--danger); }
+.wl-moves { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+.wl-moves-title { font-weight: 700; font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+.wl-move { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+.wl-move:last-child { border-bottom: none; }
+.wl-move-main { min-width: 0; font-size: 14px; }
+.wl-move-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.wl-amt { font-weight: 800; white-space: nowrap; }
+.wl-undo { margin-top: 6px; }
