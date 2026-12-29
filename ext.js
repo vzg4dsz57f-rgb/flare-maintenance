@@ -51,7 +51,7 @@
       monthByMonth: 'Month by Month', month: 'Month', topCost: 'Highest Cost Items', topCount: 'Most Frequent Items', branchCompare: 'Branch Comparison',
       none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)',
       custom: 'Maintenance Report', allBranches: 'All branches', invoices: 'Invoices', approvedBy: 'Approved by', approvedOn: 'Approved on',
-      priceDiffs: 'Price differences', pdQuoted: 'Approved price (KWD)', pdActual: 'Actual cost (KWD)', pdDiff: 'Difference (KWD)', pdStatus: 'Difference status', pdBy: 'Difference approved by', pdReason: 'Reason', pdSt: { Pending: 'Waiting for approval', Approved: 'Approved', Rejected: 'Rejected', '': 'No increase' },
+      priceDiffs: 'Price differences', pdQuoted: 'Approved price (KWD)', pdActual: 'Actual cost (KWD)', pdDiff: 'Difference (KWD)', pdStatus: 'Difference status', pdBy: 'Difference approved by', pdReason: 'Reason', pdSt: { Pending: 'Waiting for approval', Approved: 'Approved', Rejected: 'Rejected', '': 'No increase' }, pdBelow: 'Below the approved price', finNote: 'Note for finance', reasonWord: 'Reason: ',
       paidSheet: 'Paid requests', pendingSheet: 'Awaiting payment', waitDays: 'Days waiting', asOf: 'as of', kwdWord: 'KWD',
       paidAmount: 'Paid (KWD)', paidOn: 'Paid on', invoice: 'Invoice', open: 'Open', branchDetails: 'Branch Details — every request',
       requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
@@ -77,7 +77,7 @@
       monthByMonth: 'مقارنة الشهور', month: 'الشهر', topCost: 'الأعلى تكلفة', topCount: 'الأكثر تكراراً', branchCompare: 'مقارنة الفروع',
       none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)',
       custom: 'تقرير الصيانة', allBranches: 'كل الفروع', invoices: 'الفواتير', approvedBy: 'وافق عليها', approvedOn: 'تاريخ الموافقة',
-      priceDiffs: 'فروق الأسعار', pdQuoted: 'السعر المعتمد (د.ك)', pdActual: 'التكلفة الفعلية (د.ك)', pdDiff: 'الفرق (د.ك)', pdStatus: 'حالة الفرق', pdBy: 'وافق على الفرق', pdReason: 'السبب', pdSt: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Rejected: 'مرفوض', '': 'لا توجد زيادة' },
+      priceDiffs: 'فروق الأسعار', pdQuoted: 'السعر المعتمد (د.ك)', pdActual: 'التكلفة الفعلية (د.ك)', pdDiff: 'الفرق (د.ك)', pdStatus: 'حالة الفرق', pdBy: 'وافق على الفرق', pdReason: 'السبب', pdSt: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Rejected: 'مرفوض', '': 'لا توجد زيادة' }, pdBelow: 'أقل من المعتمد', finNote: 'ملاحظة للمالية', reasonWord: 'السبب: ',
       paidSheet: 'الطلبات المدفوعة', pendingSheet: 'بانتظار الدفع', waitDays: 'أيام الانتظار', asOf: 'حتى', kwdWord: 'د.ك',
       paidAmount: 'المدفوع (د.ك)', paidOn: 'تاريخ الدفع', invoice: 'الفاتورة', open: 'فتح', branchDetails: 'تفاصيل الفروع — كل طلب',
       requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
@@ -410,6 +410,9 @@
     return T.statuses[st.toStatus] || st.toStatus || st.actionType;
   }
   function link(href, text) { return href ? { href, text } : ''; }
+  // v66: the actual cost and a note written by the server, shown beside what was paid.
+  function actualOf(d) { return d && d.actualCost !== '' && d.actualCost !== null && d.actualCost !== undefined ? d.actualCost : ''; }
+  function costNote(d, lang) { const n = d ? (lang === 'ar' ? d.costNoteAr : d.costNoteEn) : ''; return n ? n + (d.reason ? ' ' + REP[lang].reasonWord + d.reason : '') : ''; }
 
   /** Report as plain tables in one language — shared by the screen, the PDF print and the Excel export. */
   function reportTables(rep, lang, forExport) {
@@ -432,13 +435,13 @@
       rows: rep.fixedItems.map((f) => [f.requestId, nm(f, 'branchName', lang), nm(f, 'categoryName', lang),
         (f.equipment ? f.equipment + ' — ' : '') + f.description, String(f.closedAt || '').substring(0, 10),
         lang === 'ar' ? f.techNamesAr : f.techNamesEn, f.cost]) });
-    tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.vendorPhone, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.paidOn, T.invoice],
+    tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.vendorPhone, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.pdActual, T.note, T.paidOn, T.invoice],
       rows: (rep.invoices || []).map((v) => [v.requestId, nm(v, 'branchName', lang), (v.equipment ? v.equipment + ' — ' : '') + v.description, v.vendorName, v.vendorPhone || '', v.amount,
-        nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, day(v.paymentDate), link(v.invoiceUrl, T.open)]) });
+        nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, actualOf(v), costNote(v, lang), day(v.paymentDate), link(v.invoiceUrl, T.open)]) });
     if ((rep.priceDiffs || []).length) {
-      tables.push({ title: T.priceDiffs, headers: [T.request, T.branch, T.item, T.pdQuoted, T.pdActual, T.pdDiff, T.pdStatus, T.pdBy, T.pdReason],
+      tables.push({ title: T.priceDiffs, headers: [T.request, T.branch, T.item, T.pdQuoted, T.pdActual, T.pdDiff, T.pdStatus, T.pdBy, T.pdReason, T.finNote],
         rows: rep.priceDiffs.map((p) => [p.requestId, nm(p, 'branchName', lang), (p.equipment ? p.equipment + ' — ' : '') + p.description, p.quotedAmount, p.actualCost, p.diff,
-          T.pdSt[p.status] || p.status, nm(p, 'by', lang), p.reason || '']) });
+          !p.status && Number(p.diff) < 0 ? T.pdBelow : (T.pdSt[p.status] || p.status), nm(p, 'by', lang), p.reason || '', (lang === 'ar' ? p.financeNoteAr : p.financeNoteEn) || '']) });
     }
     tables.push({ title: T.quotes, headers: [T.request, T.branch, T.vendor, T.vendorPhone, T.amount, T.status, T.reason],
       rows: rep.quotations.map((q) => [q.requestId, nm(q, 'branchName', lang), q.vendorName, q.vendorPhone || '', q.amountKwd,
@@ -450,9 +453,9 @@
     tables.push({ title: T.recurring, headers: [T.item, T.branch, T.times, T.approvedCost],
       rows: rep.recurring.map((r) => [r.label, nm(r, 'branchName', lang), r.count, r.cost]) });
     if (forExport) {
-      tables.push({ title: T.details, headers: [T.request, T.branch, T.item, T.requestedBy, T.openedOn, T.status, T.vendor, T.vendorPhone, T.approvedBy, T.amount, T.paidAmount, T.stepsCol, T.before, T.after, T.invoice],
+      tables.push({ title: T.details, headers: [T.request, T.branch, T.item, T.requestedBy, T.openedOn, T.status, T.vendor, T.vendorPhone, T.approvedBy, T.amount, T.paidAmount, T.pdActual, T.note, T.stepsCol, T.before, T.after, T.invoice],
         rows: (rep.details || []).map((d) => [d.requestId, nm(d, 'branchName', lang), (d.equipment ? d.equipment + ' — ' : '') + d.description, nm(d, 'createdBy', lang), day(d.createdAt),
-          T.statuses[d.status] || d.status, d.vendorName || '', d.vendorPhone || '', nm(d, 'approvedBy', lang), d.approvedAmount || '', d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''),
+          T.statuses[d.status] || d.status, d.vendorName || '', d.vendorPhone || '', nm(d, 'approvedBy', lang), d.approvedAmount || '', d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''), actualOf(d), costNote(d, lang),
           (d.steps || []).map((st) => `${day(st.at)} ${stepLabel(st, T)} (${nm(st, 'by', lang)})`).join(' | '),
           (d.beforePhotos || []).map((p) => p.viewUrl).join(' '), (d.afterPhotos || []).map((p) => p.viewUrl).join(' '), d.invoice ? d.invoice.viewUrl : '']) });
     }
@@ -490,6 +493,7 @@
               <th>${esc(T.amount)}</th><td>${d.approvedAmount ? num3(d.approvedAmount) : '—'}</td></tr>
             <tr><th>${esc(T.paidAmount)}</th><td>${d.paymentStatus === 'Paid' ? num3(d.paidAmount) + ' · ' + esc(day(d.paymentDate)) : esc(T.pay[d.paymentStatus] || '')}</td>
               <th>${esc(T.invoice)}</th><td>${d.invoice ? cellHtml(link(d.invoice.viewUrl, T.open)) : '—'}</td></tr>
+            ${actualOf(d) !== '' ? `<tr><th>${esc(T.pdActual)}</th><td>${num3(actualOf(d))}</td><th>${esc(T.note)}</th><td>${esc(costNote(d, lang) || '—')}</td></tr>` : ''}
           </tbody></table>
           <div class="table-wrap"><table class="rep-table rd-steps"><thead><tr><th>${esc(T.when)}</th><th>${esc(T.action)}</th><th>${esc(T.by)}</th><th>${esc(T.note)}</th></tr></thead><tbody>
             ${(d.steps || []).map((st) => `<tr><td>${esc(day(st.at))}</td><td>${esc(stepLabel(st, T))}</td><td>${esc(nm(st, 'by', lang))}</td><td>${esc(st.note)}</td></tr>`).join('')}
@@ -941,9 +945,9 @@
       band(ws, 1, 'Flare Fitness', 9, 'band');
       band(ws, 2, pay.title, 9, 'sub');
       band(ws, 3, `${T.requests}: ${pay.rows.length}    |    ${T.total}: ${num3(total)} ${T.kwdWord}    |    ${T.generated}: ${pay.today}`, 9, 'muted');
-      const pCols = [{ h: T.request }, { h: T.branch }, { h: T.item, wrap: 40 }, { h: T.category }, { h: T.tech }, { h: T.status }, { h: T.amount, money: true }, { h: T.approvedOn },
+      const pCols = [{ h: T.request }, { h: T.branch }, { h: T.item, wrap: 40 }, { h: T.category }, { h: T.tech }, { h: T.status }, { h: T.amount, money: true }, { h: T.pdActual, money: true }, { h: T.note, wrap: 40 }, { h: T.approvedOn },
         pay.kind === 'paid' ? { h: T.paidOn } : { h: T.waitDays, num: true }];
-      const pRows = pay.rows.map((row) => [row.requestId, row.branch, row.description, row.category, row.tech, row.status, row.amount, row.approvedOn,
+      const pRows = pay.rows.map((row) => [row.requestId, row.branch, row.description, row.category, row.tech, row.status, row.amount, actualOf(row), costNote(row, lang), row.approvedOn,
         pay.kind === 'paid' ? row.paidOn : row.waitDays]);
       const res = writeTable(ws, 5, pTitle, pCols, pRows, { label: `${T.total} (${pRows.length})`, sum: [6] });
       if (pRows.length) {
@@ -1001,7 +1005,7 @@
     const reqCols = [
       { h: T.request }, { h: T.openedOn }, { h: T.item, wrap: 34 }, { h: T.category }, { h: T.requestedBy }, { h: T.tech }, { h: T.status },
       { h: T.vendor }, { h: T.vendorPhone, ltr: true }, { h: T.approvedBy }, { h: T.approvedOn }, { h: T.amount, money: true }, { h: T.paidAmount, money: true },
-      { h: T.paidOn }, { h: T.invoice }, { h: T.before, wrap: 40 }, { h: T.after, wrap: 40 }, { h: T.stepsCol, wrap: 55 }
+      { h: T.pdActual, money: true }, { h: T.note, wrap: 40 }, { h: T.paidOn }, { h: T.invoice }, { h: T.before, wrap: 40 }, { h: T.after, wrap: 40 }, { h: T.stepsCol, wrap: 55 }
     ];
     const photos = (list) => {
       const urls = (list || []).map((p) => p && (p.viewUrl || p.thumbUrl)).filter(Boolean);
@@ -1021,7 +1025,7 @@
         d.requestId, day(d.createdAt), (d.equipment ? d.equipment + ' — ' : '') + (d.description || ''), nm(d, 'categoryName', lang),
         nm(d, 'createdBy', lang), lang === 'ar' ? d.techNamesAr : d.techNamesEn, T.statuses[d.status] || d.status,
         d.vendorName || '', d.vendorPhone || '', nm(d, 'approvedBy', lang), day(d.approvedAt), d.approvedAmount || '',
-        d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''), day(d.paymentDate),
+        d.paymentStatus === 'Paid' ? d.paidAmount : (T.pay[d.paymentStatus] || ''), actualOf(d), costNote(d, lang), day(d.paymentDate),
         d.invoice && d.invoice.viewUrl ? { href: d.invoice.viewUrl, text: T.open } : '',
         photos(d.beforePhotos), photos(d.afterPhotos),
         (d.steps || []).map((st) => `${day(st.at)} — ${stepLabel(st, T)} (${nm(st, 'by', lang)})${st.note ? ': ' + st.note : ''}`).join('\n')
@@ -1208,9 +1212,13 @@
     else list = list.filter((r) => r.paymentStatus === 'Pending' && (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status))
       .sort((a, b) => String(a.ownerDecisionAt || '').localeCompare(String(b.ownerDecisionAt || '')));
     const today = kwDayOf(new Date().toISOString());
+    const det = {};
+    (rep.details || []).forEach((d) => { det[d.requestId] = d; });
     return list.map((r) => {
       const ok = kwDayOf(r.ownerDecisionAt);
+      const dd = det[r.requestId] || {};
       return {
+        actualCost: actualOf(dd), costNoteAr: dd.costNoteAr || '', costNoteEn: dd.costNoteEn || '', reason: dd.costNoteAr ? (dd.reason || '') : '',
         requestId: r.requestId,
         branch: r.branch ? nm(r.branch, 'name', lang) : '',
         description: r.description || '',
@@ -1231,8 +1239,8 @@
   }
   function payAoa(pay, lang) {
     const T = REP[lang];
-    const aoa = [['Flare Fitness'], [pay.title], [], [T.request, T.branch, T.item, T.category, T.tech, T.status, T.amount, T.approvedOn, pay.kind === 'paid' ? T.paidOn : T.waitDays]];
-    pay.rows.forEach((r) => aoa.push([r.requestId, r.branch, r.description, r.category, r.tech, r.status, r.amount, r.approvedOn, pay.kind === 'paid' ? r.paidOn : r.waitDays]));
+    const aoa = [['Flare Fitness'], [pay.title], [], [T.request, T.branch, T.item, T.category, T.tech, T.status, T.amount, T.pdActual, T.note, T.approvedOn, pay.kind === 'paid' ? T.paidOn : T.waitDays]];
+    pay.rows.forEach((r) => aoa.push([r.requestId, r.branch, r.description, r.category, r.tech, r.status, r.amount, actualOf(r), costNote(r, lang), r.approvedOn, pay.kind === 'paid' ? r.paidOn : r.waitDays]));
     return aoa;
   }
 
