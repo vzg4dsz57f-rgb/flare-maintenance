@@ -166,7 +166,8 @@
   // A technician who also supervises the cleaning of some branches keeps every technician screen and gets the cleaning one beside them.
   function isBoth() { return !!state.session && ['Technician', 'Technician Supervisor'].includes(state.session.role) && !!state.cleaningToo; }
   // Finance opens the cleaning screen to look only: what was bought, and the report.
-  function canClean() { return isCleaner() || isBoth() || (!!state.session && ['GS Manager', 'Finance'].includes(state.session.role)); }
+  function canClean() { return isCleaner() || isBoth() || (!!state.session && ['GS Manager', 'Finance', 'Owner'].includes(state.session.role)); }
+  function noStore() { return !!state.session && state.session.role === 'Engineer'; } // v72
 
   // --- Topbar & Bottom Nav ---
   function renderChrome() {
@@ -261,8 +262,8 @@
         navItems.push({ id: 'dashboard', icon: '📊', label: I18N.lang === 'ar' ? 'المتابعة' : I18N.t('dashboard') });
         navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
       }
-      navItems.push(storeItem);
-      if (isBoth() || role === 'Finance' || role === 'GS Manager') navItems.push(cleaningItem);
+      if (role !== 'Engineer') navItems.push(storeItem); // v72: no store for the engineer
+      if (isBoth() || role === 'Finance' || role === 'GS Manager' || role === 'Owner') navItems.push(cleaningItem); // v72: owner sees cleaning, view only
       if (window.FLARE_WALLET && window.FLARE_WALLET.canSee(state.session)) navItems.push({ id: 'wallet', icon: '💼', label: window.FLARE_WALLET.label(state.session) }); // v65 wallets
       if (role === 'GS Manager') navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
     }
@@ -524,6 +525,7 @@
     const replace = !!(params.fromHistory || params.restore);
     if (isCleaner() && !(isBuyer() && route === 'store')) route = 'cleaning';
     if (route === 'home' && !finHome()) route = 'requests'; // v70
+    if (route === 'store' && noStore()) route = 'requests'; // v72
     state.route = route;
     if (route === 'cleaning') {
       setHash('#/cleaning', replace);
@@ -2354,6 +2356,7 @@
     }
     if (isCleaner() && !(isBuyer() && state.route === 'store')) state.route = 'cleaning';
     if (state.route === 'cleaning' && !canClean()) state.route = 'home';
+    if (state.route === 'store' && noStore()) { state.route = 'requests'; setHash('#/requests', true); } // v72
     if (state.route === 'home' && !finHome()) { // v70: the merged page, also when the app opens
       state.route = 'requests';
       const h = window.location.hash || '';
