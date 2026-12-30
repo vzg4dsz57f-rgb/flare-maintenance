@@ -57,7 +57,7 @@
       requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
       before: 'Before', after: 'After', invoicePhoto: 'Invoice', noPhotos: 'No photos', decision: 'Owner decision', notPaid: 'Not paid yet',
       noCost: 'No cost', requests: 'Requests', stepsCol: 'Steps', photos: 'Photos', details: 'Request Details',
-      search: 'Search by request no., item, technician or vendor', fAll: 'All', fOpen: 'Open', fClosed: 'Closed', expandAll: 'Open all', collapseAll: 'Close all',
+      search: 'Search by request no., item, technician or vendor', fAll: 'All', fOpen: 'Open', fClosed: 'Closed', fStopped: 'Rejected and cancelled', expandAll: 'Open all', collapseAll: 'Close all',
       moreTables: 'More tables', noMatch: 'No requests match your search.', tapHint: 'Tap a branch to see its requests, and tap a request to see its steps and photos.',
       statuses: { 'New': 'New', 'Under Review': 'Under review', 'Assigned': 'Assigned to technician', 'Inspection': 'Inspection', 'Quotation Submitted': 'Quotation submitted',
         'GS Review': 'Quotations reviewed', 'Owner Approval': 'Sent for owner approval', 'In Progress': 'Work in progress', 'Completed': 'Work completed', 'Confirmed': 'Confirmed by branch',
@@ -83,7 +83,7 @@
       requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
       before: 'قبل', after: 'بعد', invoicePhoto: 'الفاتورة', noPhotos: 'لا توجد صور', decision: 'قرار صاحب الشركة', notPaid: 'لم يُدفع بعد',
       noCost: 'بدون تكلفة', requests: 'طلبات', stepsCol: 'الخطوات', photos: 'الصور', details: 'تفاصيل الطلبات',
-      search: 'ابحث برقم الطلب أو البند أو الفني أو المورد', fAll: 'الكل', fOpen: 'المفتوحة', fClosed: 'المقفلة', expandAll: 'فتح الكل', collapseAll: 'إغلاق الكل',
+      search: 'ابحث برقم الطلب أو البند أو الفني أو المورد', fAll: 'الكل', fOpen: 'المفتوحة', fClosed: 'المقفلة', fStopped: 'المرفوضة والملغاة', expandAll: 'فتح الكل', collapseAll: 'إغلاق الكل',
       moreTables: 'جداول إضافية', noMatch: 'لا توجد طلبات مطابقة للبحث.', tapHint: 'اضغط على الفرع لعرض طلباته، واضغط على الطلب لعرض خطواته وصوره.',
       statuses: { 'New': 'طلب جديد', 'Under Review': 'قيد المراجعة', 'Assigned': 'تم التعيين لفني', 'Inspection': 'المعاينة', 'Quotation Submitted': 'تم تقديم عرض سعر',
         'GS Review': 'مراجعة العروض', 'Owner Approval': 'أُرسل لموافقة صاحب الشركة', 'In Progress': 'جاري التنفيذ', 'Completed': 'تم التنفيذ', 'Confirmed': 'أكده الفرع',
@@ -242,14 +242,15 @@
     if (isNaN(dt.getTime())) return s.substring(0, 7);
     return new Date(dt.getTime() + 3 * 3600000).toISOString().substring(0, 7);
   }
+  function pdWait(r) { return !!(r && r.priceDiff && r.priceDiff.status === 'Pending') && !['Cancelled', 'Rejected'].includes(r.status); } // v74: same as the requests page
   function dashSets(d) {
     const all = dashAll();
     const ym = d.month.year + '-' + String(d.month.month).padStart(2, '0');
     const sets = {
       open: all.filter((r) => DASH_ACTIVE.includes(r.status)),
       overdue: all.filter((r) => DASH_ACTIVE.includes(r.status) && r.isOverdue),
-      owner: all.filter((r) => r.status === 'Owner Approval'),
-      confirm: all.filter((r) => r.status === 'Completed'),
+      owner: all.filter((r) => r.status === 'Owner Approval' || pdWait(r)),
+      confirm: all.filter((r) => r.status === 'Completed' && !pdWait(r)),
       unassigned: all.filter((r) => r.status === 'New' || r.status === 'Under Review'),
       pay: all.filter((r) => r.paymentStatus === 'Pending' && (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status)),
       opened: all.filter((r) => kwMonthOf(r.createdAt) === ym),
@@ -521,6 +522,7 @@
   }
 
   const CLOSED_STATUSES = ['Closed', 'Confirmed', 'Rejected', 'Cancelled'];
+  function rdKind(st) { return ['Rejected', 'Cancelled'].indexOf(st) >= 0 ? 'stopped' : (CLOSED_STATUSES.indexOf(st) >= 0 ? 'closed' : 'open'); } // v74
 
   /** Full detail of one request: who, steps, approval, amounts and photos (shown when the row is opened). */
   function requestBodyHtml(d, lang) {
@@ -558,7 +560,8 @@
         <div class="rd-chips">
           <button type="button" class="rd-chip active" data-rdf="all">${esc(T.fAll)} (${details.length})</button>
           <button type="button" class="rd-chip" data-rdf="open">${esc(T.fOpen)} (${openNow})</button>
-          <button type="button" class="rd-chip" data-rdf="closed">${esc(T.fClosed)} (${details.length - openNow})</button>
+          <button type="button" class="rd-chip" data-rdf="closed">${esc(T.fClosed)} (${details.filter((d) => rdKind(d.status) === 'closed').length})</button>
+          <button type="button" class="rd-chip" data-rdf="stopped">${esc(T.fStopped)} (${details.filter((d) => rdKind(d.status) === 'stopped').length})</button>
           <button type="button" class="rd-chip rd-chip-ghost" data-rdx="open">${esc(T.expandAll)}</button>
           <button type="button" class="rd-chip rd-chip-ghost" data-rdx="close">${esc(T.collapseAll)}</button>
         </div>
@@ -576,7 +579,7 @@
         const item = (d.equipment ? d.equipment + ' — ' : '') + (d.description || '');
         const hay = [d.requestId, item, d.techNamesAr, d.techNamesEn, d.vendorName, d.vendorPhone, nm(d, 'createdBy', lang), nm(d, 'approvedBy', lang), T.statuses[d.status] || d.status]
           .join(' ').toLowerCase();
-        html += `<details class="rd-req" data-st="${closed ? 'closed' : 'open'}" data-s="${esc(hay)}">
+        html += `<details class="rd-req" data-st="${rdKind(d.status)}" data-s="${esc(hay)}">
           <summary class="rd-req-head"><span class="rd-id">${esc(d.requestId)}</span>
             <span class="rd-item">${esc(item)}</span>
             <span class="rd-status ${closed ? 'rd-st-closed' : 'rd-st-open'}">${esc(T.statuses[d.status] || d.status)}</span>

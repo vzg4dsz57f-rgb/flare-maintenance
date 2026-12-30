@@ -742,6 +742,7 @@
   ];
   function reqGroupIndex(r) {
     const st = r.status;
+    if (pdWaits(r)) return 2; // v74: a price difference waiting for approval stays with the owner
     if ((st === 'Confirmed' || st === 'Closed') && r.paymentStatus === 'Pending') return 6;
     for (let i = 0; i < REQ_GROUPS.length; i++) {
       if (REQ_GROUPS[i].pay) continue;
@@ -749,9 +750,13 @@
     }
     return 3; // unknown status: keep it with the open work
   }
+  // v74: inside every group, Safety first, then Urgent, then Normal, then Low.
+  const PRIO_RANK = { Safety: 0, Urgent: 1, Normal: 2, Low: 3 };
+  function prioRank(r) { const v = PRIO_RANK[r && r.priority]; return v === undefined ? 2 : v; }
+  function pdWaits(r) { return !!(r && r.priceDiff && r.priceDiff.status === 'Pending') && !['Cancelled', 'Rejected'].includes(r.status); }
   function groupRequests(list) {
     const keyed = (list || []).map((r, i) => ({ r, i, g: reqGroupIndex(r) }));
-    keyed.sort((a, b) => (a.g - b.g) ||
+    keyed.sort((a, b) => (a.g - b.g) || (prioRank(a.r) - prioRank(b.r)) ||
       ((b.r.needsMyAction ? 1 : 0) - (a.r.needsMyAction ? 1 : 0)) ||
       ((b.r.isOverdue ? 1 : 0) - (a.r.isOverdue ? 1 : 0)) ||
       (a.i - b.i));
@@ -838,7 +843,7 @@
     const t = (r) => { const d = Date.parse(r.createdAt); return isNaN(d) ? 0 : d; };
     return WHO.filter((w) => by[w.key]).map((w) => ({
       w,
-      items: by[w.key].sort((a, b) => ((b.r.isOverdue ? 1 : 0) - (a.r.isOverdue ? 1 : 0)) ||
+      items: by[w.key].sort((a, b) => (prioRank(a.r) - prioRank(b.r)) || ((b.r.isOverdue ? 1 : 0) - (a.r.isOverdue ? 1 : 0)) ||
         (a.r.isOverdue && b.r.isOverdue ? t(a.r) - t(b.r) : 0) || (a.i - b.i)).map((x) => x.r)
     }));
   }
@@ -1573,7 +1578,7 @@
     if (!isChef && (isAssignedTech || isGS || isSup) && (req.status === 'In Progress' || (['Assigned', 'Inspection'].includes(req.status) && req.ownerDecision === 'Approved')) && !pdPending) {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="completeWork">${esc(I18N.t('completeWorkBtn'))}</button>`);
     }
-    if ((isBranchResp || isGS) && req.status === 'Completed') {
+    if ((isBranchResp || isGS) && req.status === 'Completed' && !pdPending) {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="confirmWork">${esc(I18N.t('confirmCompletionBtn'))}</button>`);
     }
     if (isFinance && (req.ownerDecision === 'Approved' || (isChef && req.closedAt)) && req.paymentStatus === 'Pending' && !pdPending) {

@@ -14,7 +14,7 @@
     ar: {
       title: 'أدوات النظافة', refresh: 'تحديث', cancel: 'إلغاء', close: 'إغلاق', save: 'حفظ', saved: 'تم الحفظ', all: 'الكل', search: 'ابحث عن صنف', back: 'رجوع', total: 'الإجمالي', excel: 'Excel', done: 'تم', cur: 'د.ك',
       sec: { CLIENT: 'أدوات العملاء', CLEANING: 'أدوات التنظيف', ACCESSORY: 'إكسسوارات' }, units: { CTN: 'كرتون', PKT: 'باكيت', KG: 'كيلو', GAL: 'جالون', BTL: 'عبوة', EA: 'حبة', BAG: 'كيس' },
-      st: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Returned: 'أُعيد للتعديل', Received: 'تم الاستلام' },
+      st: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Bought: 'تم الشراء، بانتظار الاستلام', Returned: 'أُعيد للتعديل', Received: 'تم الاستلام' },
       orderFor: 'طلب شهر', noBranch: 'لم يُحدد لك فرع بعد. تواصل مع مدير الخدمات العامة.', stepCount: '1. جرد الموجود', stepOrder: '2. طلب الشهر الجديد',
       countHint: 'اكتب الكمية الموجودة في الفرع الآن. يمكن كتابة نصف كرتون 0.5. الصنف الذي تتركه فارغاً يُسجل صفراً.', countStart: 'ابدأ الجرد', countEdit: 'تعديل الجرد', countSave: 'حفظ الجرد', countDone: 'تم الجرد', countNone: 'لم يتم الجرد بعد',
       countConfirm: 'حفظ الجرد؟', countBlank: 'أصناف بدون كمية ستُسجل صفراً', countFilled: 'أصناف كُتبت كميتها', countSaved: 'تم حفظ الجرد. يمكنك الآن طلب الشهر الجديد.', orderAfter: 'يُفتح الطلب بعد حفظ الجرد.',
@@ -43,7 +43,7 @@
     en: {
       title: 'Cleaning supplies', refresh: 'Refresh', cancel: 'Cancel', close: 'Close', save: 'Save', saved: 'Saved', all: 'All', search: 'Search for an item', back: 'Back', total: 'Total', excel: 'Excel', done: 'Done', cur: 'KWD',
       sec: { CLIENT: 'Client items', CLEANING: 'Cleaning tools', ACCESSORY: 'Accessories' }, units: { CTN: 'carton', PKT: 'packet', KG: 'kg', GAL: 'gallon', BTL: 'bottle', EA: 'pc', BAG: 'bag' },
-      st: { Pending: 'Waiting for approval', Approved: 'Approved', Returned: 'Returned to edit', Received: 'Received' },
+      st: { Pending: 'Waiting for approval', Approved: 'Approved', Bought: 'Bought, waiting for receipt', Returned: 'Returned to edit', Received: 'Received' },
       orderFor: 'Order for', noBranch: 'No branch has been set for you yet. Contact the GS Manager.', stepCount: '1. Count what you have', stepOrder: '2. Order for the new month',
       countHint: 'Enter the quantity in the branch now. Half a carton is 0.5. An item left empty is recorded as zero.', countStart: 'Start the count', countEdit: 'Edit the count', countSave: 'Save the count', countDone: 'Counted', countNone: 'Not counted yet',
       countConfirm: 'Save the count?', countBlank: 'items without a quantity, recorded as zero', countFilled: 'items with a quantity', countSaved: 'Count saved. You can now order for the new month.', orderAfter: 'The order opens once the count is saved.',
@@ -120,7 +120,9 @@
   const locked = (b) => !!b.order && (b.order.status === 'Approved' || b.order.status === 'Received');
   const isNow = () => st.data.cycle === st.data.currentCycle;
   const empty = (txt) => `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(txt)}</div>`;
-  const badge = (s) => `<span class="badge ${{ Pending: 'badge-under-review', Approved: 'badge-in-progress', Returned: 'prio-urgent', Received: 'badge-completed' }[s] || ''}">${esc(TM('st', s))}</span>`;
+  const badge = (s) => `<span class="badge ${{ Pending: 'badge-under-review', Approved: 'badge-in-progress', Bought: 'badge-owner-approval', Returned: 'prio-urgent', Received: 'badge-completed' }[s] || ''}">${esc(TM('st', s))}</span>`;
+  // v74: approved, purchasing has finished every line (bought, or closed with a reason), and something is waiting to be received.
+  const stOf = (o) => (o && o.status === 'Approved' && !!o.boughtAt && (o.byLine ? !o.items.some(isOpen) : true) && toReceive(o) ? 'Bought' : o.status);
   const footer = (okId, okText, cls) => `<div style="display:flex;gap:8px;margin-top:14px;"><button id="${okId}" class="btn ${cls || 'btn-primary'}" style="flex:1;" type="button" data-busy>${esc(okText)}</button><button id="cl-x" class="btn btn-outline" type="button">${esc(T('cancel'))}</button></div>`;
   const wireClose = () => { const x = $('cl-x'); if (x) x.onclick = APP.closeModal; };
 
@@ -344,7 +346,7 @@
   function orderCard(o, budget, counted) {
     const sheet = !o.createdByUserId;
     const count = sheet ? null : counted;
-    return `<div class="st-order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(T('orderFor'))} ${esc(cycName(o.cycle))}</strong>${badge(o.status)}</div>
+    return `<div class="st-order"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(T('orderFor'))} ${esc(cycName(o.cycle))}</strong>${badge(stOf(o))}</div>
       <div class="muted-sm">${sheet ? esc(T('fromSheet')) : `${esc(o.orderId)} · ${esc(T('by'))} ${esc(nmB(o, 'createdByName'))} · ${esc(APP.formatDateShort(o.createdAt))}`}</div>
       ${budget ? bars(o.totals, budget) : `<div class="muted-sm">${SECTIONS.filter((s) => s !== 'ACCESSORY' || o.totals[s]).map((s) => `${esc(TM('sec', s))}: ${esc(money(o.totals[s]))}`).join(' · ')}</div>`}
       ${o.changedFrom ? `<div class="alert alert-warning" style="margin:8px 0 0;">${esc(T(o.items.some((it) => (it.okQty !== null && it.okQty !== undefined) || (it.okPrice !== null && it.okPrice !== undefined)) ? 'buyChanged' : 'buyDiff'))}<div><strong>${esc(T('wasTotal'))} ${esc(money(sumOf(o.changedFrom)))} ${esc(T('nowTotal'))} ${esc(money(sumOf(o.totals)))}</strong></div></div>` : ''}
@@ -634,7 +636,7 @@
     const sum = { t: noTotals(), b: { CLIENT: null, CLEANING: null } };
     list.forEach((b) => { if (b.order && b.order.status !== 'Returned') addTotals(sum.t, b.order.totals); BUDGETED.forEach((s) => { if (b.budget[s] !== null) sum.b[s] = (sum.b[s] || 0) + b.budget[s]; }); });
     $('cl-body').innerHTML = `${monthPicker()}<div class="card"><h3 class="card-title">${esc(T('allBranches'))}</h3>${bars(sum.t, sum.b)}</div>
-      ${list.slice().sort((a, b) => rank(a) - rank(b)).map((b) => `<button type="button" class="card cl-branch" data-cl-open="${esc(b.branchId)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(nm(b))}</strong>${b.order ? badge(b.order.status) : `<span class="muted-sm">${esc(T('order'))}: ${esc(T('notSent'))}</span>`}</div>
+      ${list.slice().sort((a, b) => rank(a) - rank(b)).map((b) => `<button type="button" class="card cl-branch" data-cl-open="${esc(b.branchId)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><strong>${esc(nm(b))}</strong>${b.order ? badge(stOf(b.order)) : `<span class="muted-sm">${esc(T('order'))}: ${esc(T('notSent'))}</span>`}</div>
         <div class="muted-sm">${esc(T('count'))}: ${b.count ? `✅ ${esc(APP.formatDateShort(b.count.updatedAt))}` : esc(T('no'))}</div>${b.order && b.order.changedFrom ? `<div class="cl-chg" style="font-size:12.5px;">⚠️ ${esc(T('changedTag'))}: ${esc(money(sumOf(b.order.changedFrom)))} ${ARR()} ${esc(money(sumOf(b.order.totals)))}</div>` : ''}${b.order && b.order.items.some(isShort) ? `<div class="cl-chg" style="font-size:12.5px;">${esc(T('missT'))}: ${b.order.items.filter(isShort).length}</div>` : ''}${boardLine(b)}${bars(b.order ? b.order.totals : {}, b.budget)}</button>`).join('')}`;
     wireMonth();
     root().querySelectorAll('[data-cl-open]').forEach((x) => { x.onclick = () => { st.listBackY = window.pageYOffset || 0; st.branchId = x.dataset.clOpen; st.mode = 'home'; render(); window.scrollTo(0, 0); }; });
