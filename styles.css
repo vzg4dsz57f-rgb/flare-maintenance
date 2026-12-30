@@ -969,7 +969,7 @@ input.form-control, select.form-control, textarea.form-control {
 .req-group-h:first-child { margin-top: 4px; }
 .req-group-n { min-width: 24px; text-align: center; background: var(--surface-alt, #f1f5f9); border-radius: 999px; padding: 1px 8px; font-size: 12px; }
 .req-group-6 { color: #b45309; }
-.req-group-9 { color: #b91c1c; }
+.req-group-8 { color: #b91c1c; }
 
 .badge.req-returned { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
 .req-card-top .req-id { white-space: nowrap; }
@@ -1049,8 +1049,8 @@ input.form-control, select.form-control, textarea.form-control {
 .who-sec > .tech-sec-h { font-size: 15px; }
 .who-sec.who-me { border: 2px solid var(--primary); background: #fff7f0; }
 .who-sec.who-me > .tech-sec-h .req-group-n { background: var(--primary); color: #fff; }
-.who-sec.who-done { background: var(--surface-alt, #f1f5f9); }
-.who-sec.who-done > .tech-sec-h { color: var(--text-muted, #64748b); }
+.who-sec.who-done, .who-sec.who-stopped { background: var(--surface-alt, #f1f5f9); }
+.who-sec.who-done > .tech-sec-h, .who-sec.who-stopped > .tech-sec-h { color: var(--text-muted, #64748b); }
 .who-sec > .tech-sec-h { justify-content: flex-start; gap: 8px; }
 .who-sec > .tech-sec-h .req-group-n { margin-inline-start: auto; }
 
@@ -1071,8 +1071,8 @@ input.form-control, select.form-control, textarea.form-control {
 .who-sec.who-me { border: 0; background: transparent; }
 .who-sec.who-me > .tech-sec-h { border: 1.5px solid var(--primary); background: #fff7f0; }
 .who-sec.who-me > .tech-sec-h .req-group-n { background: var(--primary); color: #fff; min-width: 36px; height: 36px; padding: 0; }
-.who-sec.who-done { background: transparent; }
-.who-sec.who-done > .tech-sec-h { background: var(--surface-alt, #f1f5f9); color: var(--text-muted, #64748b); }
+.who-sec.who-done, .who-sec.who-stopped { background: transparent; }
+.who-sec.who-done > .tech-sec-h, .who-sec.who-stopped > .tech-sec-h { background: var(--surface-alt, #f1f5f9); color: var(--text-muted, #64748b); }
 .who-body { padding-top: 10px; }
 .who-body > .req-card:last-child { margin-bottom: 4px; }
 

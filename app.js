@@ -737,8 +737,7 @@
     { key: 'grpDone', statuses: ['Completed'] },
     { key: 'grpPay', statuses: ['Confirmed', 'Closed'], pay: true },
     { key: 'grpClosed', statuses: ['Confirmed', 'Closed'] },
-    { key: 'grpCancel', statuses: ['Cancelled'] },
-    { key: 'grpReject', statuses: ['Rejected'] }
+    { key: 'grpStopped', statuses: ['Cancelled', 'Rejected'] } // v75: rejected and cancelled together, as in the report
   ];
   function reqGroupIndex(r) {
     const st = r.status;
@@ -822,11 +821,12 @@
     { key: 'branch', icon: '🏢', ar: 'بانتظار تأكيد الفرع', en: 'Waiting for the branch to confirm' },
     { key: 'pay', icon: '💵', ar: 'منتهية - بانتظار الدفع', en: 'Finished, waiting for payment' },
     { key: 'hold', icon: '⏸️', ar: 'معلّقة', en: 'On hold' },
-    { key: 'done', icon: '✔️', ar: 'منتهية', en: 'Finished' }
+    { key: 'done', icon: '✔️', ar: 'المقفلة', en: 'Closed' },
+    { key: 'stopped', icon: '⛔', ar: 'المرفوضة والملغاة', en: 'Rejected and cancelled' }
   ];
   function whoKey(r) {
     const st = r.status;
-    if (['Cancelled', 'Rejected'].includes(st)) return 'done';
+    if (['Cancelled', 'Rejected'].includes(st)) return 'stopped'; // v75: apart from the closed ones
     if (r.needsMyAction) return 'me';
     if (r.priceDiff && r.priceDiff.status === 'Pending') return 'owner';
     if (['New', 'Under Review', 'Quotation Submitted', 'GS Review'].includes(st)) return 'gs';
@@ -861,7 +861,7 @@
     const di = secs.findIndex((s) => s.w.key === 'done');
     return secs.map((s, idx) => {
       const id = 'who:' + s.w.key;
-      const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done'));
+      const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done' && s.w.key !== 'stopped'));
       return `<details class="tech-sec who-sec who-${s.w.key}" data-tech-sec="${id}" ${open ? 'open' : ''}>
         <summary class="tech-sec-h"><span>${s.w.icon} ${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
         <div class="who-body">${s.items.map(renderRequestCard).join('')}</div>
