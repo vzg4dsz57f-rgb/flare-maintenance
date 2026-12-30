@@ -52,6 +52,12 @@
       none: 'No data for this period.', generated: 'Generated', chartRequests: 'Requests opened per month', chartCost: 'Approved cost per month (KWD)',
       custom: 'Maintenance Report', allBranches: 'All branches', invoices: 'Invoices', approvedBy: 'Approved by', approvedOn: 'Approved on',
       priceDiffs: 'Price differences', pdQuoted: 'Approved price (KWD)', pdActual: 'Actual cost (KWD)', pdDiff: 'Difference (KWD)', pdStatus: 'Difference status', pdBy: 'Difference approved by', pdReason: 'Reason', pdSt: { Pending: 'Waiting for approval', Approved: 'Approved', Rejected: 'Rejected', '': 'No increase' }, pdBelow: 'Below the approved price', finNote: 'Note for finance', reasonWord: 'Reason: ',
+      finSheet: 'Finance report', finSummary: 'Summary', finScope: 'paid: the chosen period; not paid: every request to date',
+      finPaid: 'Paid', finReady: 'Ready to pay', finWait: 'Price difference waiting for approval', finWaitSum: 'Price difference waiting for approval (increase)',
+      finState: 'Status', finCount: 'Requests', finAmount: 'Amount (KWD)', finWork: 'Work', finFirst: 'First approved amount (KWD)', finInc: 'Increase (KWD)', finTotal: 'Total (KWD)',
+      finOpenInv: 'Open invoice', finNoInv: 'None', finWaitWord: '(waiting for approval)', finRejWord: '(rejected)',
+      finNoteRunning: 'Work not finished yet', finNoteWait: (x) => 'Increase of ' + x + ' KWD waiting for the owner; not paid before approval', finNoteRej: (x) => 'Increase of ' + x + ' KWD was rejected',
+      finNoteBefore: (b, r) => b + ' KWD was paid before; ' + r + ' KWD is left to pay', finNoteOver: (x) => 'Paid ' + x + ' KWD more than the actual cost',
       paidSheet: 'Paid requests', pendingSheet: 'Awaiting payment', waitDays: 'Days waiting', asOf: 'as of', kwdWord: 'KWD',
       paidAmount: 'Paid (KWD)', paidOn: 'Paid on', invoice: 'Invoice', open: 'Open', branchDetails: 'Branch Details — every request',
       requestedBy: 'Requested by', openedOn: 'Opened on', steps: 'Steps', when: 'Date', action: 'Step', by: 'By', note: 'Note',
@@ -78,6 +84,12 @@
       none: 'لا توجد بيانات لهذه الفترة.', generated: 'تاريخ الإصدار', chartRequests: 'الطلبات المفتوحة لكل شهر', chartCost: 'التكلفة المعتمدة لكل شهر (د.ك)',
       custom: 'تقرير الصيانة', allBranches: 'كل الفروع', invoices: 'الفواتير', approvedBy: 'وافق عليها', approvedOn: 'تاريخ الموافقة',
       priceDiffs: 'فروق الأسعار', pdQuoted: 'السعر المعتمد (د.ك)', pdActual: 'التكلفة الفعلية (د.ك)', pdDiff: 'الفرق (د.ك)', pdStatus: 'حالة الفرق', pdBy: 'وافق على الفرق', pdReason: 'السبب', pdSt: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Rejected: 'مرفوض', '': 'لا توجد زيادة' }, pdBelow: 'أقل من المعتمد', finNote: 'ملاحظة للمالية', reasonWord: 'السبب: ',
+      finSheet: 'تقرير المالية', finSummary: 'الملخص', finScope: 'المدفوع: حسب الفترة المختارة، وغير المدفوع: كل الطلبات حتى اليوم',
+      finPaid: 'مدفوع', finReady: 'جاهز للدفع', finWait: 'فرق سعر بانتظار الموافقة', finWaitSum: 'فرق سعر بانتظار الموافقة (الزيادة)',
+      finState: 'الحالة', finCount: 'عدد الطلبات', finAmount: 'المبلغ (د.ك)', finWork: 'العمل', finFirst: 'المبلغ المعتمد أولًا (د.ك)', finInc: 'الزيادة (د.ك)', finTotal: 'الإجمالي (د.ك)',
+      finOpenInv: 'فتح الفاتورة', finNoInv: 'لا توجد', finWaitWord: '(بانتظار الموافقة)', finRejWord: '(مرفوضة)',
+      finNoteRunning: 'العمل لم ينتهِ بعد', finNoteWait: (x) => 'زيادة ' + x + ' د.ك بانتظار موافقة صاحب الشركة، ولا تُدفع قبل الموافقة', finNoteRej: (x) => 'رُفضت زيادة ' + x + ' د.ك',
+      finNoteBefore: (b, r) => 'دُفع ' + b + ' د.ك من قبل، والمتبقي للدفع ' + r + ' د.ك', finNoteOver: (x) => 'دُفع أكثر من التكلفة الفعلية بـ ' + x + ' د.ك',
       paidSheet: 'الطلبات المدفوعة', pendingSheet: 'بانتظار الدفع', waitDays: 'أيام الانتظار', asOf: 'حتى', kwdWord: 'د.ك',
       paidAmount: 'المدفوع (د.ك)', paidOn: 'تاريخ الدفع', invoice: 'الفاتورة', open: 'فتح', branchDetails: 'تفاصيل الفروع — كل طلب',
       requestedBy: 'مقدم الطلب', openedOn: 'تاريخ الفتح', steps: 'خطوات الطلب', when: 'التاريخ', action: 'الخطوة', by: 'بواسطة', note: 'ملاحظة',
@@ -732,8 +744,7 @@
           </select>
           <select id="rep-pay" class="form-control" style="grid-column:1 / -1;">
             <option value="all" ${ext.repPay === 'all' ? 'selected' : ''}>${esc(I18N.t('repPayAll'))}</option>
-            <option value="paid" ${ext.repPay === 'paid' ? 'selected' : ''}>${esc(I18N.t('repPayPaid'))}</option>
-            <option value="pending" ${ext.repPay === 'pending' ? 'selected' : ''}>${esc(I18N.t('repPayPending'))}</option>
+            <option value="fin" ${ext.repPay === 'fin' ? 'selected' : ''}>${esc(I18N.t('repPayFin'))}</option>
           </select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -979,6 +990,34 @@
       });
     }
 
+    // ---- v76: the finance report, one sheet: a summary of three lines, then every request with its status
+    if (pay && pay.kind === 'fin') {
+      const ws = newSheet(T.finSheet);
+      const NC = 11;
+      band(ws, 1, 'Flare Fitness', NC, 'band');
+      band(ws, 2, pay.title, NC, 'sub');
+      band(ws, 3, `${T.asOf} ${pay.today} · ${T.finScope}`, NC, 'muted');
+      const SF = { paid: 'DCFCE7', ready: 'DBEAFE', wait: 'FEF3C7' };
+      const SC = { paid: '166534', ready: '1E40AF', wait: '92400E' };
+      const sRes = writeTable(ws, 5, T.finSummary, [{ h: T.finState }, { h: T.finCount, num: true }, { h: T.finAmount, money: true }], finSummary(pay.rows, lang));
+      ['paid', 'ready', 'wait'].forEach((k, i) => { const c = ws.getCell(sRes.firstData + i, 1); c.fill = fill(SF[k]); c.font = { name: FONT, size: 10, bold: true, color: { argb: 'FF' + SC[k] } }; });
+      const cols = [{ h: T.request, ltr: true }, { h: T.branch }, { h: T.finWork, wrap: 34 }, { h: T.vendor }, { h: T.finFirst, money: true }, { h: T.finInc, money: true }, { h: T.finTotal, money: true },
+        { h: T.finState }, { h: T.paidOn, ltr: true }, { h: T.invoice }, { h: T.note, wrap: 40 }];
+      const rows = pay.rows.map((r) => [r.requestId, r.branch, r.description, r.vendorName, r.first, r.incCell, r.total, r.stateLabel, r.paidOn, r.inv || T.finNoInv, r.finNote]);
+      const res = writeTable(ws, sRes.next, T.finSheet, cols, rows);
+      pay.rows.forEach((r, i) => {
+        const c = ws.getCell(res.firstData + i, 8);
+        c.fill = fill(SF[r.state]);
+        c.font = { name: FONT, size: 10, bold: true, color: { argb: 'FF' + SC[r.state] } };
+        if (r.finNote) ws.getCell(res.firstData + i, 11).font = { name: FONT, size: 10, color: { argb: 'FFB91C1C' } };
+      });
+      if (rows.length) {
+        ws.views = [{ rightToLeft: rtl, state: 'frozen', ySplit: res.headRow, xSplit: 1 }];
+        ws.autoFilter = { from: { row: res.headRow, column: 1 }, to: { row: res.lastData, column: cols.length } };
+      }
+      finish(ws);
+      return wb;
+    }
     // ---- v60: paid or awaiting payment only, one sheet with status, technician and amount
     if (pay) {
       const pTitle = pay.kind === 'paid' ? T.paidSheet : T.pendingSheet;
@@ -1274,6 +1313,76 @@
       };
     });
   }
+  /** v76: one finance file. Not paid: every approved request to date; paid: inside the report's period. */
+  function finRowsFor(rep, lang) {
+    const T = REP[lang];
+    const p = rep.period;
+    const ym = p.type === 'month' ? `${p.year}-${String(p.month).padStart(2, '0')}` : '';
+    const inPeriod = (v) => {
+      const d = kwDayOf(v);
+      if (!d) return false;
+      if (p.type === 'range') return d >= p.from && d <= p.to;
+      if (p.type === 'year') return d.substring(0, 4) === String(p.year);
+      return d.substring(0, 7) === ym;
+    };
+    const e = 0.0005;
+    const f3 = (n) => Number(n || 0).toFixed(3);
+    const numv = (v) => (v !== null && v !== undefined && v !== '' && !isNaN(Number(v)) ? Number(v) : null);
+    const list = dashAll().filter((r) => !p.branchId || r.branchId === p.branchId)
+      .filter((r) => (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status))
+      .filter((r) => r.paymentStatus === 'Pending' || (r.paymentStatus === 'Paid' && inPeriod(r.paymentDate)));
+    const ORDER = { wait: 0, ready: 1, paid: 2 };
+    const rows = list.map((r) => {
+      const pd = r.priceDiff || null;
+      const amt = numv(r.financeApprovedAmount) || 0;
+      const quoted = pd && numv(pd.quotedAmount) !== null ? numv(pd.quotedAmount) : amt;
+      const actual = pd ? numv(pd.actualCost) : null;
+      const pdSt = pd ? String(pd.status || '') : '';
+      const inc = actual !== null && actual - quoted > e ? actual - quoted : 0;
+      const paid = r.paymentStatus === 'Paid';
+      const state = paid ? 'paid' : (pdSt === 'Pending' ? 'wait' : 'ready');
+      const before = pd && numv(pd.paidBefore) ? numv(pd.paidBefore) : 0;
+      const notes = [];
+      if (!['Completed', 'Closed', 'Confirmed'].includes(r.status) && !r.chefPath) notes.push(T.finNoteRunning);
+      if (pdSt === 'Pending' && inc) notes.push(T.finNoteWait(f3(inc)));
+      if (pdSt === 'Rejected' && inc) notes.push(T.finNoteRej(f3(inc)));
+      if (!paid && pdSt !== 'Pending' && before > e && amt - before > e) notes.push(T.finNoteBefore(f3(before), f3(amt - before)));
+      if (paid && actual !== null && amt - actual > e) notes.push(T.finNoteOver(f3(amt - actual)));
+      return {
+        state, ord: ORDER[state], sortDay: paid ? kwDayOf(r.paymentDate) : String(r.ownerDecisionAt || ''),
+        requestId: r.requestId,
+        branch: r.branch ? nm(r.branch, 'name', lang) : '',
+        description: r.description || '',
+        vendorName: r.vendorName || '',
+        first: quoted,
+        incCell: !inc ? '—' : (pdSt === 'Pending' ? `${f3(inc)} ${T.finWaitWord}` : (pdSt === 'Rejected' ? `${f3(inc)} ${T.finRejWord}` : inc)),
+        incNum: inc,
+        total: amt,
+        toPay: state === 'ready' ? Math.max(0, amt - before) : 0,
+        stateLabel: state === 'paid' ? T.finPaid : (state === 'ready' ? T.finReady : T.finWait),
+        paidOn: paid ? kwDayOf(r.paymentDate) : '',
+        inv: r.invoiceUrl ? { href: r.invoiceUrl, text: T.finOpenInv } : '',
+        finNote: notes.join(lang === 'ar' ? '، ' : '; ')
+      };
+    });
+    rows.sort((a, b) => (a.ord - b.ord) || String(a.sortDay).localeCompare(String(b.sortDay)) || String(a.requestId).localeCompare(String(b.requestId)));
+    return rows;
+  }
+  function finSummary(rows, lang) {
+    const T = REP[lang];
+    const pick = (s) => rows.filter((r) => r.state === s);
+    const sum = (l, k) => l.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+    const pd = pick('paid'), rd = pick('ready'), wt = pick('wait');
+    return [[T.finPaid, pd.length, sum(pd, 'total')], [T.finReady, rd.length, sum(rd, 'toPay')], [T.finWaitSum, wt.length, sum(wt, 'incNum')]];
+  }
+  function finAoa(pay, lang) {
+    const T = REP[lang];
+    const aoa = [['Flare Fitness'], [pay.title], [`${T.asOf} ${pay.today} · ${T.finScope}`], [], [T.finState, T.finCount, T.finAmount]];
+    finSummary(pay.rows, lang).forEach((r) => aoa.push(r));
+    aoa.push([], [T.request, T.branch, T.finWork, T.vendor, T.finFirst, T.finInc, T.finTotal, T.finState, T.paidOn, T.invoice, T.note]);
+    pay.rows.forEach((r) => aoa.push([r.requestId, r.branch, r.description, r.vendorName, r.first, r.incCell, r.total, r.stateLabel, r.paidOn, r.inv ? r.inv.href : T.finNoInv, r.finNote]));
+    return aoa;
+  }
   function payTitle(kind, rep, lang, today) {
     const T = REP[lang];
     if (kind === 'paid') return `${T.paidSheet} — ${periodTitle(rep, lang)}`;
@@ -1290,7 +1399,7 @@
     const rep0 = ext.report;
     if (!rep0) return;
     const lang = ext.repLang === 'en' ? 'en' : 'ar';
-    const kind = ext.repPay === 'paid' || ext.repPay === 'pending' ? ext.repPay : '';
+    const kind = ext.repPay === 'fin' || ext.repPay === 'paid' || ext.repPay === 'pending' ? 'fin' : ''; // v76: one finance file
     const btn = document.getElementById('rep-excel');
     const btnText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = I18N.t('excelPreparing'); }
@@ -1299,10 +1408,10 @@
         try { const r = await API.call('listDashRequests', {}); ext.dashReqs = (r && r.requests) || []; } catch (e) { /* the list below stays empty */ }
       }
       const today = kwDayOf(new Date().toISOString());
-      const tr = await translateForExport(kind ? payRowsFor(kind, rep0, lang) : rep0, lang);
+      const tr = await translateForExport(kind ? finRowsFor(rep0, lang) : rep0, lang);
       const rep = kind ? rep0 : tr.data;
-      const pay = kind ? { kind, rows: tr.data, today, title: payTitle(kind, rep0, lang, today) } : null;
-      const base = reportFileName(rep0) + (kind === 'paid' ? '_Paid' : (kind === 'pending' ? '_Awaiting_Payment' : '')) + (lang === 'ar' ? '_AR' : '_EN');
+      const pay = kind ? { kind, rows: tr.data, today, title: `${REP[lang].finSheet} — ${periodTitle(rep0, lang)}` } : null;
+      const base = reportFileName(rep0) + (kind ? '_Finance' : '') + (lang === 'ar' ? '_AR' : '_EN');
       let done = false;
       try {
         const ExcelJS = await loadExcelJs();
@@ -1311,7 +1420,7 @@
         downloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), base + '.xlsx');
         done = true;
       } catch (e) { /* fall through to the plain workbook */ }
-      const aoa = () => (pay ? payAoa(pay, lang) : tablesToAoa(rep, lang));
+      const aoa = () => (pay ? finAoa(pay, lang) : tablesToAoa(rep, lang));
       if (!done) {
         try {
           const XLSX = await loadSheetJs();
