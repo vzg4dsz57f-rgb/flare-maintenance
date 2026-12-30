@@ -1385,6 +1385,7 @@
               <strong>${esc(nm(u, 'name'))}</strong>
               <div class="muted-sm">${esc(I18N.roleOf(u))}${isTechRole(u.role) && (u.cleaningBranchIds || []).length ? ' + ' + esc(I18N.tMap('roles', 'Cleaning Supervisor')) : ''}${u.jobTitle && u.role !== 'Finance' ? ' · ' + esc(I18N.tMap('jobTitles', u.jobTitle)) : ''}${(u.cleaningBranchIds || []).length ? ' · ' + a.branches.filter((b) => u.cleaningBranchIds.includes(b.branchId)).map((b) => esc(nm(b, 'name'))).join('، ') : ''}</div>
               <div class="muted-sm">${u.email ? esc(u.email) : ''}${u.email && u.phone ? ' · ' : ''}${u.phone ? esc(u.phone) : ''}</div>
+              <div class="muted-sm adm-seen">🕒 ${esc(I18N.lang === 'ar' ? 'آخر دخول: ' : 'Last opened: ')}${u.lastSeenAt ? esc(APP.formatDateShort(u.lastSeenAt)) : esc(I18N.lang === 'ar' ? 'لم يُسجَّل بعد' : 'Not recorded yet')}</div>
               <div style="margin-top:4px;">
                 <span class="badge ${u.hasPin ? 'pay-paid' : 'pay-pending'}">${esc(I18N.t(u.hasPin ? 'hasPin' : 'noPin'))}</span>
                 ${u.isActive ? '' : `<span class="badge prio-low">${esc(I18N.t('inactive'))}</span>`}
