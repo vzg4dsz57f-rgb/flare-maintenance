@@ -338,9 +338,9 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
 @media (prefers-reduced-motion: reduce) { .rq-fab, .rq-fab span { transition: none; } }
 
 /* ---------- v85: the whole Flare logo with fire, faint and fixed behind the cards, like a watermark ---------- */
-body::before { background-image: url("logo-fire-bg.png?v=87"), var(--pattern); background-size: 250px auto, cover;
+body::before { background-image: url("logo-fire-bg.png?v=88"), var(--pattern); background-size: 250px auto, cover;
   background-position: center 56%, center top; background-repeat: no-repeat, no-repeat; }
-html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=87"), var(--pattern); }
+html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=88"), var(--pattern); }
 .topbar-logo { height: 40px; width: auto; object-fit: contain; }
 
 /* ---------- v85: while the app is loading, the logo with fire, then it goes as soon as the screen is ready ---------- */

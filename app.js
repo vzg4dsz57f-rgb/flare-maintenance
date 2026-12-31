@@ -167,7 +167,7 @@
   function isBoth() { return !!state.session && ['Technician', 'Technician Supervisor'].includes(state.session.role) && !!state.cleaningToo; }
   // Finance opens the cleaning screen to look only: what was bought, and the report.
   function canClean() { return isCleaner() || isBoth() || (!!state.session && ['GS Manager', 'Finance', 'Owner'].includes(state.session.role)); }
-  function noStore() { return !!state.session && state.session.role === 'Engineer'; } // v72
+  function noStore() { return !!state.session && (state.session.role === 'Engineer' || state.session.userId === 'USR-BR-07'); } // v72; v88: no store for Chef Yousef either
   function noReports() { return !!state.session && ['Technician', 'Technician Supervisor'].indexOf(state.session.role) !== -1; } // v77
 
   // --- Topbar & Bottom Nav ---
@@ -266,7 +266,7 @@
         navItems.push({ id: 'dashboard', icon: '📊', label: I18N.lang === 'ar' ? 'المتابعة' : I18N.t('dashboard') });
         if (!noReports()) navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') }); // v77: not for technicians
       }
-      if (role !== 'Engineer') navItems.push(storeItem); // v72: no store for the engineer
+      if (!noStore()) navItems.push(storeItem); // v72: no store for the engineer; v88: nor for Chef Yousef
       if (isBoth() || role === 'Finance' || role === 'GS Manager' || role === 'Owner') navItems.push(cleaningItem); // v72: owner sees cleaning, view only
       if (window.FLARE_WALLET && window.FLARE_WALLET.canSee(state.session)) navItems.push({ id: 'wallet', icon: '💼', label: window.FLARE_WALLET.label(state.session) }); // v65 wallets
       if (role === 'GS Manager') navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
