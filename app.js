@@ -880,6 +880,7 @@
   // v86: under a type heading the type is already said, so the card's square shows how long the request has been
   // in its current stage (red when it is late, by the same rule as the late mark) and the title shows the branch.
   let cardUnderType = false;
+  let cardQuiet = false; // v93: closed, rejected and on hold: the days square stays grey, never red
   function stageSquare(req) {
     const h = Number(req.hoursInStage);
     if (!isFinite(h) || h < 0) return window.FLARE_LOOK.catIcon(req, 22);
@@ -893,7 +894,7 @@
       unit = ar ? (n === 2 ? 'يومان' : n >= 3 && n <= 10 ? 'أيام' : n >= 11 ? 'يومًا' : 'يوم') : (n === 1 ? 'day' : 'days');
     }
     const t = (ar ? 'في هذه المرحلة منذ ' : 'In this stage for ') + n + ' ' + unit;
-    return `<span class="sq sq-age ${req.isOverdue ? 'sq-age-late' : ''}" title="${esc(t)}" aria-label="${esc(t)}"><b>${n}</b><small>${esc(unit)}</small></span>`;
+    return `<span class="sq sq-age ${req.isOverdue && !cardQuiet ? 'sq-age-late' : ''}" title="${esc(t)}" aria-label="${esc(t)}"><b>${n}</b><small>${esc(unit)}</small></span>`;
   }
   // the approved amount, where the request has one and this person's list carries it; otherwise how many quotes,
   // for the roles that work with quotes. The list has no quote amounts, so none is shown before approval.
@@ -1074,14 +1075,16 @@
   // Types with the most late requests come first, then the biggest; inside a type the stage's own order stays
   // (urgent first, then the oldest late one).
   function typeRows(s) {
-    if (s.items.length <= 3 || s.w.key === 'done' || s.w.key === 'stopped') return s.items.map(renderRequestCard).join('');
+    // v93: every stage row uses the same card (branch as the title, the days square, the type's small icon), as in
+    // "With the technicians" and "Waiting for the owner". Closed and rejected keep their newest-first order.
+    const quiet = ['done', 'stopped', 'hold'].indexOf(s.w.key) !== -1;
+    const cardsOf = (items) => { cardUnderType = true; cardQuiet = quiet; try { return items.map(renderRequestCard).join(''); } finally { cardUnderType = false; cardQuiet = false; } };
+    if (s.items.length <= 3 || s.w.key === 'done' || s.w.key === 'stopped') return cardsOf(s.items);
     const g = {}; const order = [];
     s.items.forEach((r) => { const k = r.categoryId || 'CAT-OTHER'; if (!g[k]) { g[k] = { k, r0: r, items: [], late: 0 }; order.push(k); } g[k].items.push(r); if (r.isOverdue) g[k].late++; });
     const gs = order.map((k) => g[k]).sort((a, b) => (b.late - a.late) || (b.items.length - a.items.length));
     return gs.map((x) => {
-      cardUnderType = true;
-      let cards = '';
-      try { cards = x.items.map(renderRequestCard).join(''); } finally { cardUnderType = false; }
+      const cards = cardsOf(x.items);
       return cards; // v87: no strip with the type's name and numbers; the type's small icon is on each card
     }).join('');
   }
