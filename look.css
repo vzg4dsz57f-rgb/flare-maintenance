@@ -338,9 +338,9 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
 @media (prefers-reduced-motion: reduce) { .rq-fab, .rq-fab span { transition: none; } }
 
 /* ---------- v85: the whole Flare logo with fire, faint and fixed behind the cards, like a watermark ---------- */
-body::before { background-image: url("logo-fire-bg.png?v=86"), var(--pattern); background-size: 250px auto, cover;
+body::before { background-image: url("logo-fire-bg.png?v=87"), var(--pattern); background-size: 250px auto, cover;
   background-position: center 56%, center top; background-repeat: no-repeat, no-repeat; }
-html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=86"), var(--pattern); }
+html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=87"), var(--pattern); }
 .topbar-logo { height: 40px; width: auto; object-fit: contain; }
 
 /* ---------- v85: while the app is loading, the logo with fire, then it goes as soon as the screen is ready ---------- */
@@ -367,3 +367,8 @@ html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v
 .sq-age.sq-age-late { background: var(--t-rd-bg); color: var(--t-rd); } .sq-age.sq-age-late small { color: var(--t-rd); }
 .rc-title .rc-amt { margin-inline-start: auto; flex: none; font-size: 13px; font-weight: 800; color: var(--text); background: var(--t-gr-bg); border-radius: 10px; padding: 2px 8px; }
 .rc-title .rc-amt.rc-q { background: var(--t-bl-bg); color: var(--t-bl); font-weight: 700; }
+
+/* v87: the type's small icon beside the branch name (cards under a stage with types one after another) */
+.rc-title .rc-cat { display: inline-flex; align-self: center; flex: none; line-height: 0; margin-inline-end: 2px; }
+.rc-title .rc-cat .ic { display: block; }
+.rc-cat-or { color: var(--t-or); } .rc-cat-bl { color: var(--t-bl); } .rc-cat-gr { color: var(--t-gr); } .rc-cat-sl { color: var(--t-sl); }

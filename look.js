@@ -55,6 +55,12 @@
     const c = CAT[req && req.categoryId] || CAT['CAT-OTHER'];
     return `<span class="sq sq-${c[1]}">${icon(c[0], size || 22)}</span>`;
   }
+  // v87: the type as a small plain icon beside a title (no square, no words; its name is read out and shown on hold)
+  function catMini(req, name) {
+    const c = CAT[req && req.categoryId] || CAT['CAT-OTHER'];
+    const n = String(name || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    return `<span class="rc-cat rc-cat-${c[1]}" role="img" aria-label="${n}" title="${n}">${icon(c[0], 15)}</span>`;
+  }
   function initials(name) {
     const w = String(name || '').replace(/[()]/g, ' ').trim().split(/\s+/).filter(Boolean);
     if (!w.length) return '؟';
@@ -79,5 +85,5 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('DOMContentLoaded', onScroll);
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* old phones */ } }
-  window.FLARE_LOOK = { icon, catIcon, initials, themePick, setTheme };
+  window.FLARE_LOOK = { icon, catIcon, catMini, initials, themePick, setTheme };
 })();

@@ -239,7 +239,9 @@
     btnNotify.setAttribute('aria-label', I18N.t('notifyBtn'));
     btnCounter.classList.remove('hidden');
     const cleaningOnly = isCleaner();
-    counterNum.textContent = String((cleaningOnly ? state.cleaningActionCount : state.actionRequiredCount) || 0);
+    const bellN = (cleaningOnly ? state.cleaningActionCount : state.actionRequiredCount) || 0;
+    counterNum.textContent = String(bellN);
+    counterNum.classList.toggle('hidden', !bellN); // v87: no "0" on the bell
     btnCounter.onclick = () => {
       if (cleaningOnly) { navigate('cleaning'); return; }
       state.homeTab = 'inbox';
@@ -816,7 +818,7 @@
         ${o.underType ? stageSquare(req) : L.catIcon(req, 22)}
         <div class="rc-main">
           ${o.underType
-            ? `<div class="rc-title"><strong>${esc(I18N.localizedName(req.branch))}</strong>${eqInfo ? `<span>${esc(eqInfo)}</span>` : ''}${cardMoney(req)}</div>`
+            ? `<div class="rc-title">${L.catMini(req, I18N.localizedName(req.category))}<strong>${esc(I18N.localizedName(req.branch))}</strong>${eqInfo ? `<span>${esc(eqInfo)}</span>` : ''}${cardMoney(req)}</div>`
             : `<div class="rc-title"><strong>${esc(I18N.localizedName(req.category))}</strong><span class="rc-dot">·</span><span>${esc(I18N.localizedName(req.branch))}${esc(eqInfo)}</span></div>`}
           <div class="rc-desc">${esc(req.description)}</div>
           ${o.pills || ''}
@@ -881,7 +883,7 @@
           </div>
           <div class="req-meta"><span class="req-id">${esc(req.requestId)}</span><span class="rm-i">${window.FLARE_LOOK.icon('user', 13)}${esc(getOpenedByLabel(req))}</span><span class="rm-i">${window.FLARE_LOOK.icon('wrench', 13)}${esc(techsStr)}</span></div>`;
     return `
-      <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}" data-cat="${esc(branchName)} ${esc(catName)}">
+      <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}" data-cat="${esc(branchName)} ${esc(catName)}"${cardUnderType ? ` data-type="${esc(req.categoryId || 'CAT-OTHER')}"` : ''}>
         ${reqRowHtml(req, { pills, underType: cardUnderType })}
       </div>
     `;
@@ -1024,16 +1026,14 @@
   // (urgent first, then the oldest late one).
   function typeRows(s) {
     if (s.items.length <= 3 || s.w.key === 'done' || s.w.key === 'stopped') return s.items.map(renderRequestCard).join('');
-    const L = window.FLARE_LOOK;
     const g = {}; const order = [];
     s.items.forEach((r) => { const k = r.categoryId || 'CAT-OTHER'; if (!g[k]) { g[k] = { k, r0: r, items: [], late: 0 }; order.push(k); } g[k].items.push(r); if (r.isOverdue) g[k].late++; });
     const gs = order.map((k) => g[k]).sort((a, b) => (b.late - a.late) || (b.items.length - a.items.length));
     return gs.map((x) => {
-      const late = x.late ? `<span class="badge od-late gt-late">${x.late} ${esc(I18N.t('overdueBadge'))}</span>` : '';
       cardUnderType = true;
       let cards = '';
       try { cards = x.items.map(renderRequestCard).join(''); } finally { cardUnderType = false; }
-      return `<div class="gt-h" role="heading" aria-level="3" data-type-head="${esc(x.k)}"><span class="gt-t">${L.catIcon(x.r0, 16)}<b>${esc(I18N.localizedName(x.r0.category))}</b></span><span class="gt-r">${late}<span class="gt-n">${x.items.length}</span></span></div>${cards}`;
+      return cards; // v87: no strip with the type's name and numbers; the type's small icon is on each card
     }).join('');
   }
   function renderByWho(list) {
