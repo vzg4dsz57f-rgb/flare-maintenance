@@ -337,10 +337,7 @@ body.look-scrolled .rq-fab span { display: inline-block; max-width: 0; opacity: 
 body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 196px); }
 @media (prefers-reduced-motion: reduce) { .rq-fab, .rq-fab span { transition: none; } }
 
-/* ---------- v85: the whole Flare logo with fire, faint and fixed behind the cards, like a watermark ---------- */
-body::before { background-image: url("logo-fire-bg.png?v=89"), var(--pattern); background-size: 250px auto, cover;
-  background-position: center 56%, center top; background-repeat: no-repeat, no-repeat; }
-html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=89"), var(--pattern); }
+/* v90: no Flare logo behind the cards any more (Ahmed); the waves stay as they were */
 .topbar-logo { height: 40px; width: auto; object-fit: contain; }
 
 /* ---------- v85: while the app is loading, the logo with fire, then it goes as soon as the screen is ready ---------- */
