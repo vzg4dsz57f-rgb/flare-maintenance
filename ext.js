@@ -124,10 +124,10 @@
   async function loadDashboard() {
     ext.loading = true; renderDashboard();
     // The waiting-for-payment box (v58) is worked out from the full request list.
-    const needList = !APP.state.requests.length || APP.state.listIsFiltered || !APP.state.listFetchedAt || Date.now() - APP.state.listFetchedAt > 60000;
+    const needList = !APP.state.requests.length || APP.state.listIsFiltered || !APP.state.listComplete || !APP.state.listFetchedAt || Date.now() - APP.state.listFetchedAt > 60000;
     const listP = role() === 'Finance'
       ? API.call('listDashRequests', {}).then((r) => { ext.dashReqs = (r && r.requests) || []; }).catch(() => {})
-      : (needList ? APP.refreshRequests().catch(() => {}) : Promise.resolve());
+      : (needList ? APP.refreshRequests().catch(() => {}) : Promise.resolve()).then(() => APP.listReady && APP.listReady()).catch(() => {}); // v79: wait for the finished requests too
     try { ext.dashboard = await API.call('getDashboard', {}); }
     catch (e) { APP.showToast(I18N.formatError(e.message)); }
     await listP;
@@ -1408,6 +1408,7 @@
     if (!rep0) return;
     const lang = ext.repLang === 'en' ? 'en' : 'ar';
     const kind = finFileOk() && (ext.repPay === 'fin' || ext.repPay === 'paid' || ext.repPay === 'pending') ? 'fin' : ''; // v76: one finance file; v77: not for technicians
+    if (kind && role() !== 'Finance' && APP.listReady) { if (!APP.state.listComplete || APP.state.listIsFiltered) await APP.refreshRequests().catch(() => {}); await APP.listReady(); } // v79: the finance file counts from the whole list
     const btn = document.getElementById('rep-excel');
     const btnText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = I18N.t('excelPreparing'); }

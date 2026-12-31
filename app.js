@@ -325,18 +325,54 @@
     if (cached) applyListData(cached);
   }
 
+  // v79: the list comes in two parts. Requests still in progress come first and show at once; finished ones
+  // (closed, rejected, cancelled, with nothing left to pay or approve) follow straight after. Photo links are left
+  // out of the list, because only the request page shows them. Counts and dashboards wait for the whole list.
+  let listSeq = 0;
+  let listReadyP = Promise.resolve();
+  const DONE_ST = ['Closed', 'Confirmed', 'Rejected', 'Cancelled'];
+  const byNewest = (a, b) => (a.createdAt < b.createdAt ? 1 : (a.createdAt > b.createdAt ? -1 : 0));
+  function saveListCache() {
+    API.cacheSet('list_' + state.session.userId, { requests: state.requests.slice(0, 150), actionRequiredCount: state.actionRequiredCount, cleaningToo: state.cleaningToo, meta: state.meta });
+  }
+  function listReady() { return listReadyP; }
+  async function loadDonePart(seq, openIds) {
+    try {
+      const d = await API.call('listRequests', { filters: {}, part: 'done', lite: true });
+      if (seq !== listSeq || state.listIsFiltered || !state.session) return;
+      const done = d.requests || [];
+      const doneIds = new Set(done.map((r) => r.requestId));
+      state.requests = state.requests.filter((r) => openIds.has(r.requestId) && !doneIds.has(r.requestId)).concat(done).sort(byNewest);
+      state.listComplete = true;
+      saveListCache();
+      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#app-root') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+      const modalOpen = !document.getElementById('modal-root').classList.contains('hidden');
+      if ((state.route === 'requests' || state.route === 'home') && !typing && !modalOpen) render();
+      else renderChrome();
+    } catch (e) { /* the finished requests stay as last known; the next refresh asks again */ }
+  }
   async function refreshRequests(opts) {
     if (!state.session) return;
     const filtered = state.route === 'requests' && hasActiveFilters();
     // Moving between tabs within 20 seconds: reuse what we already have instead of asking the server again.
     if (opts && opts.soft && !filtered && !state.listIsFiltered && state.listFetchedAt && Date.now() - state.listFetchedAt < 20000) return;
+    const seq = ++listSeq;
     try {
-      const data = await API.call('listRequests', { filters: filtered ? state.filters : {} });
+      const data = await API.call('listRequests', filtered ? { filters: state.filters, lite: true } : { filters: {}, part: 'open', lite: true });
+      if (seq !== listSeq) return;
+      let rest = null;
+      if (!filtered && data.listPart === 'open') {
+        const prev = state.listIsFiltered ? [] : state.requests;
+        const openIds = new Set((data.requests || []).map((r) => r.requestId));
+        data.requests = (data.requests || []).concat(prev.filter((r) => !openIds.has(r.requestId) && DONE_ST.includes(r.status))).sort(byNewest);
+        rest = openIds;
+      }
       applyListData(data);
       state.listIsFiltered = filtered;
+      state.listComplete = filtered || !rest;
       if (!filtered) {
         state.listFetchedAt = Date.now();
-        API.cacheSet('list_' + state.session.userId, { requests: state.requests.slice(0, 150), actionRequiredCount: state.actionRequiredCount, cleaningToo: state.cleaningToo, meta: state.meta });
+        if (rest) listReadyP = loadDonePart(seq, rest); else { saveListCache(); listReadyP = Promise.resolve(); }
       }
       renderChrome();
     } catch (e) {
@@ -354,6 +390,9 @@
     if (detailCache[requestId]) {
       state.currentDetail = detailCache[requestId];
       render();
+    } else { // v79: show what the list already has straight away, without any button
+      const s = (state.requests || []).find((r) => r.requestId === requestId);
+      if (s && state.route === 'detail' && state.selectedRequestId === requestId) { state.currentDetail = { request: s, quotations: [], timeline: [], partial: true }; render(); }
     }
     try {
       const data = await API.call('getRequestDetail', { requestId });
@@ -1509,6 +1548,43 @@
     return n;
   }
 
+  // v79: a request opens at once from what the list already holds; photos, quotes, steps and buttons follow when the server answers
+  function renderDetailPartial(req) {
+    const root = document.getElementById('app-root');
+    const RV = I18N.lang === 'ar'
+      ? { inStage: 'في هذه المرحلة', late: 'متأخر', wait: 'جارٍ تحميل الصور وعروض الأسعار والخطوات…' }
+      : { inStage: 'in this stage', late: 'Late', wait: 'Loading photos, quotes and steps…' };
+    const isChef = !!req.chefPath;
+    const techsText = isChef ? (req.chefTechName || I18N.t('chefTechPending')) : (req.assignedTechs && req.assignedTechs.length)
+      ? req.assignedTechs.map((t) => getUserDisplayName(t)).join(', ')
+      : I18N.t('notAssigned');
+    root.innerHTML = `
+      <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+        <button id="btn-back-list" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button>
+        <span style="font-size:12.5px;color:var(--text-muted);">${esc(formatDateShort(req.createdAt))}</span>
+      </div>
+
+      <div class="card">
+        <div class="req-card-top">
+          <span class="req-id" style="font-size:18px;">${esc(req.requestId)}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
+            <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
+            ${req.autoConfirmed ? `<span class="badge badge-confirmed">${esc(I18N.t('autoConfirmedBadge'))}</span>` : ''}
+          </div>
+        </div>
+        ${req.holdOrCancelReason ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(req.holdOrCancelReason)}</div>` : ''}
+        <p style="font-size:15px;font-weight:600;margin:10px 0;">${esc(req.description)}</p>
+
+        <div class="rv-meta">📍 ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
+        <div class="rv-meta">👤 ${esc(getOpenedByLabel(req))} · 🔧 ${esc(techsText)}</div>
+        <div class="rv-meta">⏱ ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
+      </div>
+      <div class="card" style="text-align:center;color:var(--text-muted);">${esc(RV.wait)}</div>
+    `;
+    document.getElementById('btn-back-list').onclick = backFromDetail;
+  }
+
   function renderDetail() {
     const root = document.getElementById('app-root');
     if (!state.currentDetail) {
@@ -1517,6 +1593,7 @@
     }
 
     const detail = state.currentDetail;
+    if (detail.partial) { renderDetailPartial(detail.request); return; } // v79
     const req = detail.request;
     const quotes = detail.quotations || [];
     const timeline = detail.timeline || [];
@@ -2441,7 +2518,7 @@
   window.FLARE_APP = {
     startViewAs, endViewAs,
     state, esc, showToast, openModal, closeModal, navigate, render,
-    formatKwd, formatDateShort, statusClass, refreshRequests, renderChrome, smallThumb, openLightbox, openReasonModal,
+    formatKwd, formatDateShort, statusClass, refreshRequests, listReady, renderChrome, smallThumb, openLightbox, openReasonModal,
     renderPayBox, bindPayBox, renderRequestCard, bindRequestCards, renderPaidBox, payCountWord, payMoney
   };
 
