@@ -45,7 +45,7 @@
     closedTech: {},
     // Which tile of the waiting-for-payment box is open ('done', 'run' or none).
     payOpen: '',
-    groupBy: (function () { try { return localStorage.getItem('flare-group-by') === 'tech' ? 'tech' : 'status'; } catch (e) { return 'status'; } })(),
+    groupBy: (function () { try { const g = localStorage.getItem('flare-group-by'); return g === 'tech' || g === 'all' ? g : 'status'; } catch (e) { return 'status'; } })(),
     requests: [],
     actionRequiredCount: 0,
     storeActionCount: 0,
@@ -857,7 +857,15 @@
         ${renderStageGroupsSmall(sec.items)}
       </details>`).join('');
   }
+  // v82: every request together, by serial number, newest first; finished ones join as they load
+  function renderAllRequests(list) {
+    const l = (list || []).slice().sort((a, b) => String(b.requestId).localeCompare(String(a.requestId)));
+    const loading = state.listComplete === false;
+    return `<div class="all-head"><span>${esc(I18N.t('allRequestsTab'))}</span><span class="req-group-n">${l.length}</span></div>` + l.map(renderRequestCard).join('') +
+      (loading ? `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.lang === 'en' ? 'Loading the finished requests…' : 'جارٍ تحميل الطلبات المنتهية…')}</div>` : '');
+  }
   function renderRequestList(list) {
+    if (state.groupBy === 'all') return renderAllRequests(list);
     if (state.groupBy === 'tech' && canGroupByTech()) return renderByTech(list);
     return renderGroupedRequests(list);
   }
@@ -921,16 +929,18 @@
     }).map((h, idx) => (idx === di ? qbSec : '') + h).join('') + (di === -1 ? qbSec : '');
   }
   function groupByToggle() {
-    if (!canGroupByTech()) return '';
+    const tech = canGroupByTech();
+    const g = state.groupBy === 'all' ? 'all' : (state.groupBy === 'tech' && tech ? 'tech' : 'status');
     return `<div class="group-by-row">
-        <button type="button" class="btn btn-sm ${state.groupBy !== 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="status">${esc(I18N.t('groupByStatus'))}</button>
-        <button type="button" class="btn btn-sm ${state.groupBy === 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="tech">🔧 ${esc(I18N.t('groupByTech'))}</button>
+        <button type="button" class="btn btn-sm ${g === 'status' ? 'btn-navy' : 'btn-outline'}" data-group-by="status">${esc(I18N.t('groupByStatus'))}</button>
+        ${tech ? `<button type="button" class="btn btn-sm ${g === 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="tech">🔧 ${esc(I18N.t('groupByTech'))}</button>` : ''}
+        <button type="button" class="btn btn-sm ${g === 'all' ? 'btn-navy' : 'btn-outline'}" data-group-by="all">🔢 ${esc(I18N.t('allRequestsTab'))}</button>
       </div>`;
   }
   function bindGroupByToggle(container, rerender) {
     container.querySelectorAll('[data-group-by]').forEach((b) => {
       b.onclick = () => {
-        state.groupBy = b.dataset.groupBy === 'tech' ? 'tech' : 'status';
+        state.groupBy = b.dataset.groupBy === 'tech' || b.dataset.groupBy === 'all' ? b.dataset.groupBy : 'status';
         try { localStorage.setItem('flare-group-by', state.groupBy); } catch (e) { /* private mode */ }
         rerender();
       };
@@ -1449,7 +1459,7 @@
       </div>
       ${groupByToggle()}
       <div class="rq-list">
-        ${(state.requests || []).length ? (state.groupBy === 'tech' && canGroupByTech() ? renderByTech(state.requests) : renderByWho(state.requests)) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
+        ${(state.requests || []).length ? (state.groupBy === 'all' ? renderAllRequests(state.requests) : state.groupBy === 'tech' && canGroupByTech() ? renderByTech(state.requests) : renderByWho(state.requests)) : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`}
       </div>
     `;
     bindGroupByToggle(root, renderRequestsList);
@@ -1546,6 +1556,7 @@
       [/^Payment logged: ([\d.]+) KWD on (.+)$/, 'دُفع $1 د.ك بتاريخ $2'],
       [/^Automatically closed after auto-confirmation\.?$/, 'أُغلق تلقائياً بعد التأكيد'],
       [/^Auto-confirmed after (\d+) days without branch action\.?$/, 'تأكيد تلقائي بعد $1 أيام دون رد الفرع'],
+      [/^Auto-confirmed after (\d+) hours without branch action\.?$/, 'تأكيد تلقائي بعد $1 ساعة دون رد الفرع'], // v82
       [/^Internal repair \(no purchase required\)$/, 'إصلاح داخلي بدون تكلفة'],
       [/^Work completed with after photo\(s\)$/, 'انتهى العمل مع صورة بعد الإصلاح'],
       [/^Sent to GS Review$/, 'أُرسل لمراجعة الخدمات العامة'],

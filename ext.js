@@ -1272,6 +1272,7 @@
     [/^Payment logged: ([\d.]+) (?:KWD|د\.ك) on (.+)$/, 'تسجيل دفع $1 د.ك بتاريخ $2'],
     [/^Automatically closed after auto-confirmation\.?$/, 'أُغلق تلقائياً بعد التأكيد التلقائي'],
     [/^Auto-confirmed after (\d+) days without branch action\.?$/, 'تأكيد تلقائي بعد $1 أيام دون رد الفرع'],
+    [/^Auto-confirmed after (\d+) hours without branch action\.?$/, 'تأكيد تلقائي بعد $1 ساعة دون رد الفرع'], // v82
     [/^Internal repair \(no purchase required\)$/, 'إصلاح داخلي بدون تكلفة'],
     [/^Work completed with after photo\(s\)$/, 'انتهى العمل مع صورة بعد الإصلاح'],
     [/^Sent to GS Review$/, 'أُرسل لمراجعة الخدمات العامة'],

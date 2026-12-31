@@ -1086,3 +1086,8 @@ input.form-control, select.form-control, textarea.form-control {
 .money-wait { font-size: 11px; font-weight: 600; color: var(--warning); white-space: nowrap; }
 .money-branches .bar-num, .money-months .bar-num { min-width: 64px; }
 .money-branches .bar-row, .money-months .bar-row[data-dash] { cursor: pointer; }
+
+/* v82: all requests in one list */
+.group-by-row { flex-wrap: nowrap; gap: 6px; }
+.group-by-row .btn { flex: 1 1 auto; min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; font-size: 12.5px; }
+.all-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin: 4px 2px 10px; }
