@@ -89,33 +89,109 @@
   // v89: the loading sign, the Flare logo filling with colour from the bottom. It appears only when something
   // has been loading for more than a quarter of a second, and goes the moment nothing is loading any more,
   // so it never holds anything back. It never blocks a tap (the buttons keep their own guard).
+  // v91: the loading signs, one at a time and never over the page.
+  //  - a page that is waiting for its data shows grey shapes in its own place (skel below);
+  //  - a pressed button that waits for the server shows a small Flare flame beside its words;
+  //  - otherwise the thin orange bar at the top, as before.
+  // Nothing shows in the first quarter of a second, so what opens at once shows nothing.
+  const FLAME = '<span class="fl-flame" aria-hidden="true"><svg viewBox="20 0 76 150"><path d="M52 150 C22 128 24 88 46 56 C50 74 58 78 62 64 C70 44 64 20 58 0 C90 32 94 84 80 118 C74 136 64 148 52 150Z" fill="currentColor"/><path class="fl-core" d="M54 150 C38 138 40 116 52 100 C54 112 60 114 62 106 C68 120 66 140 54 150Z" fill="currentColor"/></svg></span>';
   const loader = (function () {
-    let n = 0, timer = null, el = null;
-    function make() {
-      if (el) return el;
-      const lg = document.querySelector('.topbar-logo');
-      const src = lg ? lg.getAttribute('src') : 'logo-hd.png';
-      el = document.createElement('div');
-      el.id = 'flare-loader';
-      el.className = 'flare-loader';
-      el.setAttribute('role', 'status');
-      el.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Loading' : 'جارٍ التحميل');
-      el.innerHTML = '<span class="fl-logo"><img class="fl-base" src="' + src + '" alt=""><img class="fl-fill" src="' + src + '" alt=""></span>';
-      document.body.appendChild(el);
-      return el;
+    let n = 0, timer = null, btn = null, btnId = '', lastBtn = null, lastAt = 0;
+    window.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('button, .btn') : null;
+      if (!b) return;
+      // a second press on a button that is still waiting does nothing
+      if (b.classList.contains('fl-pend')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      if (b.closest('.bottom-nav') || b.classList.contains('nav-item')) return;
+      lastBtn = b; lastAt = Date.now();
+    }, true);
+    function clearBtn() {
+      document.querySelectorAll('.fl-flame').forEach((f) => f.remove());
+      document.querySelectorAll('.fl-busy, .fl-pend').forEach((b) => b.classList.remove('fl-busy', 'fl-pend'));
+      btn = null; btnId = '';
+    }
+    function show() {
+      timer = null;
+      if (n <= 0) return;
+      if (document.querySelector('.sk-wrap')) return; // the page shows its own grey shapes
+      let b = btn;
+      if (b && !b.isConnected && btnId) b = document.getElementById(btnId);
+      if (b && b.isConnected && b.offsetParent !== null) {
+        b.classList.add('fl-busy', 'fl-pend');
+        if (!b.querySelector('.fl-flame')) b.insertAdjacentHTML('afterbegin', FLAME);
+        btn = b;
+      }
+      // with no button and no grey shapes, the orange bar at the top is the sign
     }
     function start() {
       n++;
-      if (n === 1 && !timer) timer = setTimeout(() => { timer = null; if (n > 0) make().classList.add('on'); }, 250);
+      if (n !== 1) return;
+      const b = lastBtn && Date.now() - lastAt < 1000 ? lastBtn : null;
+      lastBtn = null;
+      btn = b; btnId = b && b.id ? b.id : '';
+      if (b) b.classList.add('fl-pend');
+      if (!timer) timer = setTimeout(show, 250);
     }
     function stop() {
       n = Math.max(0, n - 1);
       if (n > 0) return;
       if (timer) { clearTimeout(timer); timer = null; }
-      if (el) el.classList.remove('on');
+      clearBtn();
     }
     return { start, stop, busy: () => n };
   })();
+  // v91: grey shapes in the place of the content while a page waits for its data, shaped like its cards
+  function skel(kind) {
+    const S = (st, c) => '<span class="sk' + (c ? ' ' + c : '') + '" style="' + st + '"></span>';
+    const ln = (w, m) => S('width:' + w + ';height:12px;margin-top:' + (m || 10) + 'px');
+    const row = () => '<div class="sk-row">' + S('width:46px;height:46px;border-radius:14px;flex:none') + '<div class="sk-col">' + ln('55%', 2) + ln('85%') + ln('35%') + '</div></div>';
+    let h = '';
+    if (kind === 'dash') {
+      const stat = '<div class="stat">' + S('width:46px;height:46px;border-radius:14px') + ln('62%', 14) + S('width:38%;height:34px;margin-top:8px') + ln('70%', 8) + S('height:44px;margin-top:12px') + '</div>';
+      const mini = '<div class="mini">' + S('width:36px;height:36px;border-radius:11px;flex:none') + '<span class="sk-col">' + ln('70%', 0) + '</span>' + S('width:24px;height:20px;flex:none') + '</div>';
+      h = '<div class="dash-hero"><div class="dash-hero-top">' + S('width:46%;height:36px') + S('width:96px;height:38px;border-radius:999px') + '</div>' + S('width:170px;height:44px;margin-top:12px;border-radius:14px') + '</div>'
+        + '<div class="stat-grid with-charts">' + stat + stat + stat + stat + '</div>' + '<div class="stat-note">' + S('width:80%;height:12px;margin:3px 0') + '</div>'
+        + '<div class="stat-mini">' + mini + mini + '</div>'
+        + '<div class="card">' + ln('42%', 2) + S('height:170px;margin-top:16px;border-radius:14px') + '</div>'
+        + '<div class="card">' + ln('48%', 2) + row() + row() + row() + '</div>';
+    } else if (kind === 'report') {
+      h = ln('30%', 0) + S('width:62%;height:22px;margin-top:10px') + ln('25%')
+        + '<div class="sk-tiles">' + [1, 2, 3, 4].map(() => S('height:64px;border-radius:14px')).join('') + '</div>'
+        + [1, 2, 3, 4, 5].map((x) => ln(x % 2 ? '100%' : '88%', 14)).join('') + S('height:150px;margin-top:18px;border-radius:14px');
+    } else if (kind === 'detail') {
+      h = '<div class="sk-top">' + S('width:96px;height:38px;border-radius:999px') + ln('80px', 0) + '</div>'
+        + '<div class="card"><div class="sk-row" style="border:0;padding:0">' + S('width:52px;height:52px;border-radius:16px;flex:none') + '<div class="sk-col">' + S('width:50%;height:18px;margin-top:6px') + ln('35%') + '</div></div>'
+        + '<div class="sk-pills">' + S('width:96px;height:24px;border-radius:999px') + S('width:64px;height:24px;border-radius:999px') + '</div>'
+        + ln('92%', 16) + ln('70%') + ln('55%', 18) + ln('48%') + ln('52%') + ln('44%') + '</div>'
+        + '<div class="card">' + ln('40%', 2) + ln('90%', 14) + ln('75%') + '</div>';
+    } else if (kind === 'rest') {
+      h = '<div class="card">' + ln('40%', 2) + ln('90%', 14) + ln('75%') + S('height:90px;margin-top:14px;border-radius:14px') + '</div>';
+    } else if (kind === 'tabs' || kind === 'atabs') {
+      h = (kind === 'tabs' ? '<div class="sk-head">' + S('width:40%;height:24px') + '</div>' : '') + S('height:44px;border-radius:16px;margin-bottom:12px' + (kind === 'tabs' ? ';margin-top:10px' : ''))
+        + '<div class="card">' + ln('40%', 2) + row() + row() + row() + '</div>';
+    } else if (kind === 'lines') {
+      h = ln('90%', 6) + ln('75%') + ln('82%') + ln('60%');
+    } else {
+      h = '<div class="card">' + ln('40%', 2) + row() + row() + row() + '</div>';
+    }
+    const lbl = document.documentElement.lang === 'en' ? 'Loading' : 'جارٍ التحميل';
+    return '<div class="sk-wrap sk-' + (kind || 'list') + '" role="status" aria-busy="true" aria-label="' + lbl + '">' + h + '</div>';
+  }
 
-  window.FLARE_LOOK = { icon, catIcon, catMini, initials, themePick, setTheme, loader };
+  // v91: after a failed call, any grey shapes still on the screen become a short message with a retry button
+  function skelFail() {
+    if (window.FLARE_API && window.FLARE_API._pending > 0) return;
+    const en = document.documentElement.lang === 'en';
+    document.querySelectorAll('.sk-wrap').forEach((w) => {
+      const box = document.createElement('div');
+      box.className = 'card sk-fail';
+      box.setAttribute('role', 'alert');
+      box.innerHTML = '<div>' + (en ? 'Could not load. Check the connection and try again.' : 'تعذّر التحميل. تحقق من الاتصال وحاول مرة أخرى.') + '</div>'
+        + '<button type="button" class="btn btn-outline btn-sm">' + (en ? 'Try again' : 'إعادة المحاولة') + '</button>';
+      box.querySelector('button').onclick = () => { const A = window.FLARE_APP; if (!A || !A.state) return; if (A.state.route === 'detail') A.navigate('detail', { requestId: A.state.selectedRequestId }); else A.navigate(A.state.route); };
+      w.replaceWith(box);
+    });
+  }
+
+  window.FLARE_LOOK = { icon, catIcon, catMini, initials, themePick, setTheme, loader, skel, skelFail };
 })();

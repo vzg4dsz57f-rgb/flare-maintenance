@@ -112,8 +112,8 @@
     return ar ? (obj[base + 'Ar'] || obj[base + 'En'] || '') : (obj[base + 'En'] || obj[base + 'Ar'] || '');
   }
   function num3(v) { return Number(v || 0).toFixed(3); }
-  function loadingCard() {
-    return `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('loading'))}</div>`;
+  function loadingCard(kind) { // v91: grey shapes of the page in place of a "Loading..." card
+    return window.FLARE_LOOK.skel(kind || 'list');
   }
   function role() { return APP.state.session ? APP.state.session.role : ''; }
   function finFileOk() { return ['GS Manager', 'Owner', 'Engineer', 'Finance'].indexOf(role()) !== -1; } /* v77: no finance file for technicians */
@@ -471,9 +471,9 @@
   function renderDashboard() {
     if (APP.state.route !== 'dashboard') return;
     const d = ext.dashboard;
-    if (!d) { root().innerHTML = loadingCard(); return; }
+    if (!d) { root().innerHTML = loadingCard('dash'); return; }
     if (d.finance) { renderFinanceDashboard(d); return; }
-    if (role() === 'Finance' && !ext.dashReqs) { root().innerHTML = loadingCard(); return; }
+    if (role() === 'Finance' && !ext.dashReqs) { root().innerHTML = loadingCard('dash'); return; }
     if (ext.dashList && dashCanOpen()) { renderDashList(d); return; }
     const S = dashCanOpen() ? dashSets(d) : null;
     const tap = (key) => (S ? ` data-dash="${esc(key)}" role="button" tabindex="0"` : '');
@@ -973,7 +973,7 @@
         </div>
         <div class="muted-sm" style="margin-top:8px;">${esc(I18N.t('repHint'))}</div>
       </div>
-      <div id="rep-out" class="card rep-card">${ext.report && !ext.loading ? reportBodyHtml(ext.report, ext.repLang) : loadingCard()}</div>
+      <div id="rep-out" class="card rep-card">${ext.report && !ext.loading ? reportBodyHtml(ext.report, ext.repLang) : loadingCard('report')}</div>
     `;
 
     root().querySelectorAll('[data-rtype]').forEach((b) => {
@@ -1711,7 +1711,7 @@
   function renderAdmin() {
     if (APP.state.route !== 'admin') return;
     const a = ext.admin;
-    if (!a) { root().innerHTML = loadingCard(); return; }
+    if (!a) { root().innerHTML = loadingCard('atabs'); return; }
 
     let body = '';
     if (ext.adminTab === 'users' && ext.userOrder) {

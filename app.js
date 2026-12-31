@@ -1787,7 +1787,7 @@
         <div class="rv-meta">${window.FLARE_LOOK.icon('wrench', 16)} ${esc(techsText)}</div>
         <div class="rv-meta">${window.FLARE_LOOK.icon('clock', 16)} ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
       </div>
-      <div class="card" style="text-align:center;color:var(--text-muted);">${esc(RV.wait)}</div>
+      ${window.FLARE_LOOK.skel('rest')}
     `;
     document.getElementById('btn-back-list').onclick = backFromDetail;
   }
@@ -1795,7 +1795,7 @@
   function renderDetail() {
     const root = document.getElementById('app-root');
     if (!state.currentDetail) {
-      root.innerHTML = `<div class="card" style="text-align:center;">${esc(I18N.t('loading'))}</div>`;
+      root.innerHTML = window.FLARE_LOOK.skel('detail'); // v91
       return;
     }
 

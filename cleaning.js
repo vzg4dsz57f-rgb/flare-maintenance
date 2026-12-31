@@ -119,7 +119,7 @@
   const lineQty = (it) => (it.received !== null && it.received !== undefined ? it.received : it.buys ? gotOf(it) : (it.approved !== null && it.approved !== undefined ? it.approved : it.qty));
   const locked = (b) => !!b.order && (b.order.status === 'Approved' || b.order.status === 'Received');
   const isNow = () => st.data.cycle === st.data.currentCycle;
-  const empty = (txt) => `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(txt)}</div>`;
+  const empty = (txt) => (txt === I18N.t('loading') ? window.FLARE_LOOK.skel('list') : `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(txt)}</div>`); // v91: grey shapes while loading
   const badge = (s) => `<span class="badge ${{ Pending: 'badge-under-review', Approved: 'badge-in-progress', Bought: 'badge-owner-approval', Returned: 'prio-urgent', Received: 'badge-completed' }[s] || ''}">${esc(TM('st', s))}</span>`;
   // v74: approved, purchasing has finished every line (bought, or closed with a reason), and something is waiting to be received.
   const stOf = (o) => (o && o.status === 'Approved' && !!o.boughtAt && (o.byLine ? !o.items.some(isOpen) : true) && toReceive(o) ? 'Bought' : o.status);
@@ -183,7 +183,7 @@
   function render() {
     if (APP.state.route !== 'cleaning') return;
     const d = st.data;
-    if (!d) { root().innerHTML = empty(I18N.t('loading')); return; }
+    if (!d) { root().innerHTML = window.FLARE_LOOK.skel('tabs'); return; } // v91
     const inBranch = !!st.branchId && !!branch();
     const shared = [['products', T('productsTab')], ['suppliers', T('suppliersTab')], ['log', T('logTab')]];
     if (d.isBuyer && ['board', 'budget', 'report'].includes(st.tab)) st.tab = 'buy';

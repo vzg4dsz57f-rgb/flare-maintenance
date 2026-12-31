@@ -134,7 +134,7 @@
   function render() {
     if (APP.state.route !== 'store') return;
     const d = st.data;
-    if (!d) { root().innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('loading'))}</div>`; return; }
+    if (!d) { root().innerHTML = window.FLARE_LOOK.skel('tabs'); return; } // v91
     const openN = d.orders.filter(isOpen).length;
     const tabs = [['products', T('products')], ['orders', `${T('orders')} (${openN})`]];
     if (d.perms.canReport) tabs.push(['report', T('report')]);
@@ -639,7 +639,7 @@
     let cat = 'Spare Parts';
     let note = '';
     let ref = newRef();
-    const wait = `<h3 class="card-title">${esc(T('partsPick'))}</h3><div class="muted-sm">${esc(I18N.t('loading'))}</div>`;
+    const wait = `<h3 class="card-title">${esc(T('partsPick'))}</h3>${window.FLARE_LOOK.skel('lines')}`; // v91
     if (!st.data) st.data = API.cacheGet('store_' + uid());
     if (!st.data) APP.openModal(wait);
     const drawList = () => {
@@ -746,7 +746,7 @@
         <select id="sr-month" class="form-control" aria-label="${esc(T('month'))}"><option value="0" ${st.repMonth ? '' : 'selected'}>${esc(T('wholeYear'))}</option>${MONTHS[L].map((m, i) => `<option value="${i + 1}" ${st.repMonth === i + 1 ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select>
         <select id="sr-year" class="form-control" aria-label="${esc(T('year'))}">${years.map((y) => `<option value="${y}" ${st.repYear === y ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
         <button id="sr-excel" class="btn btn-success btn-sm" style="margin-top:10px;" type="button" ${rep && !loading ? '' : 'disabled'}>${esc(T('excel'))}</button></div>`;
-    if (!rep) html += `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('loading'))}</div>`;
+    if (!rep) html += window.FLARE_LOOK.skel('list'); // v91
     else {
       const groups = groupOut(rep);
       const units = rep.out.reduce((a, x) => a + x.qty, 0);

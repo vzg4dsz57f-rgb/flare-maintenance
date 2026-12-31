@@ -80,7 +80,7 @@
         <h2 class="page-title">${esc(T(all ? 'titleAll' : 'titleMine'))}</h2>
         <button id="wl-refresh" class="btn btn-outline btn-sm" type="button">${esc(T('refresh'))}</button>
       </div>`;
-    if (!d) { root().innerHTML = head + `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('loading'))}</div>`; bindTop(); return; }
+    if (!d) { root().innerHTML = head + window.FLARE_LOOK.skel('list'); bindTop(); return; }
     const total = d.wallets.reduce((a, w) => a + Number(w.balance || 0), 0);
     root().innerHTML = head + `
       <div class="alert alert-info" style="font-size:13px;">💼 ${esc(T('how'))}</div>

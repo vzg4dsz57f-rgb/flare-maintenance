@@ -385,3 +385,30 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
 .look-sheet.ls-anim { transition: transform .2s ease; }
 .look-sheet-wrap .look-grab { touch-action: none; }
 @media (prefers-reduced-motion: reduce) { .look-sheet.ls-anim { transition: none; } }
+
+/* ---------- v91: calmer loading. No box over the page: grey shapes where the content will come,
+   a small flame inside the pressed button, and the thin top bar only when neither shows. ---------- */
+.flare-loader { display: none !important; }
+:root, html[data-theme="light"] { --sk-a: #e9edf3; --sk-b: #f6f8fb; }
+html[data-theme="dark"] { --sk-a: #232935; --sk-b: #2e3644; }
+.sk-wrap { opacity: 0; animation: sk-in .15s ease .25s forwards; }
+@keyframes sk-in { to { opacity: 1; } }
+.sk { display: block; border-radius: 10px; background: linear-gradient(90deg, var(--sk-a) 0 35%, var(--sk-b) 50%, var(--sk-a) 65% 100%) 0 0 / 300% 100%; animation: sk-sh 1.3s linear infinite; }
+@keyframes sk-sh { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.sk-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--border); margin-top: 10px; }
+.sk-col { flex: 1; min-width: 0; display: block; }
+.sk-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.sk-head { height: 38px; display: flex; align-items: center; }
+.sk-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sk-pills { display: flex; gap: 6px; margin-top: 12px; }
+.sk-wrap .dash-hero-top .sk, .sk-wrap .mini .sk, .sk-top .sk { margin: 0; }
+.sk-wrap .mini { align-items: center; }
+body:has(.sk-wrap) .net-bar, body:has(.fl-busy > .fl-flame) .net-bar { opacity: 0 !important; }
+.fl-flame { display: inline-block; width: 11px; height: 19px; flex: none; line-height: 0; }
+.fl-flame svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fl-flame path { transform-box: fill-box; transform-origin: 50% 100%; animation: fl-fk .8s ease-in-out infinite alternate; }
+.fl-flame .fl-core { opacity: .45; animation-duration: .6s; }
+@keyframes fl-fk { 0% { transform: scale(1, .9); } 50% { transform: scale(.94, 1.08) skewX(-5deg); } 100% { transform: scale(1.04, .95) skewX(4deg); } }
+@media (prefers-reduced-motion: reduce) { .sk, .fl-flame path { animation: none; } .sk-wrap { animation: none; opacity: 1; } }
+.sk-fail { text-align: center; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+html[data-theme="light"] .sk-wrap > .dash-hero .sk, html[data-theme="light"] .sk-top .sk, html[data-theme="light"] .sk-head .sk, html[data-theme="light"] .sk-wrap > .sk, html[data-theme="light"] .sk-wrap > .stat-note .sk { --sk-a: rgba(255, 255, 255, .7); --sk-b: #ffffff; }

@@ -82,6 +82,9 @@ window.FLARE_API = {
     if (loud) L.start();
     try {
       return await this._send(url, action, payload);
+    } catch (err) {
+      setTimeout(() => { if (window.FLARE_LOOK && window.FLARE_LOOK.skelFail) window.FLARE_LOOK.skelFail(); }, 60);
+      throw err;
     } finally {
       this._busy(-1);
       if (loud) L.stop();
