@@ -412,3 +412,14 @@ body:has(.sk-wrap) .net-bar, body:has(.fl-busy > .fl-flame) .net-bar { opacity: 
 @media (prefers-reduced-motion: reduce) { .sk, .fl-flame path { animation: none; } .sk-wrap { animation: none; opacity: 1; } }
 .sk-fail { text-align: center; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 html[data-theme="light"] .sk-wrap > .dash-hero .sk, html[data-theme="light"] .sk-top .sk, html[data-theme="light"] .sk-head .sk, html[data-theme="light"] .sk-wrap > .sk, html[data-theme="light"] .sk-wrap > .stat-note .sk { --sk-a: rgba(255, 255, 255, .7); --sk-b: #ffffff; }
+
+/* ---------- v92: each stage row on the Requests page in a soft tint of its own icon colour, so an open row
+   stands apart from the white request cards under it (Ahmed picked the soft version) ---------- */
+.who-sec.who-me > .tech-sec-h, .who-sec.who-tech > .tech-sec-h, .who-sec.who-back > .tech-sec-h { background: var(--t-or-bg); }
+.who-sec.who-owner > .tech-sec-h { background: var(--t-pu-bg); }
+.who-sec.who-branch > .tech-sec-h, .who-sec.who-gs > .tech-sec-h { background: var(--t-bl-bg); }
+.who-sec.who-pay > .tech-sec-h, .who-sec.who-done > .tech-sec-h { background: var(--t-gr-bg); }
+.who-sec.who-hold > .tech-sec-h { background: var(--t-sl-bg); }
+.who-sec.who-stopped > .tech-sec-h { background: var(--t-rd-bg); }
+.who-sec > .tech-sec-h .sq, .who-sec:not(.who-me) > .tech-sec-h .req-group-n { background: var(--surface); }
+.who-sec.who-done .who-t, .who-sec.who-stopped .who-t { color: var(--text); }
