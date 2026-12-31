@@ -813,9 +813,11 @@
     const o = opts || {};
     const eqInfo = req.equipmentType ? ` · ${eqLabel(req.categoryId, req.equipmentType)}${req.equipmentCode ? ' #' + req.equipmentCode : ''}` : '';
     return `<div class="rc-row">
-        ${L.catIcon(req, 22)}
+        ${o.underType ? stageSquare(req) : L.catIcon(req, 22)}
         <div class="rc-main">
-          <div class="rc-title"><strong>${esc(I18N.localizedName(req.category))}</strong><span class="rc-dot">·</span><span>${esc(I18N.localizedName(req.branch))}${esc(eqInfo)}</span></div>
+          ${o.underType
+            ? `<div class="rc-title"><strong>${esc(I18N.localizedName(req.branch))}</strong>${eqInfo ? `<span>${esc(eqInfo)}</span>` : ''}${cardMoney(req)}</div>`
+            : `<div class="rc-title"><strong>${esc(I18N.localizedName(req.category))}</strong><span class="rc-dot">·</span><span>${esc(I18N.localizedName(req.branch))}${esc(eqInfo)}</span></div>`}
           <div class="rc-desc">${esc(req.description)}</div>
           ${o.pills || ''}
         </div>
@@ -823,6 +825,41 @@
       </div>`;
   }
 
+
+  // v86: under a type heading the type is already said, so the card's square shows how long the request has been
+  // in its current stage (red when it is late, by the same rule as the late mark) and the title shows the branch.
+  let cardUnderType = false;
+  function stageSquare(req) {
+    const h = Number(req.hoursInStage);
+    if (!isFinite(h) || h < 0) return window.FLARE_LOOK.catIcon(req, 22);
+    const ar = I18N.lang === 'ar';
+    let n, unit;
+    if (Math.round(h) < 24) {
+      n = Math.max(1, Math.round(h));
+      unit = ar ? (n === 2 ? 'ساعتان' : n >= 3 && n <= 10 ? 'ساعات' : 'ساعة') : (n === 1 ? 'hour' : 'hours');
+    } else {
+      n = Math.max(1, Math.floor(h / 24));
+      unit = ar ? (n === 2 ? 'يومان' : n >= 3 && n <= 10 ? 'أيام' : n >= 11 ? 'يومًا' : 'يوم') : (n === 1 ? 'day' : 'days');
+    }
+    const t = (ar ? 'في هذه المرحلة منذ ' : 'In this stage for ') + n + ' ' + unit;
+    return `<span class="sq sq-age ${req.isOverdue ? 'sq-age-late' : ''}" title="${esc(t)}" aria-label="${esc(t)}"><b>${n}</b><small>${esc(unit)}</small></span>`;
+  }
+  // the approved amount, where the request has one and this person's list carries it; otherwise how many quotes,
+  // for the roles that work with quotes. The list has no quote amounts, so none is shown before approval.
+  function cardMoney(req) {
+    const v = req.financeApprovedAmount;
+    const approved = req.ownerDecision === 'Approved' || (req.chefPath && req.closedAt);
+    if (approved && v !== null && v !== undefined && v !== '' && !isNaN(Number(v))) {
+      return `<span class="rc-amt">${esc(Number(v).toFixed(3))} ${I18N.lang === 'ar' ? 'د.ك' : 'KD'}</span>`;
+    }
+    const q = Number(req.quotationsCount) || 0;
+    if (q > 0 && canSeeQuoteBack()) {
+      const ar = I18N.lang === 'ar';
+      const txt = ar ? (q === 1 ? 'عرض سعر واحد' : q === 2 ? 'عرضا سعر' : q + ' عروض أسعار') : (q + (q === 1 ? ' quote' : ' quotes'));
+      return `<span class="rc-amt rc-q">${esc(txt)}</span>`;
+    }
+    return '';
+  }
   function renderRequestCard(req) {
     const branchName = I18N.localizedName(req.branch);
     const catName = I18N.localizedName(req.category);
@@ -845,7 +882,7 @@
           <div class="req-meta"><span class="req-id">${esc(req.requestId)}</span><span class="rm-i">${window.FLARE_LOOK.icon('user', 13)}${esc(getOpenedByLabel(req))}</span><span class="rm-i">${window.FLARE_LOOK.icon('wrench', 13)}${esc(techsStr)}</span></div>`;
     return `
       <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}" data-cat="${esc(branchName)} ${esc(catName)}">
-        ${reqRowHtml(req, { pills })}
+        ${reqRowHtml(req, { pills, underType: cardUnderType })}
       </div>
     `;
   }
@@ -993,7 +1030,10 @@
     const gs = order.map((k) => g[k]).sort((a, b) => (b.late - a.late) || (b.items.length - a.items.length));
     return gs.map((x) => {
       const late = x.late ? `<span class="badge od-late gt-late">${x.late} ${esc(I18N.t('overdueBadge'))}</span>` : '';
-      return `<div class="gt-h" role="heading" aria-level="3" data-type-head="${esc(x.k)}"><span class="gt-t">${L.catIcon(x.r0, 16)}<b>${esc(I18N.localizedName(x.r0.category))}</b></span><span class="gt-r">${late}<span class="gt-n">${x.items.length}</span></span></div>${x.items.map(renderRequestCard).join('')}`;
+      cardUnderType = true;
+      let cards = '';
+      try { cards = x.items.map(renderRequestCard).join(''); } finally { cardUnderType = false; }
+      return `<div class="gt-h" role="heading" aria-level="3" data-type-head="${esc(x.k)}"><span class="gt-t">${L.catIcon(x.r0, 16)}<b>${esc(I18N.localizedName(x.r0.category))}</b></span><span class="gt-r">${late}<span class="gt-n">${x.items.length}</span></span></div>${cards}`;
     }).join('');
   }
   function renderByWho(list) {

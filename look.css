@@ -338,9 +338,9 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
 @media (prefers-reduced-motion: reduce) { .rq-fab, .rq-fab span { transition: none; } }
 
 /* ---------- v85: the whole Flare logo with fire, faint and fixed behind the cards, like a watermark ---------- */
-body::before { background-image: url("logo-fire-bg.png?v=85"), var(--pattern); background-size: 250px auto, cover;
+body::before { background-image: url("logo-fire-bg.png?v=86"), var(--pattern); background-size: 250px auto, cover;
   background-position: center 56%, center top; background-repeat: no-repeat, no-repeat; }
-html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=85"), var(--pattern); }
+html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=86"), var(--pattern); }
 .topbar-logo { height: 40px; width: auto; object-fit: contain; }
 
 /* ---------- v85: while the app is loading, the logo with fire, then it goes as soon as the screen is ready ---------- */
@@ -360,3 +360,10 @@ html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v
 @keyframes bsf3 { 0% { transform: scale(.95, 1.08) skewX(-3deg); } 100% { transform: scale(1, .85); } }
 @keyframes bsglow { 0%, 100% { opacity: .35; transform: scale(.92); } 50% { opacity: .85; transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .bs-lf *, .bs-glow { animation: none !important; } }
+
+/* ---------- v86: cards under a type heading: days in the stage in the square, branch as the title, amount ---------- */
+.sq-age { flex-direction: column; gap: 0; line-height: 1; background: var(--t-sl-bg); color: var(--text); display: grid; place-items: center; align-content: center; }
+.sq-age b { font-size: 19px; font-weight: 800; } .sq-age small { font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+.sq-age.sq-age-late { background: var(--t-rd-bg); color: var(--t-rd); } .sq-age.sq-age-late small { color: var(--t-rd); }
+.rc-title .rc-amt { margin-inline-start: auto; flex: none; font-size: 13px; font-weight: 800; color: var(--text); background: var(--t-gr-bg); border-radius: 10px; padding: 2px 8px; }
+.rc-title .rc-amt.rc-q { background: var(--t-bl-bg); color: var(--t-bl); font-weight: 700; }
