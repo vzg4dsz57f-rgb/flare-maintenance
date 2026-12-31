@@ -980,6 +980,22 @@
         (a.r.isOverdue && b.r.isOverdue ? t(a.r) - t(b.r) : 0) || (a.i - b.i)).map((x) => x.r)
     }));
   }
+
+  // v85: inside a stage with more than three requests, the requests show at once, grouped by type one after another,
+  // each type under a small plain heading (icon, name, how many are late, count); nothing in it is a button.
+  // Types with the most late requests come first, then the biggest; inside a type the stage's own order stays
+  // (urgent first, then the oldest late one).
+  function typeRows(s) {
+    if (s.items.length <= 3 || s.w.key === 'done' || s.w.key === 'stopped') return s.items.map(renderRequestCard).join('');
+    const L = window.FLARE_LOOK;
+    const g = {}; const order = [];
+    s.items.forEach((r) => { const k = r.categoryId || 'CAT-OTHER'; if (!g[k]) { g[k] = { k, r0: r, items: [], late: 0 }; order.push(k); } g[k].items.push(r); if (r.isOverdue) g[k].late++; });
+    const gs = order.map((k) => g[k]).sort((a, b) => (b.late - a.late) || (b.items.length - a.items.length));
+    return gs.map((x) => {
+      const late = x.late ? `<span class="badge od-late gt-late">${x.late} ${esc(I18N.t('overdueBadge'))}</span>` : '';
+      return `<div class="gt-h" role="heading" aria-level="3" data-type-head="${esc(x.k)}"><span class="gt-t">${L.catIcon(x.r0, 16)}<b>${esc(I18N.localizedName(x.r0.category))}</b></span><span class="gt-r">${late}<span class="gt-n">${x.items.length}</span></span></div>${x.items.map(renderRequestCard).join('')}`;
+    }).join('');
+  }
   function renderByWho(list) {
     const secs = whoSections(list);
     const f = state.filters || {};
@@ -997,7 +1013,7 @@
       const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done' && s.w.key !== 'stopped'));
       return `<details class="tech-sec who-sec who-${s.w.key}" data-tech-sec="${id}" ${open ? 'open' : ''}>
         <summary class="tech-sec-h"><span class="who-t">${whoIcon(s.w.key)}${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
-        <div class="who-body">${s.items.map(renderRequestCard).join('')}</div>
+        <div class="who-body">${typeRows(s)}</div>
       </details>`;
     }).map((h, idx) => (idx === di ? qbSec : '') + h).join('') + (di === -1 ? qbSec : '');
   }
@@ -1491,7 +1507,7 @@
       </div>`;
     root.innerHTML = `
       ${twoJobs}
-      ${canNew ? `<button id="btn-home-new" type="button" class="btn btn-primary rq-new rq-fab">${window.FLARE_LOOK.icon('plus', 22)}<span>${esc(String(I18N.t('newRequestBtn')).replace(/^\+\s*/, ''))}</span></button>` : ''}
+      ${canNew ? `<button id="btn-home-new" type="button" class="btn btn-primary rq-new rq-fab" aria-label="${esc(String(I18N.t('newRequestBtn')).replace(/^\+\s*/, ''))}">${window.FLARE_LOOK.icon('plus', 22)}<span>${esc(String(I18N.t('newRequestBtn')).replace(/^\+\s*/, ''))}</span></button>` : ''}
       <div class="rq-search">
         <span class="rq-s-ic">${window.FLARE_LOOK.icon('search', 20)}</span>
         <input id="flt-search" class="rq-q" enterkeyhint="search" value="${esc(f.search)}" placeholder="${esc(I18N.lang === 'ar' ? 'ابحث برقم الطلب أو الوصف…' : 'Search by request number or description…')}" />
@@ -2861,6 +2877,9 @@
   }
 
   // Boot
+  // v85: the loading screen goes as soon as the first screen is ready (or after 12 seconds at most)
+  function bootDone() { const s = document.getElementById('boot-splash'); if (!s || s.classList.contains('gone')) return; s.classList.add('gone'); setTimeout(() => s.remove(), 400); }
+  setTimeout(bootDone, 12000);
   (async function boot() {
     I18N.applyDirection();
     render();
@@ -2869,6 +2888,7 @@
     if (!state.session) {
       await loadLoginUsers();
       render();
+      bootDone();
     } else {
       const hash = window.location.hash || '';
       state.cleaningToo = !!state.session.cleaningToo;
@@ -2899,9 +2919,10 @@
       }
       hydrateRequestsFromCache();
       render();
+      if ((state.requests || []).length) bootDone();
       await refreshRequests();
       render();
       syncPushSilently();
     }
-  })();
+  })().finally(bootDone);
 })();
