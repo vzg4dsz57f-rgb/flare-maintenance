@@ -168,6 +168,7 @@
   // Finance opens the cleaning screen to look only: what was bought, and the report.
   function canClean() { return isCleaner() || isBoth() || (!!state.session && ['GS Manager', 'Finance', 'Owner'].includes(state.session.role)); }
   function noStore() { return !!state.session && state.session.role === 'Engineer'; } // v72
+  function noReports() { return !!state.session && ['Technician', 'Technician Supervisor'].indexOf(state.session.role) !== -1; } // v77
 
   // --- Topbar & Bottom Nav ---
   function renderChrome() {
@@ -260,7 +261,7 @@
       navItems.push({ id: 'requests', icon: '📋', label: I18N.t('requests') });
       if (seesReports) {
         navItems.push({ id: 'dashboard', icon: '📊', label: I18N.lang === 'ar' ? 'المتابعة' : I18N.t('dashboard') });
-        navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') });
+        if (!noReports()) navItems.push({ id: 'reports', icon: '📑', label: I18N.t('reports') }); // v77: not for technicians
       }
       if (role !== 'Engineer') navItems.push(storeItem); // v72: no store for the engineer
       if (isBoth() || role === 'Finance' || role === 'GS Manager' || role === 'Owner') navItems.push(cleaningItem); // v72: owner sees cleaning, view only
@@ -526,6 +527,7 @@
     if (isCleaner() && !(isBuyer() && route === 'store')) route = 'cleaning';
     if (route === 'home' && !finHome()) route = 'requests'; // v70
     if (route === 'store' && noStore()) route = 'requests'; // v72
+    if (route === 'reports' && noReports()) route = 'requests'; // v77
     state.route = route;
     if (route === 'cleaning') {
       setHash('#/cleaning', replace);
@@ -2362,6 +2364,7 @@
     if (isCleaner() && !(isBuyer() && state.route === 'store')) state.route = 'cleaning';
     if (state.route === 'cleaning' && !canClean()) state.route = 'home';
     if (state.route === 'store' && noStore()) { state.route = 'requests'; setHash('#/requests', true); } // v72
+    if (state.route === 'reports' && noReports()) { state.route = 'requests'; setHash('#/requests', true); } // v77
     if (state.route === 'home' && !finHome()) { // v70: the merged page, also when the app opens
       state.route = 'requests';
       const h = window.location.hash || '';

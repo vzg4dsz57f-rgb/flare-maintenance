@@ -53,7 +53,7 @@
       custom: 'Maintenance Report', allBranches: 'All branches', invoices: 'Invoices', approvedBy: 'Approved by', approvedOn: 'Approved on',
       priceDiffs: 'Price differences', pdQuoted: 'Approved price (KWD)', pdActual: 'Actual cost (KWD)', pdDiff: 'Difference (KWD)', pdStatus: 'Difference status', pdBy: 'Difference approved by', pdReason: 'Reason', pdSt: { Pending: 'Waiting for approval', Approved: 'Approved', Rejected: 'Rejected', '': 'No increase' }, pdBelow: 'Below the approved price', finNote: 'Note for finance', reasonWord: 'Reason: ',
       finSheet: 'Finance report', finSummary: 'Summary', finScope: 'paid: the chosen period; not paid: every request to date',
-      finPaid: 'Paid', finReady: 'Ready to pay', finWait: 'Price difference waiting for approval', finWaitSum: 'Price difference waiting for approval (increase)',
+      finPaid: 'Paid', finReady: 'Ready to pay', finRun: 'Approved, work not finished', finUnpaid: 'Total approved, not paid', ofReady: 'of which: ready to pay', ofRun: 'of which: approved, work not finished', ofWait: 'of which: on hold until the increase is approved', finIncOut: 'Increase waiting for approval (not in the total)', finWait: 'Price difference waiting for approval', finWaitSum: 'Price difference waiting for approval (increase)',
       finState: 'Status', finCount: 'Requests', finAmount: 'Amount (KWD)', finWork: 'Work', finFirst: 'First approved amount (KWD)', finInc: 'Increase (KWD)', finTotal: 'Total (KWD)',
       finOpenInv: 'Open invoice', finNoInv: 'None', finWaitWord: '(waiting for approval)', finRejWord: '(rejected)',
       finNoteRunning: 'Work not finished yet', finNoteWait: (x) => 'Increase of ' + x + ' KWD waiting for the owner; not paid before approval', finNoteRej: (x) => 'Increase of ' + x + ' KWD was rejected',
@@ -85,7 +85,7 @@
       custom: 'تقرير الصيانة', allBranches: 'كل الفروع', invoices: 'الفواتير', approvedBy: 'وافق عليها', approvedOn: 'تاريخ الموافقة',
       priceDiffs: 'فروق الأسعار', pdQuoted: 'السعر المعتمد (د.ك)', pdActual: 'التكلفة الفعلية (د.ك)', pdDiff: 'الفرق (د.ك)', pdStatus: 'حالة الفرق', pdBy: 'وافق على الفرق', pdReason: 'السبب', pdSt: { Pending: 'بانتظار الموافقة', Approved: 'تمت الموافقة', Rejected: 'مرفوض', '': 'لا توجد زيادة' }, pdBelow: 'أقل من المعتمد', finNote: 'ملاحظة للمالية', reasonWord: 'السبب: ',
       finSheet: 'تقرير المالية', finSummary: 'الملخص', finScope: 'المدفوع: حسب الفترة المختارة، وغير المدفوع: كل الطلبات حتى اليوم',
-      finPaid: 'مدفوع', finReady: 'جاهز للدفع', finWait: 'فرق سعر بانتظار الموافقة', finWaitSum: 'فرق سعر بانتظار الموافقة (الزيادة)',
+      finPaid: 'مدفوع', finReady: 'جاهز للدفع', finRun: 'معتمد، والعمل لم ينتهِ', finUnpaid: 'إجمالي المعتمد غير المدفوع', ofReady: 'منه: جاهز للدفع', ofRun: 'منه: معتمد، والعمل لم ينتهِ', ofWait: 'منه: موقوف حتى الموافقة على الزيادة', finIncOut: 'زيادة بانتظار الموافقة (خارج الإجمالي)', finWait: 'فرق سعر بانتظار الموافقة', finWaitSum: 'فرق سعر بانتظار الموافقة (الزيادة)',
       finState: 'الحالة', finCount: 'عدد الطلبات', finAmount: 'المبلغ (د.ك)', finWork: 'العمل', finFirst: 'المبلغ المعتمد أولًا (د.ك)', finInc: 'الزيادة (د.ك)', finTotal: 'الإجمالي (د.ك)',
       finOpenInv: 'فتح الفاتورة', finNoInv: 'لا توجد', finWaitWord: '(بانتظار الموافقة)', finRejWord: '(مرفوضة)',
       finNoteRunning: 'العمل لم ينتهِ بعد', finNoteWait: (x) => 'زيادة ' + x + ' د.ك بانتظار موافقة صاحب الشركة، ولا تُدفع قبل الموافقة', finNoteRej: (x) => 'رُفضت زيادة ' + x + ' د.ك',
@@ -116,6 +116,7 @@
     return `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('loading'))}</div>`;
   }
   function role() { return APP.state.session ? APP.state.session.role : ''; }
+  function finFileOk() { return ['GS Manager', 'Owner', 'Engineer', 'Finance'].indexOf(role()) !== -1; } /* v77: no finance file for technicians */
 
   // -------------------------------------------------------------------------
   // Dashboard
@@ -742,10 +743,10 @@
             <option value="ar" ${ext.repLang === 'ar' ? 'selected' : ''}>${esc(I18N.t('repLangAr'))}</option>
             <option value="en" ${ext.repLang === 'en' ? 'selected' : ''}>${esc(I18N.t('repLangEn'))}</option>
           </select>
-          <select id="rep-pay" class="form-control" style="grid-column:1 / -1;">
+          ${finFileOk() ? `<select id="rep-pay" class="form-control" style="grid-column:1 / -1;">
             <option value="all" ${ext.repPay === 'all' ? 'selected' : ''}>${esc(I18N.t('repPayAll'))}</option>
             <option value="fin" ${ext.repPay === 'fin' ? 'selected' : ''}>${esc(I18N.t('repPayFin'))}</option>
-          </select>
+          </select>` : ''}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button id="rep-excel" class="btn btn-success btn-sm" type="button" ${ext.report ? '' : 'disabled'}>${esc(I18N.t('exportExcel'))}</button>
@@ -774,7 +775,7 @@
     const mSel = document.getElementById('rep-month');
     if (mSel) mSel.onchange = (e) => { ext.repMonth = Number(e.target.value); ext.report = null; loadReport(); };
     document.getElementById('rep-lang').onchange = (e) => { ext.repLang = e.target.value; renderReports(); };
-    document.getElementById('rep-pay').onchange = (e) => { ext.repPay = e.target.value; };
+    const repPayEl = document.getElementById('rep-pay'); if (repPayEl) repPayEl.onchange = (e) => { ext.repPay = e.target.value; };
     document.getElementById('rep-pdf').onclick = printReport;
     wireReportTools();
     document.getElementById('rep-excel').onclick = exportExcel;
@@ -997,10 +998,14 @@
       band(ws, 1, 'Flare Fitness', NC, 'band');
       band(ws, 2, pay.title, NC, 'sub');
       band(ws, 3, `${T.asOf} ${pay.today} · ${T.finScope}`, NC, 'muted');
-      const SF = { paid: 'DCFCE7', ready: 'DBEAFE', wait: 'FEF3C7' };
-      const SC = { paid: '166534', ready: '1E40AF', wait: '92400E' };
+      const SF = { paid: 'DCFCE7', ready: 'DBEAFE', wait: 'FEF3C7', run: 'E5E7EB', tot: 'CFE0F0' };
+      const SC = { paid: '166534', ready: '1E40AF', wait: '92400E', run: '374151', tot: '0F2B46' };
       const sRes = writeTable(ws, 5, T.finSummary, [{ h: T.finState }, { h: T.finCount, num: true }, { h: T.finAmount, money: true }], finSummary(pay.rows, lang));
-      ['paid', 'ready', 'wait'].forEach((k, i) => { const c = ws.getCell(sRes.firstData + i, 1); c.fill = fill(SF[k]); c.font = { name: FONT, size: 10, bold: true, color: { argb: 'FF' + SC[k] } }; });
+      ['paid', 'tot', 'ready', 'run', 'wait', 'wait'].forEach((k, i) => {
+        const c = ws.getCell(sRes.firstData + i, 1); c.fill = fill(SF[k]); c.font = { name: FONT, size: 10, bold: true, color: { argb: 'FF' + SC[k] } };
+        if (i >= 2 && i <= 4) c.alignment = Object.assign({}, c.alignment || {}, { indent: 2 });
+        if (k === 'tot') [2, 3].forEach((cc) => { const x = ws.getCell(sRes.firstData + i, cc); x.fill = fill(SF.tot); x.font = { name: FONT, size: 11, bold: true, color: { argb: 'FF' + SC.tot } }; });
+      });
       const cols = [{ h: T.request, ltr: true }, { h: T.branch }, { h: T.finWork, wrap: 34 }, { h: T.vendor }, { h: T.finFirst, money: true }, { h: T.finInc, money: true }, { h: T.finTotal, money: true },
         { h: T.finState }, { h: T.paidOn, ltr: true }, { h: T.invoice }, { h: T.note, wrap: 40 }];
       const rows = pay.rows.map((r) => [r.requestId, r.branch, r.description, r.vendorName, r.first, r.incCell, r.total, r.stateLabel, r.paidOn, r.inv || T.finNoInv, r.finNote]);
@@ -1331,7 +1336,7 @@
     const list = dashAll().filter((r) => !p.branchId || r.branchId === p.branchId)
       .filter((r) => (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status))
       .filter((r) => r.paymentStatus === 'Pending' || (r.paymentStatus === 'Paid' && inPeriod(r.paymentDate)));
-    const ORDER = { wait: 0, ready: 1, paid: 2 };
+    const ORDER = { wait: 0, ready: 1, run: 2, paid: 3 };
     const rows = list.map((r) => {
       const pd = r.priceDiff || null;
       const amt = numv(r.financeApprovedAmount) || 0;
@@ -1340,7 +1345,8 @@
       const pdSt = pd ? String(pd.status || '') : '';
       const inc = actual !== null && actual - quoted > e ? actual - quoted : 0;
       const paid = r.paymentStatus === 'Paid';
-      const state = paid ? 'paid' : (pdSt === 'Pending' ? 'wait' : 'ready');
+      const done = ['Completed', 'Closed', 'Confirmed'].includes(r.status) || !!r.chefPath;
+      const state = paid ? 'paid' : (pdSt === 'Pending' ? 'wait' : (done ? 'ready' : 'run')); /* v77 */
       const before = pd && numv(pd.paidBefore) ? numv(pd.paidBefore) : 0;
       const notes = [];
       if (!['Completed', 'Closed', 'Confirmed'].includes(r.status) && !r.chefPath) notes.push(T.finNoteRunning);
@@ -1358,8 +1364,8 @@
         incCell: !inc ? '—' : (pdSt === 'Pending' ? `${f3(inc)} ${T.finWaitWord}` : (pdSt === 'Rejected' ? `${f3(inc)} ${T.finRejWord}` : inc)),
         incNum: inc,
         total: amt,
-        toPay: state === 'ready' ? Math.max(0, amt - before) : 0,
-        stateLabel: state === 'paid' ? T.finPaid : (state === 'ready' ? T.finReady : T.finWait),
+        toPay: state !== 'paid' ? Math.max(0, amt - before) : 0,
+        stateLabel: state === 'paid' ? T.finPaid : (state === 'ready' ? T.finReady : (state === 'run' ? T.finRun : T.finWait)),
         paidOn: paid ? kwDayOf(r.paymentDate) : '',
         inv: r.invoiceUrl ? { href: r.invoiceUrl, text: T.finOpenInv } : '',
         finNote: notes.join(lang === 'ar' ? '، ' : '; ')
@@ -1372,8 +1378,10 @@
     const T = REP[lang];
     const pick = (s) => rows.filter((r) => r.state === s);
     const sum = (l, k) => l.reduce((a, r) => a + (Number(r[k]) || 0), 0);
-    const pd = pick('paid'), rd = pick('ready'), wt = pick('wait');
-    return [[T.finPaid, pd.length, sum(pd, 'total')], [T.finReady, rd.length, sum(rd, 'toPay')], [T.finWaitSum, wt.length, sum(wt, 'incNum')]];
+    const pd = pick('paid'), rd = pick('ready'), rn = pick('run'), wt = pick('wait');
+    const un = rd.concat(rn, wt);
+    return [[T.finPaid, pd.length, sum(pd, 'total')], [T.finUnpaid, un.length, sum(un, 'toPay')], [T.ofReady, rd.length, sum(rd, 'toPay')],
+      [T.ofRun, rn.length, sum(rn, 'toPay')], [T.ofWait, wt.length, sum(wt, 'toPay')], [T.finIncOut, wt.length, sum(wt, 'incNum')]];
   }
   function finAoa(pay, lang) {
     const T = REP[lang];
@@ -1399,7 +1407,7 @@
     const rep0 = ext.report;
     if (!rep0) return;
     const lang = ext.repLang === 'en' ? 'en' : 'ar';
-    const kind = ext.repPay === 'fin' || ext.repPay === 'paid' || ext.repPay === 'pending' ? 'fin' : ''; // v76: one finance file
+    const kind = finFileOk() && (ext.repPay === 'fin' || ext.repPay === 'paid' || ext.repPay === 'pending') ? 'fin' : ''; // v76: one finance file; v77: not for technicians
     const btn = document.getElementById('rep-excel');
     const btnText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = I18N.t('excelPreparing'); }
@@ -1968,7 +1976,7 @@
       const r = role();
       const sees = ['GS Manager', 'Owner', 'Engineer', 'Technician Supervisor', 'Technician'].indexOf(r) !== -1;
       const allowed = (route === 'dashboard' && (sees || r === 'Finance')) ||
-        (route === 'reports' && (sees || r === 'Finance')) ||
+        (route === 'reports' && (sees || r === 'Finance') && r !== 'Technician' && r !== 'Technician Supervisor') || /* v77 */
         (route === 'admin' && r === 'GS Manager');
       if (!allowed) { APP.navigate('home'); return; }
       if (route === 'dashboard') renderDashboard();
