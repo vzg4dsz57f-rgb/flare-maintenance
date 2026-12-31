@@ -1942,8 +1942,8 @@
       const count = er.kept.length + er.added.length;
       openModal(`
         <h3 class="card-title">✏️ ${esc(I18N.t('editReqTitle'))}</h3>
-        <div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('editReqHint'))}</div>
-        ${(state.currentDetail && (state.currentDetail.quotations || []).length) ? `<div class="alert alert-warning" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t('editReqQuotesNote'))}</div>` : ''}
+        <div class="alert alert-info" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t(req.editAsTech ? 'editReqHintTech' : 'editReqHint'))}</div>
+        ${(state.currentDetail && (state.currentDetail.quotations || []).length) ? `<div class="alert alert-warning" style="margin-bottom:10px;font-size:13px;">${esc(I18N.t(req.editAsTech ? 'editReqQuotesNoteTech' : 'editReqQuotesNote'))}</div>` : ''}
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('category'))}</label>
           <select id="er-category" class="form-control">
