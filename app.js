@@ -732,6 +732,15 @@
     return [by, String(rt.at || '').substring(0, 10), rt.note].filter(Boolean).join(' · ');
   }
 
+  // v80: more quotes were asked for and no newer quote has come yet (worked out by the server)
+  function moreQuotesLabel() { return I18N.lang === 'en' ? 'Another quote requested' : 'مطلوب عرض سعر إضافي'; }
+  function moreQuotesOf(req) {
+    if (!req || req.status !== 'Quotation Submitted') return null;
+    if (req.moreQuotes) return req.moreQuotes;
+    const l = (state.requests || []).find((x) => x.requestId === req.requestId);
+    return l && l.status === 'Quotation Submitted' && l.moreQuotes ? l.moreQuotes : null;
+  }
+
   function renderRequestCard(req) {
     const branchName = I18N.localizedName(req.branch);
     const catName = I18N.localizedName(req.category);
@@ -748,6 +757,7 @@
             <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
             <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
             ${req.returned ? `<span class="badge req-returned" title="${esc(returnedTitle(req.returned))}">↩️ ${esc(I18N.t('returnedFrom'))}: ${esc(I18N.tMap('statuses', req.returned.from))}</span>` : ''}
+            ${req.moreQuotes && req.status === 'Quotation Submitted' ? `<span class="badge req-returned" title="${esc(returnedTitle(req.moreQuotes))}">🔁 ${esc(moreQuotesLabel())}</span>` : ''}
           </div>
         </div>
         <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">
@@ -869,6 +879,7 @@
     const st = r.status;
     if (['Cancelled', 'Rejected'].includes(st)) return 'stopped'; // v75: apart from the closed ones
     if (r.needsMyAction) return 'me';
+    if (r.moreQuotes && st === 'Quotation Submitted') return 'tech'; // v80: more quotes asked, the technician is on it
     if (r.priceDiff && r.priceDiff.status === 'Pending') return 'owner';
     if (['New', 'Under Review', 'Quotation Submitted', 'GS Review'].includes(st)) return 'gs';
     if (['Assigned', 'Inspection', 'In Progress'].includes(st)) return 'tech';
@@ -1574,6 +1585,7 @@
           </div>
         </div>
         ${req.holdOrCancelReason ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(req.holdOrCancelReason)}</div>` : ''}
+        ${moreQuotesOf(req) ? `<div class="alert alert-info" style="margin-top:8px;">🔁 ${esc(moreQuotesLabel())} · ${esc(I18N.lang === 'en' ? 'with the technician' : 'عند الفني')}<div class="muted-sm">${esc(I18N.lang === 'en' ? (moreQuotesOf(req).byEn || moreQuotesOf(req).byAr) : (moreQuotesOf(req).byAr || moreQuotesOf(req).byEn))} · ${esc(formatDateShort(moreQuotesOf(req).at))}</div></div>` : ''}
         <p style="font-size:15px;font-weight:600;margin:10px 0;">${esc(req.description)}</p>
 
         <div class="rv-meta">📍 ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
@@ -1631,7 +1643,7 @@
     if ((((isAssignedTech || isGS || isSup) && ['Assigned', 'Inspection', 'Quotation Submitted'].includes(req.status)) || ((isGS || isAssignedTech) && ['New', 'Under Review'].includes(req.status))) && quotes.length < 5) {
       actions.push(`<button class="btn btn-navy" data-act="addQuotation">${esc(I18N.t('addQuotationBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS || isSup) && req.status === 'Quotation Submitted' && quotes.length > 0) {
+    if ((isAssignedTech || isSup) && req.status === 'Quotation Submitted' && quotes.length > 0) { // v80: not for the GS manager and the engineer
       actions.push(`<button class="btn btn-primary" data-act="sendToGsReview">${esc(I18N.t('sendToGsReviewBtn'))}</button>`);
     }
     if (isGS && ['Quotation Submitted', 'GS Review'].includes(req.status) && quotes.length < 5 && (req.assignedTechIds || []).length > 0) {
@@ -1707,7 +1719,7 @@
     const RV = I18N.lang === 'ar'
       ? { next: 'الخطوة التالية', more: 'خيارات أخرى', inStage: 'في هذه المرحلة', late: 'متأخر', photos: 'صور العطل' }
       : { next: 'Next step', more: 'More options', inStage: 'in this stage', late: 'Late', photos: 'Photos of the problem' };
-    const RARE = ['hold', 'rollback', 'cancel', 'reject', 'deletePermanent', 'editRequest', 'requestMoreQuotes', 'saveInspection'];
+    const RARE = ['hold', 'rollback', 'cancel', 'reject', 'deletePermanent', 'editRequest', 'saveInspection']; // v80: more quotes shown
     const actOf = (h) => (h.match(/data-act="([a-zA-Z]+)"/) || [])[1];
     const mainActs = actions.filter((h) => !RARE.includes(actOf(h)));
     const moreActs = actions.filter((h) => RARE.includes(actOf(h)));
@@ -1727,6 +1739,7 @@
           </div>
         </div>
         ${req.holdOrCancelReason ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(req.holdOrCancelReason)}</div>` : ''}
+        ${moreQuotesOf(req) ? `<div class="alert alert-info" style="margin-top:8px;">🔁 ${esc(moreQuotesLabel())} · ${esc(I18N.lang === 'en' ? 'with the technician' : 'عند الفني')}<div class="muted-sm">${esc(I18N.lang === 'en' ? (moreQuotesOf(req).byEn || moreQuotesOf(req).byAr) : (moreQuotesOf(req).byAr || moreQuotesOf(req).byEn))} · ${esc(formatDateShort(moreQuotesOf(req).at))}</div></div>` : ''}
         <p style="font-size:15px;font-weight:600;margin:10px 0;">${esc(req.description)}</p>
 
         <div class="rv-meta">📍 ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>

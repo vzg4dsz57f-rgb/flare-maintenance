@@ -235,7 +235,7 @@
     en: { title: 'Cost difference', low: 'Below the approved price', high: 'Above the approved price', approved: 'Approved', actual: 'Actual' } };
   function costDiffBox(S) {
     if (!S) return '';
-    const fin = ['GS Manager', 'Finance'].indexOf(role()) !== -1;
+    const fin = ['GS Manager', 'Finance', 'Owner', 'Engineer'].indexOf(role()) !== -1; // v80: the owner and the engineer too
     const tech = ['Technician', 'Technician Supervisor'].indexOf(role()) !== -1; // v69: their own requests only, and only when they have a difference
     const T = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
     const sum = (l) => l.reduce((t, r) => t + Math.abs(costDiffOf(r)), 0);
@@ -246,6 +246,123 @@
         <div class="pay-head"><span>${esc(T.title)} · ${esc(APP.payCountWord(n))}</span></div>
         <div class="pay-tiles">${tile('diffLow', T.low, S.diffLow, '−')}${tile('diffHigh', T.high, S.diffHigh, '+')}</div>
       </div>`;
+  }
+
+  // v80: money boxes for the GS manager, the owner and the engineer, worked out from the same list as the other boxes,
+  // so a tap opens exactly the requests counted. The chosen quotes' amounts come from the server (getDashboard.ownerQuotes).
+  function moneyRole() { return ['GS Manager', 'Owner', 'Engineer'].indexOf(role()) !== -1; }
+  const MONEY_T = {
+    ar: { ownerTitle: 'بانتظار موافقة صاحب الشركة', quotes: 'عروض أسعار', inc: 'زيادة على المعتمد', byBranch: 'المدفوع لكل فرع', waits: 'ينتظر', six: 'المدفوع آخر 6 شهور', noInv: 'دفعات بدون فاتورة', waitPay: 'بانتظار الدفع', paid: 'مدفوع', total: 'المجموع', comma: '، ' },
+    en: { ownerTitle: 'Awaiting the owner\u2019s approval', quotes: 'Quotations', inc: 'Increase over approved', byBranch: 'Paid per branch', waits: 'waiting', six: 'Paid in the last 6 months', noInv: 'Payments without an invoice', waitPay: 'Waiting for payment', paid: 'Paid', total: 'Total', comma: ', ' }
+  };
+  function moneyT() { return MONEY_T[I18N.lang === 'en' ? 'en' : 'ar']; }
+  function quoteMap(d) { const m = {}; (d.ownerQuotes || []).forEach((q) => { m[q.requestId] = q.amount; }); return m; }
+  function quoteAmt(d, r) { const v = quoteMap(d)[r.requestId]; return v === null || v === undefined || isNaN(Number(v)) ? 0 : Number(v); }
+  function incAmt(r) { return r && r.priceDiff ? Number(r.priceDiff.diff) || 0 : 0; }
+  function signMoney(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + APP.payMoney(Math.abs(v)); }
+  function last6(d) {
+    const out = [];
+    for (let i = 5; i >= 0; i--) {
+      let m = d.month.month - i; let y = d.month.year;
+      while (m < 1) { m += 12; y--; }
+      out.push({ year: y, month: m, ym: y + '-' + String(m).padStart(2, '0') });
+    }
+    return out;
+  }
+  function moneySets(d, all, sets) {
+    sets.ownerQ = all.filter((r) => r.status === 'Owner Approval');
+    sets.ownerInc = all.filter((r) => pdWait(r));
+    sets.noinv = byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && !r.invoiceUrl));
+    const yr = String(d.month.year);
+    const paidYear = all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate).substring(0, 4) === yr);
+    const ids = [];
+    paidYear.concat(sets.pay).forEach((r) => { if (ids.indexOf(r.branchId) === -1) ids.push(r.branchId); });
+    sets.moneyBranches = ids.map((id) => ({
+      branchId: id,
+      branch: (all.find((r) => r.branchId === id) || {}).branch,
+      paid: byPayDate(paidYear.filter((r) => r.branchId === id)),
+      waiting: sets.pay.filter((r) => r.branchId === id)
+    }));
+    sets.moneyBranches.forEach((b) => { sets['pb:' + b.branchId] = b.waiting.concat(b.paid); });
+    sets.moneyMonths = last6(d).map((m) => Object.assign(m, { list: byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate) === m.ym)) }));
+    sets.moneyMonths.forEach((m) => { sets['pm:' + m.ym] = m.list; });
+  }
+  // The owner box sits under the payment boxes; the rest under the cost difference box.
+  function moneyOwnerBox(d, S) {
+    if (!S || !moneyRole() || !S.owner.length) return '';
+    const T = moneyT();
+    const hasQ = Array.isArray(d.ownerQuotes);
+    const qSum = S.ownerQ.reduce((t, r) => t + quoteAmt(d, r), 0);
+    const qTxt = hasQ ? APP.payMoney(qSum) : '—';
+    const head = (amt) => `<div class="pay-head" data-dash="${S.ownerInc.length ? 'owner' : 'ownerQ'}" role="button" tabindex="0"><span>${esc(T.ownerTitle)} · ${esc(APP.payCountWord(S.owner.length))}</span>${amt ? `<strong>${amt}</strong>` : ''}</div>`;
+    if (!S.ownerInc.length) return `<div class="card pay-box money-owner">${head(qTxt + (hasQ ? ' ' + esc(I18N.t('kwd')) : ''))}</div>`;
+    const incSum = S.ownerInc.reduce((t, r) => t + incAmt(r), 0);
+    const tile = (k, label, n, amt) => `<button type="button" class="pay-tile" data-dash="${k}"><span>${esc(label)} · ${n}</span><strong>${amt}</strong></button>`;
+    return `<div class="card pay-box money-owner">${head('')}
+        <div class="pay-tiles">${tile('ownerQ', T.quotes, S.ownerQ.length, qTxt)}${tile('ownerInc', T.inc, S.ownerInc.length, signMoney(incSum))}</div>
+      </div>`;
+  }
+  function moneyRest(d, S) {
+    if (!S || !moneyRole()) return '';
+    const T = moneyT();
+    const sum = (l) => l.reduce((t, r) => t + paidAmt(r), 0);
+    const waitSum = (l) => l.reduce((t, r) => t + (Number(r.financeApprovedAmount) || 0), 0);
+    const brs = S.moneyBranches.map((b) => ({ b, paid: sum(b.paid), wait: waitSum(b.waiting) })).sort((x, y) => (y.paid - x.paid) || (y.wait - x.wait));
+    const maxB = Math.max(1, ...brs.map((x) => x.paid));
+    const totalB = brs.reduce((t, x) => t + x.paid, 0);
+    const branchCard = `<div class="card money-branches">
+        <h3 class="card-title">${esc(T.byBranch)}${esc(T.comma)}${d.month.year}</h3>
+        ${brs.length ? brs.map((x) => `
+          <div class="bar-row" data-dash="pb:${esc(x.b.branchId)}" role="button" tabindex="0">
+            <div class="bar-label">${esc(x.b.branch ? I18N.localizedName(x.b.branch) : x.b.branchId)}</div>
+            ${bar(x.paid, maxB, 'var(--success)')}
+            <div class="bar-num">${APP.payMoney(x.paid)}${x.wait ? `<div class="money-wait">${esc(T.waits)} ${APP.payMoney(x.wait)}</div>` : ''}</div>
+          </div>`).join('') + `<div class="muted-sm">${esc(T.total)}: ${APP.payMoney(totalB)} ${esc(I18N.t('kwd'))}</div>`
+          : `<div class="muted-sm">${esc(I18N.t('noData'))}</div>`}
+      </div>`;
+    const ms = S.moneyMonths.map((m) => ({ m, paid: sum(m.list) }));
+    const maxM = Math.max(1, ...ms.map((x) => x.paid));
+    const totalM = ms.reduce((t, x) => t + x.paid, 0);
+    const monthCard = `<div class="card money-months">
+        <h3 class="card-title">${esc(T.six)} · ${APP.payMoney(totalM)} ${esc(I18N.t('kwd'))}</h3>
+        ${ms.map((x) => `
+          <div class="bar-row"${x.m.list.length ? ` data-dash="pm:${x.m.ym}" role="button" tabindex="0"` : ''}>
+            <div class="bar-label">${esc(MONTHS[I18N.lang][x.m.month - 1])} ${x.m.year}</div>
+            ${bar(x.paid, maxM, 'var(--success)')}
+            <div class="bar-num">${APP.payMoney(x.paid)}</div>
+          </div>`).join('')}
+      </div>`;
+    const ni = S.noinv;
+    const noInvBox = ni.length ? `<div class="card pay-box money-noinv"><div class="pay-head" data-dash="noinv" role="button" tabindex="0"><span>${esc(T.noInv)} · ${esc(APP.payCountWord(ni.length))}</span><strong>${APP.payMoney(sum(ni))} ${esc(I18N.t('kwd'))}</strong></div></div>` : '';
+    return branchCard + monthCard + noInvBox;
+  }
+  // The lists these boxes open, one line each with its amount, like the paid list.
+  function moneyListBody(d, key, list) {
+    const T = moneyT();
+    const kwd = esc(I18N.t('kwd'));
+    const row = (r, amt, meta, color) => `<div class="pay-row" data-req-id="${esc(r.requestId)}" role="button" tabindex="0">
+        <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.requestId)} · ${esc(r.branch ? I18N.localizedName(r.branch) : '')}${meta ? ' · ' + esc(meta) : ''}</div></div>
+        <strong class="pay-amt"${color ? ` style="color:${color};"` : ''}>${amt}</strong></div>`;
+    const card = (title, n, total, rows) => `<div class="card pay-box"><div class="pay-head"><span>${esc(title ? title + ' · ' : '')}${esc(APP.payCountWord(n))}</span><strong>${total}</strong></div><div class="pay-list">${rows}</div></div>`;
+    if (key === 'ownerQ') {
+      const hasQ = Array.isArray(d.ownerQuotes);
+      const l = list.slice().sort((a, b) => quoteAmt(d, b) - quoteAmt(d, a));
+      return card('', l.length, hasQ ? APP.payMoney(l.reduce((t, r) => t + quoteAmt(d, r), 0)) + ' ' + kwd : '', l.map((r) => row(r, hasQ ? APP.payMoney(quoteAmt(d, r)) : '', '')).join(''));
+    }
+    if (key === 'ownerInc') {
+      const l = list.slice().sort((a, b) => incAmt(b) - incAmt(a));
+      const DT = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
+      return card('', l.length, signMoney(l.reduce((t, r) => t + incAmt(r), 0)) + ' ' + kwd, l.map((r) => row(r, signMoney(incAmt(r)), DT.approved + ' ' + APP.payMoney(r.priceDiff.quotedAmount) + ' · ' + DT.actual + ' ' + APP.payMoney(r.priceDiff.actualCost), 'var(--danger)')).join(''));
+    }
+    if (key.indexOf('pb:') === 0) {
+      const S = dashSets(d);
+      const b = S.moneyBranches.find((x) => 'pb:' + x.branchId === key);
+      if (!b) return '';
+      const w = b.waiting.slice().sort((x, y) => (Number(y.financeApprovedAmount) || 0) - (Number(x.financeApprovedAmount) || 0));
+      return (w.length ? card(T.waitPay, w.length, APP.payMoney(w.reduce((t, r) => t + (Number(r.financeApprovedAmount) || 0), 0)) + ' ' + kwd, w.map((r) => row(r, APP.payMoney(Number(r.financeApprovedAmount) || 0), '', 'var(--warning)')).join('')) : '')
+        + (b.paid.length ? card(T.paid, b.paid.length, APP.payMoney(b.paid.reduce((t, r) => t + paidAmt(r), 0)) + ' ' + kwd, b.paid.map((r) => row(r, APP.payMoney(paidAmt(r)), String(r.paymentDate || '').substring(0, 10))).join('')) : '');
+    }
+    return null;
   }
   function byPayDate(l) { return l.slice().sort((a, b) => String(b.paymentDate || '').localeCompare(String(a.paymentDate || ''))); }
   function kwMonthOf(v) {
@@ -273,6 +390,7 @@
       diffLow: all.filter((r) => costDiffOf(r) < 0),
       diffHigh: all.filter((r) => costDiffOf(r) > 0)
     };
+    if (moneyRole()) moneySets(d, all, sets); // v80
     (d.openByBranch || []).forEach((b) => {
       sets['br:' + b.branchId] = all.filter((r) => r.branchId === b.branchId && DASH_ACTIVE.includes(r.status));
       sets['bo:' + b.branchId] = all.filter((r) => r.branchId === b.branchId && DASH_ACTIVE.includes(r.status) && r.isOverdue);
@@ -284,6 +402,10 @@
     if (t) return I18N.t(t);
     if (key === 'opened' || key === 'closed') return REP[I18N.lang][key];
     if (key === 'paidMonth') return I18N.t('paidBoxTitle') + ' — ' + MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
+    if (key === 'ownerQ' || key === 'ownerInc') return moneyT().ownerTitle + ' — ' + (key === 'ownerQ' ? moneyT().quotes : moneyT().inc); // v80
+    if (key === 'noinv') return moneyT().noInv;
+    if (key.indexOf('pm:') === 0) { const p = key.slice(3).split('-'); return I18N.t('paidBoxTitle') + ' — ' + MONTHS[I18N.lang][Number(p[1]) - 1] + ' ' + p[0]; }
+    if (key.indexOf('pb:') === 0) { const r = dashAll().find((x) => x.branchId === key.slice(3)); return moneyT().byBranch + ' — ' + (r && r.branch ? I18N.localizedName(r.branch) : key.slice(3)); }
     if (key === 'diffLow' || key === 'diffHigh') { const T = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar']; return T.title + ' — ' + (key === 'diffLow' ? T.low : T.high); }
     const b = (d.openByBranch || []).find((x) => key.slice(3) === x.branchId);
     return b ? nm(b, 'name') : '';
@@ -310,11 +432,13 @@
     let list = dashSets(d)[key] || [];
     if (key === 'pay') list = list.slice().sort((a, b) => Number(b.financeApprovedAmount || 0) - Number(a.financeApprovedAmount || 0));
     // Paid requests (v59): one line each with branch, payment date and amount, newest payment first.
-    const paidList = key === 'paid' || key === 'paidMonth';
+    const paidList = key === 'paid' || key === 'paidMonth' || key === 'noinv' || key.indexOf('pm:') === 0; // v80: the month and no-invoice lists too
     const diffList = key === 'diffLow' || key === 'diffHigh';
     if (diffList) list = list.slice().sort((a, b) => Math.abs(costDiffOf(b)) - Math.abs(costDiffOf(a)));
     const DT = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
+    const moneyBody = list.length ? moneyListBody(d, key, list) : null; // v80
     const body = !list.length ? `<div class="card" style="text-align:center;color:var(--text-muted);">${esc(I18N.t('noRequests'))}</div>`
+      : moneyBody !== null ? moneyBody
       : diffList ? `<div class="card pay-box"><div class="pay-head"><span>${esc(APP.payCountWord(list.length))}</span><strong>${key === 'diffLow' ? '−' : '+'}${APP.payMoney(list.reduce((t, r) => t + Math.abs(costDiffOf(r)), 0))} ${esc(I18N.t('kwd'))}</strong></div><div class="pay-list">${list.map((r) => {
           const cn = r.costNote || {};
           const finSee = ['GS Manager', 'Finance'].indexOf(role()) !== -1;
@@ -362,7 +486,9 @@
         <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
       </div>
       ${payBox}
+      ${moneyOwnerBox(d, S)}
       ${costDiffBox(S)}
+      ${moneyRest(d, S)}
       <div class="kpi-grid">
         <div class="kpi-box"${tap('open')}><div class="kpi-val">${k.open}</div><div class="kpi-lbl">${esc(I18N.t('kpiOpen'))}</div></div>
         <div class="kpi-box"${tap('overdue')}><div class="kpi-val" style="color:var(--danger);">${k.overdue}</div><div class="kpi-lbl">${esc(I18N.t('kpiOverdue'))}</div></div>
