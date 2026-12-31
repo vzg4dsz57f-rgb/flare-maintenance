@@ -219,6 +219,7 @@
     }
 
     topTitle.textContent = getUserDisplayName(state.session);
+    lookTopbar(); // v84
     let sub = I18N.roleOf(state.session) + (isBoth() ? ' + ' + I18N.tMap('roles', 'Cleaning Supervisor') : '');
     if (state.session.role === 'Branch Responsible' && state.session.branches && state.session.branches.length > 0) {
       const bNames = state.session.branches.map((b) => I18N.localizedName(b)).join(' · ');
@@ -269,15 +270,29 @@
       if (role === 'GS Manager') navItems.push({ id: 'admin', icon: '⚙️', label: I18N.t('admin') });
     }
 
-    nav.innerHTML = navItems.map((item) => `
+    // v84: line icons; with more than four places, the first three show and the rest sit under More.
+    const NAV_IC = { home: 'cash', requests: 'list', dashboard: 'grid', reports: 'chart', store: 'box', cleaning: 'spark', wallet: 'wallet', admin: 'gear' };
+    const L = window.FLARE_LOOK;
+    const shown = navItems.length > 4 ? navItems.slice(0, 3) : navItems;
+    const rest = navItems.length > 4 ? navItems.slice(3) : [];
+    const navBtn = (item) => `
       <button type="button" class="nav-item ${state.route === item.id ? 'active' : ''} ${item.disabled ? 'disabled-phase' : ''}" data-nav="${item.id}" data-disabled="${item.disabled ? '1' : '0'}">
-        <span class="nav-icon">${item.icon}${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}</span>
-        <span>${esc(item.label)}</span>
-      </button>
-    `).join('');
+        <span class="nav-icon">${L ? L.icon(NAV_IC[item.id] || 'grid', 22) : item.icon}${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}</span>
+        <span class="nav-lbl">${esc(item.label)}</span>
+      </button>`;
+    nav.innerHTML = shown.map(navBtn).join('') + (rest.length ? `
+      <button type="button" class="nav-item ${rest.some((i) => i.id === state.route) ? 'active' : ''}" data-nav-more="1" data-more-ids="${esc(rest.map((i) => i.id).join(','))}">
+        <span class="nav-icon">${L.icon('more', 22)}${rest.some((i) => i.badge) ? '<span class="nav-badge nav-dot"></span>' : ''}</span>
+        <span class="nav-lbl">${esc(I18N.lang === 'ar' ? 'المزيد' : 'More')}</span>
+      </button>` : '');
+    const moreBtn = nav.querySelector('[data-nav-more]');
+    if (moreBtn) moreBtn.onclick = () => lookSheet(rest.map((item) => ({
+      id: item.id, icon: NAV_IC[item.id] || 'grid', label: item.label, badge: item.badge, active: state.route === item.id,
+      run: () => { if (item.disabled) { showToast(I18N.t('phase4Soon')); return; } navigate(item.id); }
+    })));
     nav.classList.remove('hidden');
 
-    nav.querySelectorAll('.nav-item').forEach((btn) => {
+    nav.querySelectorAll('.nav-item[data-nav]').forEach((btn) => {
       btn.onclick = () => {
         if (btn.dataset.disabled === '1') {
           showToast(I18N.t('phase4Soon'));
@@ -741,6 +756,73 @@
     return l && l.status === 'Quotation Submitted' && l.moreQuotes ? l.moreQuotes : null;
   }
 
+  // v84: the new look. A sheet that slides up with a list of choices (More, and the account menu).
+  function lookSheet(items, head) {
+    const L = window.FLARE_LOOK;
+    let el = document.getElementById('look-sheet');
+    if (!el) { el = document.createElement('div'); el.id = 'look-sheet'; el.className = 'look-sheet-wrap'; document.body.appendChild(el); }
+    el.innerHTML = `<div class="look-sheet" role="dialog">
+        <div class="look-grab"></div>
+        ${head || ''}
+        ${items.map((it, i) => `<button type="button" class="look-row ${it.active ? 'active' : ''}" data-i="${i}"${it.id ? ` data-id="${esc(it.id)}"` : ''}>
+          <span class="sq sq-${it.tone || 'sl'}">${L.icon(it.icon, 20)}</span>
+          <span class="look-row-t">${esc(it.label)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>
+          ${it.badge ? `<span class="nav-badge look-badge">${it.badge}</span>` : ''}
+          <span class="look-chev">${L.icon('chev', 18)}</span>
+        </button>`).join('')}
+      </div>`;
+    el.classList.add('open');
+    const close = () => el.classList.remove('open');
+    el.onclick = (e) => { if (e.target === el) close(); };
+    el.querySelectorAll('.look-row').forEach((b) => { b.onclick = () => { close(); items[Number(b.dataset.i)].run(); }; });
+  }
+  function lookTopbar() {
+    const L = window.FLARE_LOOK;
+    if (!L || !state.session) return;
+    const counter = document.getElementById('btn-action-counter');
+    if (counter && !counter.querySelector('.ic')) counter.insertAdjacentHTML('afterbegin', L.icon('bell', 22));
+    let me = document.getElementById('btn-me');
+    if (!me) {
+      me = document.createElement('button');
+      me.id = 'btn-me'; me.type = 'button'; me.className = 'me-btn';
+      document.querySelector('.topbar-actions').appendChild(me);
+    }
+    me.textContent = L.initials(getUserDisplayName(state.session));
+    me.setAttribute('aria-label', I18N.lang === 'ar' ? 'حسابي' : 'My account');
+    me.onclick = () => {
+      const vis = (id) => { const b = document.getElementById(id); return b && !b.classList.contains('hidden') ? b : null; };
+      const T = I18N.lang === 'ar'
+        ? { lang: 'English', alerts: 'التنبيهات', pin: 'تغيير الرقم السري', look: 'المظهر', auto: 'حسب الهاتف', light: 'فاتح', dark: 'داكن', out: 'خروج' }
+        : { lang: 'العربية', alerts: 'Notifications', pin: 'Change PIN', look: 'Appearance', auto: 'Same as the phone', light: 'Light', dark: 'Dark', out: 'Sign out' };
+      const pick = L.themePick();
+      const next = { auto: 'light', light: 'dark', dark: 'auto' }[pick] || 'auto';
+      const items = [];
+      if (vis('btn-lang-toggle')) items.push({ icon: 'globe', tone: 'bl', label: T.lang, run: () => vis('btn-lang-toggle').click() });
+      if (vis('btn-notify')) items.push({ icon: 'bell', tone: 'or', label: T.alerts, run: () => vis('btn-notify').click() });
+      if (vis('btn-change-pin')) items.push({ icon: 'key', tone: 'sl', label: T.pin, run: () => vis('btn-change-pin').click() });
+      items.push({ icon: 'moon', tone: 'sl', label: T.look, sub: T[pick], run: () => { L.setTheme(next); showToast(T.look + ': ' + T[next]); } });
+      if (vis('btn-logout')) items.push({ icon: 'logout', tone: 'rd', label: T.out, run: () => vis('btn-logout').click() });
+      lookSheet(items, `<div class="look-me"><span class="me-btn me-big">${esc(L.initials(getUserDisplayName(state.session)))}</span><div><strong>${esc(getUserDisplayName(state.session))}</strong><div class="muted-sm">${esc(document.getElementById('topbar-sub').textContent)}</div></div></div>`);
+    };
+  }
+  const WHO_IC = { me: ['hand', 'or'], gs: ['folder', 'bl'], tech: ['wrench', 'or'], owner: ['clip', 'pu'], branch: ['building', 'bl'], pay: ['cash', 'gr'], hold: ['pause', 'sl'], done: ['check', 'gr'], stopped: ['x', 'rd'], back: ['undo', 'or'] };
+  function whoIcon(key) { const L = window.FLARE_LOOK; const w = WHO_IC[key] || ['list', 'sl']; return L ? `<span class="sq sq-sm sq-${w[1]}">${L.icon(w[0], 18)}</span>` : ''; }
+  // one request as a row: tinted square, title, the problem's description, then its pills
+  function reqRowHtml(req, opts) {
+    const L = window.FLARE_LOOK;
+    const o = opts || {};
+    const eqInfo = req.equipmentType ? ` · ${eqLabel(req.categoryId, req.equipmentType)}${req.equipmentCode ? ' #' + req.equipmentCode : ''}` : '';
+    return `<div class="rc-row">
+        ${L.catIcon(req, 22)}
+        <div class="rc-main">
+          <div class="rc-title"><strong>${esc(I18N.localizedName(req.category))}</strong><span class="rc-dot">·</span><span>${esc(I18N.localizedName(req.branch))}${esc(eqInfo)}</span></div>
+          <div class="rc-desc">${esc(req.description)}</div>
+          ${o.pills || ''}
+        </div>
+        <span class="rc-chev">${L.icon('chev', 18)}</span>
+      </div>`;
+  }
+
   function renderRequestCard(req) {
     const branchName = I18N.localizedName(req.branch);
     const catName = I18N.localizedName(req.category);
@@ -749,30 +831,21 @@
       ? req.assignedTechs.map((t) => getUserDisplayName(t)).join(', ')
       : I18N.t('notAssigned');
 
-    return `
-      <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}">
-        <div class="req-card-top">
-          <span class="req-id">${esc(req.requestId)}</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
+    if (!window.FLARE_LOOK) return '';
+    // v84: square, category · branch, the problem in words, then the pills and who has it
+    const pills = `<div class="rc-pills">
             <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
-            ${req.returned ? `<span class="badge req-returned" title="${esc(returnedTitle(req.returned))}">↩️ ${esc(I18N.t('returnedFrom'))}: ${esc(I18N.tMap('statuses', req.returned.from))}</span>` : ''}
-            ${req.moreQuotes && req.status === 'Quotation Submitted' ? `<span class="badge req-returned" title="${esc(returnedTitle(req.moreQuotes))}">🔁 ${esc(moreQuotesLabel())}</span>` : ''}
+            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
+            ${req.isOverdue ? `<span class="badge od-late">${esc(I18N.t('overdueBadge'))}</span>` : ''}
+            ${req.returned ? `<span class="badge req-returned" title="${esc(returnedTitle(req.returned))}">↩ ${esc(I18N.t('returnedFrom'))}: ${esc(I18N.tMap('statuses', req.returned.from))}</span>` : ''}
+            ${req.moreQuotes && req.status === 'Quotation Submitted' ? `<span class="badge req-returned" title="${esc(returnedTitle(req.moreQuotes))}">${esc(moreQuotesLabel())}</span>` : ''}
+            ${req.paymentStatus && req.paymentStatus !== 'Not Required' ? `<span class="badge ${payClass(req.paymentStatus)}">${esc(I18N.tMap('paymentStatuses', req.paymentStatus))}</span>` : ''}
+            ${req.priceDiff && req.priceDiff.status === 'Pending' ? `<span class="badge pay-pending">${esc(I18N.t('pdPendingBadge'))}</span>` : ''}
           </div>
-        </div>
-        <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;">
-          ${esc(branchName)} · ${esc(catName)}${esc(eqInfo)}
-        </div>
-        <div style="font-size:13.5px;color:#334155;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-          ${esc(req.description)}
-        </div>
-        <div class="req-meta">
-          <span>👤 ${esc(getOpenedByLabel(req))}</span>
-          <span>🔧 ${esc(techsStr)}</span>
-          ${req.paymentStatus && req.paymentStatus !== 'Not Required' ? `<span class="badge ${payClass(req.paymentStatus)}">${esc(I18N.tMap('paymentStatuses', req.paymentStatus))}</span>` : ''}
-          ${req.isOverdue ? `<span class="badge prio-safety">⏰ ${esc(I18N.t('overdueBadge'))}</span>` : ''}
-          ${req.priceDiff && req.priceDiff.status === 'Pending' ? `<span class="badge pay-pending">💲 ${esc(I18N.t('pdPendingBadge'))}</span>` : ''}
-        </div>
+          <div class="req-meta"><span class="req-id">${esc(req.requestId)}</span><span class="rm-i">${window.FLARE_LOOK.icon('user', 13)}${esc(getOpenedByLabel(req))}</span><span class="rm-i">${window.FLARE_LOOK.icon('wrench', 13)}${esc(techsStr)}</span></div>`;
+    return `
+      <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}" data-cat="${esc(branchName)} ${esc(catName)}">
+        ${reqRowHtml(req, { pills })}
       </div>
     `;
   }
@@ -915,7 +988,7 @@
     const qb = canSeeQuoteBack() ? (list || []).filter((r) => r.quoteBack) : [];
     const qbOpen = 'who:back' in state.closedTech ? !state.closedTech['who:back'] : false;
     const qbSec = !qb.length ? '' : `<details class="tech-sec who-sec who-back" data-tech-sec="who:back" ${qbOpen ? 'open' : ''}>
-        <summary class="tech-sec-h"><span>↩️ ${esc(I18N.t('qbTab'))}</span><span class="req-group-n">${qb.length}</span></summary>
+        <summary class="tech-sec-h"><span class="who-t">${whoIcon('back')}${esc(I18N.t('qbTab'))}</span><span class="req-group-n">${qb.length}</span></summary>
         <div class="who-body">${renderQuoteBackList(qb)}</div>
       </details>`;
     const di = secs.findIndex((s) => s.w.key === 'done');
@@ -923,7 +996,7 @@
       const id = 'who:' + s.w.key;
       const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done' && s.w.key !== 'stopped'));
       return `<details class="tech-sec who-sec who-${s.w.key}" data-tech-sec="${id}" ${open ? 'open' : ''}>
-        <summary class="tech-sec-h"><span>${s.w.icon} ${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
+        <summary class="tech-sec-h"><span class="who-t">${whoIcon(s.w.key)}${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
         <div class="who-body">${s.items.map(renderRequestCard).join('')}</div>
       </details>`;
     }).map((h, idx) => (idx === di ? qbSec : '') + h).join('') + (di === -1 ? qbSec : '');
@@ -933,8 +1006,8 @@
     const g = state.groupBy === 'all' ? 'all' : (state.groupBy === 'tech' && tech ? 'tech' : 'status');
     return `<div class="group-by-row">
         <button type="button" class="btn btn-sm ${g === 'status' ? 'btn-navy' : 'btn-outline'}" data-group-by="status">${esc(I18N.t('groupByStatus'))}</button>
-        ${tech ? `<button type="button" class="btn btn-sm ${g === 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="tech">🔧 ${esc(I18N.t('groupByTech'))}</button>` : ''}
-        <button type="button" class="btn btn-sm ${g === 'all' ? 'btn-navy' : 'btn-outline'}" data-group-by="all">🔢 ${esc(I18N.t('allRequestsTab'))}</button>
+        ${tech ? `<button type="button" class="btn btn-sm ${g === 'tech' ? 'btn-navy' : 'btn-outline'}" data-group-by="tech">${esc(I18N.t('groupByTech'))}</button>` : ''}
+        <button type="button" class="btn btn-sm ${g === 'all' ? 'btn-navy' : 'btn-outline'}" data-group-by="all">${esc(I18N.t('allRequestsTab'))}</button>
       </div>`;
   }
   function bindGroupByToggle(container, rerender) {
@@ -1418,10 +1491,11 @@
       </div>`;
     root.innerHTML = `
       ${twoJobs}
-      ${canNew ? `<button id="btn-home-new" type="button" class="btn btn-primary btn-block btn-big-cta rq-new">${esc(I18N.t('newRequestBtn'))}</button>` : ''}
+      ${canNew ? `<button id="btn-home-new" type="button" class="btn btn-primary rq-new rq-fab">${window.FLARE_LOOK.icon('plus', 22)}<span>${esc(String(I18N.t('newRequestBtn')).replace(/^\+\s*/, ''))}</span></button>` : ''}
       <div class="rq-search">
+        <span class="rq-s-ic">${window.FLARE_LOOK.icon('search', 20)}</span>
         <input id="flt-search" class="rq-q" enterkeyhint="search" value="${esc(f.search)}" placeholder="${esc(I18N.lang === 'ar' ? 'ابحث برقم الطلب أو الوصف…' : 'Search by request number or description…')}" />
-        <button type="button" id="btn-toggle-filters" class="rq-flt-btn">⚙️ ${esc(I18N.lang === 'ar' ? 'فلترة' : 'Filter')}${nFlt ? ` (${nFlt})` : ''}</button>
+        <button type="button" id="btn-toggle-filters" class="rq-flt-btn">${window.FLARE_LOOK.icon('filter', 18)} ${esc(I18N.lang === 'ar' ? 'فلترة' : 'Filter')}${nFlt ? ` (${nFlt})` : ''}</button>
       </div>
       <div class="card rq-flt-card rv-flt ${state.filtersOpen ? '' : 'hidden'}">
         <div class="filters-grid" style="margin-top:10px;">
@@ -1582,26 +1656,31 @@
       : I18N.t('notAssigned');
     root.innerHTML = `
       <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-        <button id="btn-back-list" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button>
+        <button id="btn-back-list" class="btn btn-outline btn-sm rv-back" type="button">${window.FLARE_LOOK.icon('chev', 18)} ${esc(I18N.t('back'))}</button>
         <span style="font-size:12.5px;color:var(--text-muted);">${esc(formatDateShort(req.createdAt))}</span>
       </div>
 
-      <div class="card">
-        <div class="req-card-top">
-          <span class="req-id" style="font-size:18px;">${esc(req.requestId)}</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
-            <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
-            ${req.autoConfirmed ? `<span class="badge badge-confirmed">${esc(I18N.t('autoConfirmedBadge'))}</span>` : ''}
+      <div class="card rv-head">
+        <div class="rv-top">
+          ${window.FLARE_LOOK.catIcon(req, 26)}
+          <div class="rv-top-t">
+            <div class="rv-cat">${esc(I18N.localizedName(req.category))}</div>
+            <div class="req-id rv-id">${esc(req.requestId)}</div>
           </div>
+        </div>
+        <div class="rc-pills rv-pills">
+            <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
+            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
+            ${req.autoConfirmed ? `<span class="badge badge-confirmed">${esc(I18N.t('autoConfirmedBadge'))}</span>` : ''}
         </div>
         ${req.holdOrCancelReason ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(req.holdOrCancelReason)}</div>` : ''}
         ${moreQuotesOf(req) ? `<div class="alert alert-info" style="margin-top:8px;">🔁 ${esc(moreQuotesLabel())} · ${esc(I18N.lang === 'en' ? 'with the technician' : 'عند الفني')}<div class="muted-sm">${esc(I18N.lang === 'en' ? (moreQuotesOf(req).byEn || moreQuotesOf(req).byAr) : (moreQuotesOf(req).byAr || moreQuotesOf(req).byEn))} · ${esc(formatDateShort(moreQuotesOf(req).at))}</div></div>` : ''}
-        <p style="font-size:15px;font-weight:600;margin:10px 0;">${esc(req.description)}</p>
+        <p class="rv-desc">${esc(req.description)}</p>
 
-        <div class="rv-meta">📍 ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
-        <div class="rv-meta">👤 ${esc(getOpenedByLabel(req))} · 🔧 ${esc(techsText)}</div>
-        <div class="rv-meta">⏱ ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('pin', 16)} ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('user', 16)} ${esc(getOpenedByLabel(req))}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('wrench', 16)} ${esc(techsText)}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('clock', 16)} ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
       </div>
       <div class="card" style="text-align:center;color:var(--text-muted);">${esc(RV.wait)}</div>
     `;
@@ -1736,26 +1815,31 @@
     const moreActs = actions.filter((h) => RARE.includes(actOf(h)));
     root.innerHTML = `
       <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-        <button id="btn-back-list" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button>
+        <button id="btn-back-list" class="btn btn-outline btn-sm rv-back" type="button">${window.FLARE_LOOK.icon('chev', 18)} ${esc(I18N.t('back'))}</button>
         <span style="font-size:12.5px;color:var(--text-muted);">${esc(formatDateShort(req.createdAt))}</span>
       </div>
 
-      <div class="card">
-        <div class="req-card-top">
-          <span class="req-id" style="font-size:18px;">${esc(req.requestId)}</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
-            <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
-            ${req.autoConfirmed ? `<span class="badge badge-confirmed">${esc(I18N.t('autoConfirmedBadge'))}</span>` : ''}
+      <div class="card rv-head">
+        <div class="rv-top">
+          ${window.FLARE_LOOK.catIcon(req, 26)}
+          <div class="rv-top-t">
+            <div class="rv-cat">${esc(I18N.localizedName(req.category))}</div>
+            <div class="req-id rv-id">${esc(req.requestId)}</div>
           </div>
+        </div>
+        <div class="rc-pills rv-pills">
+            <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
+            <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
+            ${req.autoConfirmed ? `<span class="badge badge-confirmed">${esc(I18N.t('autoConfirmedBadge'))}</span>` : ''}
         </div>
         ${req.holdOrCancelReason ? `<div class="alert alert-warning" style="margin-top:8px;">${esc(req.holdOrCancelReason)}</div>` : ''}
         ${moreQuotesOf(req) ? `<div class="alert alert-info" style="margin-top:8px;">🔁 ${esc(moreQuotesLabel())} · ${esc(I18N.lang === 'en' ? 'with the technician' : 'عند الفني')}<div class="muted-sm">${esc(I18N.lang === 'en' ? (moreQuotesOf(req).byEn || moreQuotesOf(req).byAr) : (moreQuotesOf(req).byAr || moreQuotesOf(req).byEn))} · ${esc(formatDateShort(moreQuotesOf(req).at))}</div></div>` : ''}
-        <p style="font-size:15px;font-weight:600;margin:10px 0;">${esc(req.description)}</p>
+        <p class="rv-desc">${esc(req.description)}</p>
 
-        <div class="rv-meta">📍 ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
-        <div class="rv-meta">👤 ${esc(getOpenedByLabel(req))} · 🔧 ${esc(techsText)}</div>
-        <div class="rv-meta">⏱ ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('pin', 16)} ${esc(I18N.localizedName(req.branch))}${req.branch && req.branch.mapsUrl ? ` <a href="${esc(req.branch.mapsUrl)}" target="_blank" rel="noopener">(${esc(I18N.t('mapsLink'))})</a>` : ''} · ${esc(I18N.localizedName(req.category))}${req.equipmentType ? ` · ${esc(eqLabel(req.categoryId, req.equipmentType))}${req.equipmentCode ? ` (${esc(req.equipmentCode)})` : ''}` : ''}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('user', 16)} ${esc(getOpenedByLabel(req))}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('wrench', 16)} ${esc(techsText)}</div>
+        <div class="rv-meta">${window.FLARE_LOOK.icon('clock', 16)} ${req.hoursInStage} ${esc(I18N.t('hoursUnit'))} ${esc(RV.inStage)}${req.isOverdue ? ` · <span style="color:var(--danger);font-weight:700">${esc(RV.late)}</span>` : ''}</div>
       </div>
 
       ${(mainActs.length || moreActs.length) ? `
@@ -2540,6 +2624,7 @@
 
   // Shared helpers for the Dashboard / Reports / Admin module (ext.js)
   window.FLARE_APP = {
+    reqRowHtml, renderRequestCard, whoIcon,
     startViewAs, endViewAs,
     state, esc, showToast, openModal, closeModal, navigate, render,
     formatKwd, formatDateShort, statusClass, refreshRequests, listReady, renderChrome, smallThumb, openLightbox, openReasonModal,

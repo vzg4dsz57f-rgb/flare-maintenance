@@ -385,6 +385,7 @@
       pay: all.filter((r) => r.paymentStatus === 'Pending' && (r.ownerDecision === 'Approved' || (r.chefPath && r.closedAt)) && !['Cancelled', 'Rejected'].includes(r.status)),
       opened: all.filter((r) => kwMonthOf(r.createdAt) === ym),
       closed: all.filter((r) => r.status === 'Closed' && kwMonthOf(r.closedAt) === ym),
+      closed7: (() => { const k0 = Math.floor((Date.now() + 3 * 3600000) / 86400000) * 86400000 - 3 * 3600000 - 6 * 86400000; return all.filter((r) => { const t = Date.parse(r.closedAt || ''); return !isNaN(t) && t >= k0; }); })(), // v84: the closed card counts the last 7 days
       paid: byPayDate(all.filter((r) => r.paymentStatus === 'Paid')),
       paidMonth: byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate) === ym)),
       diffLow: all.filter((r) => costDiffOf(r) < 0),
@@ -401,6 +402,7 @@
     const t = { open: 'kpiOpen', overdue: 'kpiOverdue', owner: 'kpiAwaitOwner', confirm: 'kpiAwaitConfirm', unassigned: 'kpiUnassigned', pay: 'payBoxTitle', paid: 'paidBoxTitle' }[key];
     if (t) return I18N.t(t);
     if (key === 'opened' || key === 'closed') return REP[I18N.lang][key];
+    if (key === 'closed7') return I18N.lang === 'ar' ? 'مقفلة آخر 7 أيام' : 'Closed, last 7 days'; // v84
     if (key === 'paidMonth') return I18N.t('paidBoxTitle') + ' — ' + MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
     if (key === 'ownerQ' || key === 'ownerInc') return moneyT().ownerTitle + ' — ' + (key === 'ownerQ' ? moneyT().quotes : moneyT().inc); // v80
     if (key === 'noinv') return moneyT().noInv;
@@ -480,23 +482,111 @@
     const monthName = MONTHS[I18N.lang][d.month.month - 1] + ' ' + d.month.year;
     const payBox = APP.renderPayBox(dashAll(), !!S) + APP.renderPaidBox(dashAll(), !!S);
 
+    // v84: the new look. Four big figures with tinted squares, the late share as a ring, then what needs me.
+    const L = window.FLARE_LOOK;
+    const ar = I18N.lang === 'ar';
+    const closedN = S ? S.closed.length : d.month.closed;
+    const latePct = k.open ? Math.round((k.overdue / k.open) * 100) : 0;
+    const ring = (pct) => `<span class="ring" aria-hidden="true"><svg viewBox="0 0 48 48"><circle class="ring-bg" cx="24" cy="24" r="20"/><circle class="ring-fg" cx="24" cy="24" r="20" stroke-dasharray="${(125.66 * pct / 100).toFixed(1)} 125.66"/></svg><b>${pct}%</b></span>`;
+    const stat = (key, ic, tone, val, lbl, extra, sub) => `<div class="stat stat-${tone}"${key ? tap(key) : ''}>
+        <span class="sq sq-${tone}">${L.icon(ic, 22)}</span>
+        <div class="stat-t"><div class="stat-lbl">${esc(lbl)}</div><div class="stat-val">${val}</div>${sub ? `<div class="stat-sub">${esc(sub)}</div>` : ''}</div>
+        ${extra || ''}
+      </div>`;
+    // v84 test: charts from the day-by-day figures the server reads from the requests and their history
+    const tr = d.trend || null;
+    const variant = (() => { try { return localStorage.getItem('flare_dash_v') || 'b'; } catch (e) { return 'b'; } })();
+    const MON = ar ? 'ديسمبر' : 'Dec';
+    const dshort = (iso) => { const p = String(iso || '').split('-'); if (p.length < 3) return iso; const mm = Number(p[1]); return Number(p[2]) + '\u00a0' + (ar ? MONTHS.ar[mm - 1] : MONTHS.en[mm - 1].substring(0, 3)); };
+    const delta = (diff, goodWhenDown, vs) => {
+      if (diff === null || diff === undefined || isNaN(diff)) return '';
+      if (diff === 0) return `<div class="stat-delta flat">${esc(ar ? 'بدون تغيير' : 'no change')} ${esc(vs)}</div>`;
+      const good = goodWhenDown ? diff < 0 : diff > 0;
+      return `<div class="stat-delta ${good ? 'good' : 'bad'}"><span class="dl-ar">${diff > 0 ? '▲' : '▼'}</span> ${Math.abs(diff)} ${esc(vs)}</div>`;
+    };
+    const spark = (vals, tone, days) => {
+      if (!vals || !vals.length) return '';
+      const W = 140, H = 40, pad = 3, mx = Math.max(1, ...vals);
+      const x = (i) => pad + (i * (W - 2 * pad)) / (vals.length - 1);
+      const y = (v) => H - pad - (v / mx) * (H - 2 * pad - 4);
+      const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+      const gid = 'sg' + tone + Math.random().toString(36).slice(2, 7);
+      return `<div class="spark" dir="ltr"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sp-s0 sp-${tone}"/><stop offset="1" class="sp-s1 sp-${tone}"/></linearGradient></defs>
+          <polygon points="${pad},${H} ${pts} ${x(vals.length - 1).toFixed(1)},${H}" fill="url(#${gid})"/>
+          <polyline points="${pts}" class="sp-line sp-${tone}" vector-effect="non-scaling-stroke"/>
+        </svg><span class="sp-dot sp-${tone}" style="left:calc(${(x(vals.length - 1) / W * 100).toFixed(2)}% - 4px);top:calc(${(y(vals[vals.length - 1]) / H * 100).toFixed(2)}% - 4px)"></span>
+        <div class="sp-ax"><span>${esc(dshort(days[0]))}</span><span>${esc(ar ? 'اليوم' : 'today')}</span></div></div>`;
+    };
+    const closedN7 = tr ? tr.closedLast7 : null;
+    const openPct = tr && tr.total ? Math.round((k.open / tr.total) * 100) : 0;
+    const vs24 = tr ? (ar ? 'عن نهاية ' + dshort(tr.day7) : 'vs end of ' + dshort(tr.day7)) : '';
+    const statCards = tr ? `
+        ${stat('open', 'wrench', 'or', k.open, I18N.t('kpiOpen'), ring(openPct), ar ? 'من كل الطلبات منذ ' + dshort(tr.firstDay) : 'of all requests since ' + dshort(tr.firstDay)).replace('</div>\n        ', delta(k.open - tr.open7, true, vs24) + '</div>\n        ')}
+        ${stat('overdue', 'alert', 'rd', k.overdue, I18N.t('kpiOverdue'), ring(latePct), ar ? 'من الطلبات المفتوحة' : 'of open requests')}
+        ${stat('closed7', 'check', 'gr', closedN7, ar ? 'مقفلة آخر 7 أيام' : 'Closed, last 7 days', spark(tr.closed, 'gr', tr.days), '').replace('<div class="stat-t">', '<div class="stat-t">').replace('</div>\n        ', delta(tr.closedLast7 - tr.closedPrev7, false, ar ? 'عن الأيام السبعة قبلها' : 'vs the 7 days before') + '</div>\n        ')}
+        ${stat('owner', 'clip', 'bl', k.awaitingOwner, I18N.t('kpiAwaitOwner'), spark(tr.owner, 'bl', tr.days), '').replace('</div>\n        ', delta(k.awaitingOwner - tr.owner7, true, vs24) + '</div>\n        ')}` : '';
+    const wkLabel = (w) => { const a = w.from.split('-'), b = w.to.split('-'); return '\u2066' + Number(a[2]) + '–' + Number(b[2]) + '\u2069 ' + (ar ? MONTHS.ar[Number(b[1]) - 1] : MONTHS.en[Number(b[1]) - 1].substring(0, 3)); };
+    const weekChart = () => {
+      const ws = (tr && tr.weeks) || []; if (!ws.length) return '';
+      const W = 340, H = 190, top = 26, base = 150, mx = Math.max(1, ...ws.map((w) => Math.max(w.opened, w.closed)));
+      const gw = W / ws.length, bw = 30, gap = 4;
+      const bar = (v, cx, cls) => { const h = Math.max(2, (v / mx) * (base - top)); const x0 = cx; return `<path class="${cls}" d="M${x0},${base} V${(base - h + 4).toFixed(1)} q0,-4 4,-4 h${bw - 8} q4,0 4,4 V${base} Z"/><text x="${x0 + bw / 2}" y="${(base - h - 6).toFixed(1)}" class="ch-val">${v}</text>`; };
+      const groups = ws.map((w, i) => { const cx = i * gw + gw / 2; return bar(w.opened, cx - bw - gap / 2, 'c1') + bar(w.closed, cx + gap / 2, 'c2') + `<text x="${cx}" y="${base + 22}" class="ch-x" direction="${ar ? 'rtl' : 'ltr'}">${esc(wkLabel(w))}</text>`; }).join('');
+      return `<div class="card chart-card">
+          <h3 class="card-title">${esc(ar ? 'الطلبات الجديدة والمقفلة كل أسبوع' : 'New and closed requests per week')}</h3>
+          <div class="muted-sm">${esc(ar ? 'الأسبوع يبدأ الأحد · البيانات من ' + dshort(tr.firstDay) + ' · الأسبوع الأخير حتى اليوم' : 'Weeks start on Sunday · data from ' + dshort(tr.firstDay) + ' · last week up to today')}</div>
+          <div class="ch-legend"><span><i class="c1"></i>${esc(ar ? 'جديدة' : 'New')}</span><span><i class="c2"></i>${esc(ar ? 'مقفلة' : 'Closed')}</span></div>
+          <svg class="ch" dir="ltr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ws.map((w) => wkLabel(w) + ': ' + w.opened + '/' + w.closed).join(', '))}">
+            <line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ch-base"/>${groups}
+          </svg>
+        </div>`;
+    };
+    const catChart = () => {
+      const cs = (tr && tr.byCat) || []; if (!cs.length) return '';
+      const mx = Math.max(1, ...cs.map((c) => c.n));
+      return `<div class="card chart-card">
+          <h3 class="card-title">${esc(ar ? 'الطلبات المفتوحة حسب النوع' : 'Open requests by type')}</h3>
+          <div class="muted-sm">${esc(ar ? 'الآن · ' + k.open + ' طلبًا مفتوحًا' : 'Now · ' + k.open + ' open requests')}</div>
+          <div class="hb">${cs.map((c) => `<div class="hb-row"><span class="hb-l">${esc(ar ? c.nameAr : c.nameEn)}</span><span class="hb-t"><span class="hb-f" style="width:${Math.max(3, (c.n / mx) * 100).toFixed(1)}%"></span></span><b class="hb-n">${c.n}</b></div>`).join('')}</div>
+        </div>`;
+    };
+    const charts = tr && variant === 'b' ? weekChart() + catChart() : '';
+    const mine = (APP.state.requests || []).filter((r) => r.needsMyAction)
+      .sort((a, b) => ((b.isOverdue ? 1 : 0) - (a.isOverdue ? 1 : 0)) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+    const attn = `<div class="card attn">
+        <div class="attn-h"><h3 class="card-title">${esc(ar ? 'بحاجة إلى إجراء منك' : 'Needs your action')}</h3>
+          ${mine.length ? `<button type="button" class="attn-all" id="attn-all">${esc(ar ? 'عرض الكل' : 'View all')} (${mine.length}) ${L.icon('chev', 16)}</button>` : ''}</div>
+        ${mine.length ? mine.slice(0, 3).map((r) => `<div class="attn-row" data-open-req="${esc(r.requestId)}" role="button" tabindex="0">${APP.reqRowHtml(r, { pills: `<div class="rc-pills"><span class="badge ${APP.statusClass(r.status)}">${esc(I18N.tMap('statuses', r.status))}</span>${r.priority ? `<span class="badge prio-${String(r.priority).toLowerCase()}">${esc(I18N.tMap('priorities', r.priority))}</span>` : ''}${r.isOverdue ? `<span class="badge od-late">${esc(I18N.t('overdueBadge'))}</span>` : ''}</div>` })}</div>`).join('')
+          : `<div class="muted-sm attn-none">${esc(ar ? 'لا يوجد ما يحتاج إجراء منك الآن.' : 'Nothing needs you right now.')}</div>`}
+      </div>`;
     root().innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 class="page-title">${esc(I18N.t('dashTitle'))}</h2>
-        <button id="dash-refresh" class="btn btn-outline btn-sm" type="button">${esc(I18N.t('refresh'))}</button>
+      <div class="dash-hero">
+        <div class="dash-hero-top">
+          <h2 class="page-title dash-title">${esc(I18N.t('dashTitle'))}</h2>
+          <button id="dash-refresh" class="btn btn-outline btn-sm dash-ref" type="button">${L.icon('refresh', 16)} ${esc(I18N.t('refresh'))}</button>
+        </div>
+        <div class="dash-month">${L.icon('cal', 18)} ${esc(monthName)}</div>
       </div>
+      <div class="stat-grid ${tr ? 'with-charts' : ''}">
+        ${tr ? statCards : `
+        ${stat('open', 'wrench', 'or', k.open, I18N.t('kpiOpen'))}
+        ${stat('overdue', 'alert', 'rd', k.overdue, I18N.t('kpiOverdue'), ring(latePct), ar ? 'من الطلبات المفتوحة' : 'of open requests')}
+        ${stat('closed', 'check', 'gr', closedN, ar ? 'مقفلة هذا الشهر' : 'Closed this month')}
+        ${stat('owner', 'clip', 'bl', k.awaitingOwner, I18N.t('kpiAwaitOwner'))}`}
+      </div>
+      ${tr ? `<div class="stat-note">${esc(ar ? 'الخطوط: آخر 14 يومًا، يومًا بيوم. البيانات تبدأ من ' + dshort(tr.firstDay) + '.' : 'Lines: the last 14 days, day by day. Data starts on ' + dshort(tr.firstDay) + '.')}</div>` : ''}
+      <div class="stat-mini">
+        <div class="mini"${tap('confirm')}><span class="sq sq-sm sq-bl">${L.icon('building', 18)}</span><span class="mini-l">${esc(I18N.t('kpiAwaitConfirm'))}</span><b>${k.awaitingBranchConfirm}</b></div>
+        <div class="mini"${tap('unassigned')}><span class="sq sq-sm sq-sl">${L.icon('user', 18)}</span><span class="mini-l">${esc(I18N.t('kpiUnassigned'))}</span><b>${k.unassigned}</b></div>
+        ${payBox ? '' : `<div class="mini"><span class="sq sq-sm sq-or">${L.icon('cash', 18)}</span><span class="mini-l">${esc(I18N.t('kpiPendingPay'))}</span><b>${k.pendingPayment}</b></div>`}
+      </div>
+      ${charts}
+      ${attn}
       ${payBox}
       ${moneyOwnerBox(d, S)}
       ${costDiffBox(S)}
       ${moneyRest(d, S)}
-      <div class="kpi-grid">
-        <div class="kpi-box"${tap('open')}><div class="kpi-val">${k.open}</div><div class="kpi-lbl">${esc(I18N.t('kpiOpen'))}</div></div>
-        <div class="kpi-box"${tap('overdue')}><div class="kpi-val" style="color:var(--danger);">${k.overdue}</div><div class="kpi-lbl">${esc(I18N.t('kpiOverdue'))}</div></div>
-        <div class="kpi-box"${tap('owner')}><div class="kpi-val" style="color:var(--purple);">${k.awaitingOwner}</div><div class="kpi-lbl">${esc(I18N.t('kpiAwaitOwner'))}</div></div>
-        ${payBox ? '' : `<div class="kpi-box"><div class="kpi-val" style="color:var(--warning);">${k.pendingPayment}</div><div class="kpi-lbl">${esc(I18N.t('kpiPendingPay'))}</div></div>`}
-        <div class="kpi-box"${tap('confirm')}><div class="kpi-val" style="color:var(--info);">${k.awaitingBranchConfirm}</div><div class="kpi-lbl">${esc(I18N.t('kpiAwaitConfirm'))}</div></div>
-        <div class="kpi-box"${tap('unassigned')}><div class="kpi-val">${k.unassigned}</div><div class="kpi-lbl">${esc(I18N.t('kpiUnassigned'))}</div></div>
-      </div>
 
       <div class="card">
         <h3 class="card-title">${esc(I18N.t('thisMonth'))} — ${esc(monthName)}</h3>
@@ -541,6 +631,8 @@
       ${d.fin ? finSectionsHtml(d.fin, false) : ''}
     `;
     document.getElementById('dash-refresh').onclick = loadDashboard;
+    const attnAll = document.getElementById('attn-all'); // v84
+    if (attnAll) attnAll.onclick = () => { APP.state.homeTab = 'inbox'; delete APP.state.closedTech['who:me']; APP.navigate('requests'); };
     APP.bindPayBox(root(), renderDashboard);
     root().querySelectorAll('[data-dash]').forEach((el) => {
       el.onclick = () => openDashList(el.dataset.dash);
