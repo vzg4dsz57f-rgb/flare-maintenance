@@ -1631,6 +1631,8 @@
     const btn = document.getElementById('rep-excel');
     const btnText = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = I18N.t('excelPreparing'); }
+    const LD = window.FLARE_LOOK && window.FLARE_LOOK.loader; // v89
+    if (LD) LD.start();
     try {
       if (kind && role() === 'Finance' && !ext.dashReqs) {
         try { const r = await API.call('listDashRequests', {}); ext.dashReqs = (r && r.requests) || []; } catch (e) { /* the list below stays empty */ }
@@ -1670,6 +1672,7 @@
       }
       if (tr.failed) APP.showToast(I18N.t('trSomeFailed'), 6000);
     } finally {
+      if (LD) LD.stop();
       const b = document.getElementById('rep-excel');
       if (b) { b.disabled = false; b.textContent = btnText; }
     }

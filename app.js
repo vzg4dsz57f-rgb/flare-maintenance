@@ -412,7 +412,7 @@
       if (s && state.route === 'detail' && state.selectedRequestId === requestId) { state.currentDetail = { request: s, quotations: [], timeline: [], partial: true }; render(); }
     }
     try {
-      const data = await API.call('getRequestDetail', { requestId });
+      const data = await API.call('getRequestDetail', { requestId }, { loader: !detailCache[requestId] }); // v89
       detailCache[requestId] = data;
       if (state.route !== 'detail' || state.selectedRequestId !== requestId) return;
       state.currentDetail = data;
@@ -762,7 +762,8 @@
   function lookSheet(items, head) {
     const L = window.FLARE_LOOK;
     let el = document.getElementById('look-sheet');
-    if (!el) { el = document.createElement('div'); el.id = 'look-sheet'; el.className = 'look-sheet-wrap'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'look-sheet'; el.className = 'look-sheet-wrap'; document.body.appendChild(el); sheetDrag(el); }
+    el.style.removeProperty('--sd');
     el.innerHTML = `<div class="look-sheet" role="dialog">
         <div class="look-grab"></div>
         ${head || ''}
@@ -776,7 +777,55 @@
     el.classList.add('open');
     const close = () => el.classList.remove('open');
     el.onclick = (e) => { if (e.target === el) close(); };
-    el.querySelectorAll('.look-row').forEach((b) => { b.onclick = () => { close(); items[Number(b.dataset.i)].run(); }; });
+    el.querySelectorAll('.look-row').forEach((b) => { b.onclick = () => { if (el._dragged) return; close(); items[Number(b.dataset.i)].run(); }; });
+  }
+  // v89: the sheet follows the finger when it is pulled down. Let go past a third of its height, or flick it,
+  // and it closes; otherwise it goes back up. A tap (a movement under 8 px) still opens a row. While a sheet is
+  // open the page behind does not scroll or bounce. These sheets hold no typing, so nothing can be lost.
+  function sheetDrag(wrap) {
+    let y0 = 0, t0 = 0, dy = 0, drag = false, track = false, sh = null, pts = [];
+    const sheet = () => wrap.querySelector('.look-sheet');
+    const setY = (y) => { sh.style.transform = y ? `translateY(${y}px)` : ''; wrap.style.setProperty('--sd', String(Math.max(0, 1 - y / (sh.offsetHeight || 1)))); };
+    const end = (closeIt) => {
+      sh.classList.add('ls-anim');
+      if (closeIt) {
+        setY(sh.offsetHeight + 40);
+        setTimeout(() => { wrap.classList.remove('open'); sh.classList.remove('ls-anim'); sh.style.transform = ''; wrap.style.removeProperty('--sd'); }, 200);
+      } else {
+        setY(0);
+        setTimeout(() => sh.classList.remove('ls-anim'), 220);
+      }
+    };
+    wrap.addEventListener('touchstart', (e) => {
+      sh = sheet(); wrap._dragged = false; drag = false; dy = 0;
+      track = !!sh && sh.contains(e.target) && e.touches.length === 1;
+      if (track) { y0 = e.touches[0].clientY; t0 = Date.now(); pts = [[t0, 0]]; }
+    }, { passive: true });
+    wrap.addEventListener('touchmove', (e) => {
+      const inSheet = sh && sh.contains(e.target);
+      if (!track || !inSheet) { if (e.cancelable) e.preventDefault(); return; } // the dimmed area: no page scroll behind
+      dy = e.touches[0].clientY - y0;
+      if (!drag) {
+        if (dy > 0 && sh.scrollTop <= 0) { // pulling down at the top: the sheet, not the page, takes it
+          if (e.cancelable) e.preventDefault();
+          if (dy <= 8) return; // still a tap
+          drag = true; y0 += 8; dy -= 8; sh.classList.remove('ls-anim');
+        } else if (sh.scrollHeight <= sh.clientHeight + 1) { if (e.cancelable) e.preventDefault(); return; } // a list that cannot scroll: no bounce behind
+        else return; // the list scrolls on its own
+      }
+      if (e.cancelable) e.preventDefault();
+      pts.push([Date.now(), dy]); if (pts.length > 8) pts.shift();
+      setY(Math.max(0, dy));
+    }, { passive: false });
+    const done = () => {
+      if (!drag) return;
+      drag = false; wrap._dragged = true; setTimeout(() => { wrap._dragged = false; }, 350);
+      const now = Date.now(), p = pts.find((q) => now - q[0] <= 120) || pts[pts.length - 1] || [t0, 0];
+      const v = (dy - p[1]) / Math.max(1, now - p[0]); // speed over the last moment: a flick
+      end(dy > sh.offsetHeight / 3 || (v > 0.5 && dy > 30));
+    };
+    wrap.addEventListener('touchend', done);
+    wrap.addEventListener('touchcancel', () => { if (drag) { drag = false; end(false); } });
   }
   function lookTopbar() {
     const L = window.FLARE_LOOK;
@@ -797,7 +846,7 @@
         ? { lang: 'English', alerts: 'التنبيهات', pin: 'تغيير الرقم السري', look: 'المظهر', auto: 'حسب الهاتف', light: 'فاتح', dark: 'داكن', out: 'خروج' }
         : { lang: 'العربية', alerts: 'Notifications', pin: 'Change PIN', look: 'Appearance', auto: 'Same as the phone', light: 'Light', dark: 'Dark', out: 'Sign out' };
       const pick = L.themePick();
-      const next = { auto: 'light', light: 'dark', dark: 'auto' }[pick] || 'auto';
+      const next = { auto: 'light', light: 'dark', dark: 'auto' }[pick] || 'dark';
       const items = [];
       if (vis('btn-lang-toggle')) items.push({ icon: 'globe', tone: 'bl', label: T.lang, run: () => vis('btn-lang-toggle').click() });
       if (vis('btn-notify')) items.push({ icon: 'bell', tone: 'or', label: T.alerts, run: () => vis('btn-notify').click() });

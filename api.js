@@ -66,17 +66,25 @@ window.FLARE_API = {
     if (bar) bar.classList.toggle('on', this._pending > 0);
   },
 
-  async call(action, payload = {}) {
+  // v89: calls that only refresh what is already on the screen show no loading sign
+  _quiet: ['listRequests', 'loginUsers', 'me', 'getPushKey', 'savePushSub', 'deletePushSub', 'setLanguage', 'logout',
+    'storeGet', 'cleaningGet', 'cleaningGetLog', 'cleaningGetBudget', 'walletList', 'adminGetAll', 'translateFixed', 'getRequestDetail'],
+
+  async call(action, payload = {}, opts) {
     const url = this.getBaseUrl();
     if (!url) {
       throw new Error('SETUP_URL_MISSING');
     }
 
+    const L = window.FLARE_LOOK && window.FLARE_LOOK.loader;
+    const loud = !!L && (opts && opts.loader !== undefined ? !!opts.loader : this._quiet.indexOf(action) === -1);
     this._busy(1);
+    if (loud) L.start();
     try {
       return await this._send(url, action, payload);
     } finally {
       this._busy(-1);
+      if (loud) L.stop();
     }
   },
 

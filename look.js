@@ -70,7 +70,8 @@
     return (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase();
   }
   // theme: what the user picked, otherwise the phone's setting
-  function themePick() { try { return localStorage.getItem('flare_theme') || 'auto'; } catch (e) { return 'auto'; } }
+  // v89: light is the default for everyone; "auto" (same as the phone) stays as a choice in the menu
+  function themePick() { try { return localStorage.getItem('flare_theme') || 'light'; } catch (e) { return 'light'; } }
   function applyTheme() {
     const p = themePick();
     const dark = p === 'dark' || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -85,5 +86,36 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('DOMContentLoaded', onScroll);
   if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* old phones */ } }
-  window.FLARE_LOOK = { icon, catIcon, catMini, initials, themePick, setTheme };
+  // v89: the loading sign, the Flare logo filling with colour from the bottom. It appears only when something
+  // has been loading for more than a quarter of a second, and goes the moment nothing is loading any more,
+  // so it never holds anything back. It never blocks a tap (the buttons keep their own guard).
+  const loader = (function () {
+    let n = 0, timer = null, el = null;
+    function make() {
+      if (el) return el;
+      const lg = document.querySelector('.topbar-logo');
+      const src = lg ? lg.getAttribute('src') : 'logo-hd.png';
+      el = document.createElement('div');
+      el.id = 'flare-loader';
+      el.className = 'flare-loader';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Loading' : 'جارٍ التحميل');
+      el.innerHTML = '<span class="fl-logo"><img class="fl-base" src="' + src + '" alt=""><img class="fl-fill" src="' + src + '" alt=""></span>';
+      document.body.appendChild(el);
+      return el;
+    }
+    function start() {
+      n++;
+      if (n === 1 && !timer) timer = setTimeout(() => { timer = null; if (n > 0) make().classList.add('on'); }, 250);
+    }
+    function stop() {
+      n = Math.max(0, n - 1);
+      if (n > 0) return;
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (el) el.classList.remove('on');
+    }
+    return { start, stop, busy: () => n };
+  })();
+
+  window.FLARE_LOOK = { icon, catIcon, catMini, initials, themePick, setTheme, loader };
 })();

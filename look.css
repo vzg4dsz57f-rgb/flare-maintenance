@@ -244,7 +244,7 @@ html[data-theme="light"] .ring-bg { stroke: #edf0f4; }
 .nav-dot { min-width: 12px; height: 12px; padding: 0; }
 
 /* ---------- sheet (More, account) ---------- */
-.look-sheet-wrap { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, .32); display: none; align-items: flex-end; justify-content: center; }
+.look-sheet-wrap { position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, calc(.32 * var(--sd, 1))); display: none; align-items: flex-end; justify-content: center; overscroll-behavior: contain; }
 .look-sheet-wrap.open { display: flex; }
 .look-sheet { width: 100%; max-width: 560px; background: var(--surface); color: var(--text); border-radius: 26px 26px 0 0;
   padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 18px); box-shadow: 0 -10px 30px rgba(0, 0, 0, .18); }
@@ -338,9 +338,9 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
 @media (prefers-reduced-motion: reduce) { .rq-fab, .rq-fab span { transition: none; } }
 
 /* ---------- v85: the whole Flare logo with fire, faint and fixed behind the cards, like a watermark ---------- */
-body::before { background-image: url("logo-fire-bg.png?v=88"), var(--pattern); background-size: 250px auto, cover;
+body::before { background-image: url("logo-fire-bg.png?v=89"), var(--pattern); background-size: 250px auto, cover;
   background-position: center 56%, center top; background-repeat: no-repeat, no-repeat; }
-html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=88"), var(--pattern); }
+html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v=89"), var(--pattern); }
 .topbar-logo { height: 40px; width: auto; object-fit: contain; }
 
 /* ---------- v85: while the app is loading, the logo with fire, then it goes as soon as the screen is ready ---------- */
@@ -372,3 +372,19 @@ html[data-theme="dark"] body::before { background-image: url("logo-fire-bg.png?v
 .rc-title .rc-cat { display: inline-flex; align-self: center; flex: none; line-height: 0; margin-inline-end: 2px; }
 .rc-title .rc-cat .ic { display: block; }
 .rc-cat-or { color: var(--t-or); } .rc-cat-bl { color: var(--t-bl); } .rc-cat-gr { color: var(--t-gr); } .rc-cat-sl { color: var(--t-sl); }
+
+/* v89: the loading sign (the Flare logo filling up). Never blocks a tap. */
+.flare-loader { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .15s; }
+.flare-loader.on { opacity: 1; visibility: visible; transition: opacity .15s ease; }
+.flare-loader .fl-logo { position: relative; display: block; width: 88px; aspect-ratio: 188 / 144; padding: 14px; box-sizing: content-box; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.flare-loader .fl-logo img { position: absolute; top: 14px; left: 14px; width: 88px; height: auto; display: block; }
+.flare-loader .fl-base { filter: grayscale(1); opacity: .26; }
+.flare-loader .fl-fill { clip-path: inset(100% 0 0 0); animation: fl-rise 1.5s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes fl-rise { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .flare-loader .fl-fill { animation: none; clip-path: none; } }
+
+/* v89: the sheet follows the finger; it scrolls on its own when it is taller than the screen */
+.look-sheet { max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; will-change: transform; }
+.look-sheet.ls-anim { transition: transform .2s ease; }
+.look-sheet-wrap .look-grab { touch-action: none; }
+@media (prefers-reduced-motion: reduce) { .look-sheet.ls-anim { transition: none; } }
