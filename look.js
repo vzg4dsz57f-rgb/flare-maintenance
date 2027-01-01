@@ -149,7 +149,12 @@
     if (kind === 'dash') {
       const stat = '<div class="stat">' + S('width:46px;height:46px;border-radius:14px') + ln('62%', 14) + S('width:38%;height:34px;margin-top:8px') + ln('70%', 8) + S('height:44px;margin-top:12px') + '</div>';
       const mini = '<div class="mini">' + S('width:36px;height:36px;border-radius:11px;flex:none') + '<span class="sk-col">' + ln('70%', 0) + '</span>' + S('width:24px;height:20px;flex:none') + '</div>';
+      const sess = window.FLARE_APP && window.FLARE_APP.state && window.FLARE_APP.state.session; // v94: the money card for the roles that have it
+      const money = !!(sess && ['GS Manager', 'Owner', 'Engineer'].indexOf(sess.role) !== -1);
+      const tri = '<div class="sk-tri">' + S('height:34px') + S('height:34px') + S('height:34px') + '</div>';
       h = '<div class="dash-hero"><div class="dash-hero-top">' + S('width:46%;height:36px') + S('width:96px;height:38px;border-radius:999px') + '</div>' + S('width:170px;height:44px;margin-top:12px;border-radius:14px') + '</div>'
+        + (money ? '<div class="mh mh-sk">' + ln('34%', 0) + S('height:42px;margin-top:12px;border-radius:999px') + ln('30%', 16) + S('width:58%;height:40px;margin-top:8px') + tri + '<div class="sk-band"></div>'
+          + '<div class="sk-bars">' + S('height:70px') + S('height:104px') + S('height:46px') + S('height:24px') + S('height:12px') + '</div></div>' + '<div class="dg-sec">' + S('width:120px;height:12px') + '</div>' : '')
         + '<div class="stat-grid with-charts">' + stat + stat + stat + stat + '</div>' + '<div class="stat-note">' + S('width:80%;height:12px;margin:3px 0') + '</div>'
         + '<div class="stat-mini">' + mini + mini + '</div>'
         + '<div class="card">' + ln('42%', 2) + S('height:170px;margin-top:16px;border-radius:14px') + '</div>'

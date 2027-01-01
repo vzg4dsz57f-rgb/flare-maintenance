@@ -779,11 +779,26 @@
     el.onclick = (e) => { if (e.target === el) close(); };
     el.querySelectorAll('.look-row').forEach((b) => { b.onclick = () => { if (el._dragged) return; close(); items[Number(b.dataset.i)].run(); }; });
   }
+  // v94: the same sheet holding any content (the dashboard's request lists). It is pulled down the same way as More;
+  // bind gets the sheet, a close function, and whether the last touch was a drag (so a drag never opens a row).
+  function lookSheetHtml(html, bind) {
+    let el = document.getElementById('look-sheet');
+    if (!el) { el = document.createElement('div'); el.id = 'look-sheet'; el.className = 'look-sheet-wrap'; document.body.appendChild(el); sheetDrag(el); }
+    el.style.removeProperty('--sd');
+    el.innerHTML = `<div class="look-sheet look-sheet-list" role="dialog" aria-modal="true">${html}</div>`;
+    el.classList.add('open');
+    const sh = el.querySelector('.look-sheet');
+    sh.scrollTop = 0;
+    const close = () => el.classList.remove('open');
+    el.onclick = (e) => { if (e.target === el) close(); };
+    if (bind) bind(sh, close, () => !!el._dragged);
+    return close;
+  }
   // v89: the sheet follows the finger when it is pulled down. Let go past a third of its height, or flick it,
   // and it closes; otherwise it goes back up. A tap (a movement under 8 px) still opens a row. While a sheet is
   // open the page behind does not scroll or bounce. These sheets hold no typing, so nothing can be lost.
   function sheetDrag(wrap) {
-    let y0 = 0, t0 = 0, dy = 0, drag = false, track = false, sh = null, pts = [];
+    let y0 = 0, t0 = 0, dy = 0, drag = false, track = false, sh = null, pts = [], grab = false;
     const sheet = () => wrap.querySelector('.look-sheet');
     const setY = (y) => { sh.style.transform = y ? `translateY(${y}px)` : ''; wrap.style.setProperty('--sd', String(Math.max(0, 1 - y / (sh.offsetHeight || 1)))); };
     const end = (closeIt) => {
@@ -799,6 +814,7 @@
     wrap.addEventListener('touchstart', (e) => {
       sh = sheet(); wrap._dragged = false; drag = false; dy = 0;
       track = !!sh && sh.contains(e.target) && e.touches.length === 1;
+      grab = !!(track && e.target.closest && e.target.closest('.look-grab, .ls-head')); // v94: the handle pulls even when the list is scrolled
       if (track) { y0 = e.touches[0].clientY; t0 = Date.now(); pts = [[t0, 0]]; }
     }, { passive: true });
     wrap.addEventListener('touchmove', (e) => {
@@ -806,7 +822,7 @@
       if (!track || !inSheet) { if (e.cancelable) e.preventDefault(); return; } // the dimmed area: no page scroll behind
       dy = e.touches[0].clientY - y0;
       if (!drag) {
-        if (dy > 0 && sh.scrollTop <= 0) { // pulling down at the top: the sheet, not the page, takes it
+        if (dy > 0 && (sh.scrollTop <= 0 || grab)) { // pulling down at the top (or by the handle): the sheet, not the page, takes it
           if (e.cancelable) e.preventDefault();
           if (dy <= 8) return; // still a tap
           drag = true; y0 += 8; dy -= 8; sh.classList.remove('ls-anim');
@@ -2736,7 +2752,7 @@
     startViewAs, endViewAs,
     state, esc, showToast, openModal, closeModal, navigate, render,
     formatKwd, formatDateShort, statusClass, refreshRequests, listReady, renderChrome, smallThumb, openLightbox, openReasonModal,
-    renderPayBox, bindPayBox, renderRequestCard, bindRequestCards, renderPaidBox, payCountWord, payMoney
+    renderPayBox, bindPayBox, renderRequestCard, bindRequestCards, renderPaidBox, payCountWord, payMoney, lookSheetHtml
   };
 
   // --- Global Events & Boot ---

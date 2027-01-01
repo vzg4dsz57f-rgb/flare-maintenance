@@ -252,8 +252,8 @@
   // so a tap opens exactly the requests counted. The chosen quotes' amounts come from the server (getDashboard.ownerQuotes).
   function moneyRole() { return ['GS Manager', 'Owner', 'Engineer'].indexOf(role()) !== -1; }
   const MONEY_T = {
-    ar: { ownerTitle: 'بانتظار موافقة صاحب الشركة', quotes: 'عروض أسعار', inc: 'زيادة على المعتمد', byBranch: 'المدفوع لكل فرع', waits: 'ينتظر', six: 'المدفوع آخر 6 شهور', noInv: 'دفعات بدون فاتورة', waitPay: 'بانتظار الدفع', paid: 'مدفوع', total: 'المجموع', comma: '، ' },
-    en: { ownerTitle: 'Awaiting the owner\u2019s approval', quotes: 'Quotations', inc: 'Increase over approved', byBranch: 'Paid per branch', waits: 'waiting', six: 'Paid in the last 6 months', noInv: 'Payments without an invoice', waitPay: 'Waiting for payment', paid: 'Paid', total: 'Total', comma: ', ' }
+    ar: { ownerTitle: 'بانتظار موافقة صاحب الشركة', quotes: 'عروض أسعار', inc: 'زيادة على المعتمد', byBranch: 'المدفوع لكل فرع', byType: 'المدفوع لكل نوع', other: 'أخرى', waits: 'ينتظر', six: 'المدفوع آخر 6 شهور', noInv: 'دفعات بدون فاتورة', waitPay: 'بانتظار الدفع', paid: 'مدفوع', total: 'المجموع', comma: '، ' },
+    en: { ownerTitle: 'Awaiting the owner\u2019s approval', quotes: 'Quotations', inc: 'Increase over approved', byBranch: 'Paid per branch', byType: 'Paid per type', other: 'Other', waits: 'waiting', six: 'Paid in the last 6 months', noInv: 'Payments without an invoice', waitPay: 'Waiting for payment', paid: 'Paid', total: 'Total', comma: ', ' }
   };
   function moneyT() { return MONEY_T[I18N.lang === 'en' ? 'en' : 'ar']; }
   function quoteMap(d) { const m = {}; (d.ownerQuotes || []).forEach((q) => { m[q.requestId] = q.amount; }); return m; }
@@ -284,6 +284,17 @@
       waiting: sets.pay.filter((r) => r.branchId === id)
     }));
     sets.moneyBranches.forEach((b) => { sets['pb:' + b.branchId] = b.waiting.concat(b.paid); });
+    // v94: the same per type; a request with no type counts under Other (CAT-OTHER), as on the requests page
+    const tyOf = (r) => r.categoryId || 'CAT-OTHER';
+    const tids = [];
+    paidYear.concat(sets.pay).forEach((r) => { if (tids.indexOf(tyOf(r)) === -1) tids.push(tyOf(r)); });
+    sets.moneyTypes = tids.map((id) => ({
+      categoryId: id,
+      category: (paidYear.concat(sets.pay).find((r) => tyOf(r) === id && r.category) || {}).category,
+      paid: byPayDate(paidYear.filter((r) => tyOf(r) === id)),
+      waiting: sets.pay.filter((r) => tyOf(r) === id)
+    }));
+    sets.moneyTypes.forEach((t) => { sets['pt:' + t.categoryId] = t.waiting.concat(t.paid); });
     sets.moneyMonths = last6(d).map((m) => Object.assign(m, { list: byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate) === m.ym)) }));
     sets.moneyMonths.forEach((m) => { sets['pm:' + m.ym] = m.list; });
   }
@@ -334,7 +345,7 @@
       </div>`;
     const ni = S.noinv;
     const noInvBox = ni.length ? `<div class="card pay-box money-noinv"><div class="pay-head" data-dash="noinv" role="button" tabindex="0"><span>${esc(T.noInv)} · ${esc(APP.payCountWord(ni.length))}</span><strong>${APP.payMoney(sum(ni))} ${esc(I18N.t('kwd'))}</strong></div></div>` : '';
-    return branchCard + monthCard + noInvBox;
+    return noInvBox; // v94: branchCard and monthCard are shown by the money card at the top (moneyHero)
   }
   // The lists these boxes open, one line each with its amount, like the paid list.
   function moneyListBody(d, key, list) {
@@ -354,9 +365,9 @@
       const DT = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar'];
       return card('', l.length, signMoney(l.reduce((t, r) => t + incAmt(r), 0)) + ' ' + kwd, l.map((r) => row(r, signMoney(incAmt(r)), DT.approved + ' ' + APP.payMoney(r.priceDiff.quotedAmount) + ' · ' + DT.actual + ' ' + APP.payMoney(r.priceDiff.actualCost), 'var(--danger)')).join(''));
     }
-    if (key.indexOf('pb:') === 0) {
+    if (key.indexOf('pb:') === 0 || key.indexOf('pt:') === 0) {
       const S = dashSets(d);
-      const b = S.moneyBranches.find((x) => 'pb:' + x.branchId === key);
+      const b = key.indexOf('pb:') === 0 ? S.moneyBranches.find((x) => 'pb:' + x.branchId === key) : (S.moneyTypes || []).find((x) => 'pt:' + x.categoryId === key);
       if (!b) return '';
       const w = b.waiting.slice().sort((x, y) => (Number(y.financeApprovedAmount) || 0) - (Number(x.financeApprovedAmount) || 0));
       return (w.length ? card(T.waitPay, w.length, APP.payMoney(w.reduce((t, r) => t + (Number(r.financeApprovedAmount) || 0), 0)) + ' ' + kwd, w.map((r) => row(r, APP.payMoney(Number(r.financeApprovedAmount) || 0), '', 'var(--warning)')).join('')) : '')
@@ -408,6 +419,7 @@
     if (key === 'noinv') return moneyT().noInv;
     if (key.indexOf('pm:') === 0) { const p = key.slice(3).split('-'); return I18N.t('paidBoxTitle') + ' — ' + MONTHS[I18N.lang][Number(p[1]) - 1] + ' ' + p[0]; }
     if (key.indexOf('pb:') === 0) { const r = dashAll().find((x) => x.branchId === key.slice(3)); return moneyT().byBranch + ' — ' + (r && r.branch ? I18N.localizedName(r.branch) : key.slice(3)); }
+    if (key.indexOf('pt:') === 0) { const r = dashAll().find((x) => (x.categoryId || 'CAT-OTHER') === key.slice(3) && x.category); return moneyT().byType + ' — ' + (r ? I18N.localizedName(r.category) : moneyT().other); } // v94
     if (key === 'diffLow' || key === 'diffHigh') { const T = DIFF_T[I18N.lang === 'en' ? 'en' : 'ar']; return T.title + ' — ' + (key === 'diffLow' ? T.low : T.high); }
     const b = (d.openByBranch || []).find((x) => key.slice(3) === x.branchId);
     return b ? nm(b, 'name') : '';
@@ -429,8 +441,8 @@
   window.addEventListener('popstate', () => {
     if (APP.state.route === 'dashboard' && ext.dashList && !(window.history.state && window.history.state.dashList)) closeDashList();
   });
-  function renderDashList(d) {
-    const key = ext.dashList;
+  // v94: the body of a dashboard list, for the full page and for the sheet the money card opens
+  function dashListBody(d, key) {
     let list = dashSets(d)[key] || [];
     if (key === 'pay') list = list.slice().sort((a, b) => Number(b.financeApprovedAmount || 0) - Number(a.financeApprovedAmount || 0));
     // Paid requests (v59): one line each with branch, payment date and amount, newest payment first.
@@ -453,6 +465,11 @@
             <div class="pay-row-main"><div class="pay-desc">${esc(r.description || r.requestId)}</div><div class="muted-sm">${esc(r.requestId)} · ${esc(r.branch ? I18N.localizedName(r.branch) : '')} · ${esc(String(r.paymentDate || '').substring(0, 10))}</div></div>
             <strong class="pay-amt">${APP.payMoney(paidAmt(r))}</strong></div>`).join('')}</div></div>`
       : list.map(APP.renderRequestCard).join('');
+    return { list, body };
+  }
+  function renderDashList(d) {
+    const key = ext.dashList;
+    const { list, body } = dashListBody(d, key);
     root().innerHTML = `
       <div style="margin-bottom:12px;"><button id="dash-list-back" class="btn btn-outline btn-sm" type="button">← ${esc(I18N.t('back'))}</button></div>
       <h2 class="page-title">${esc(dashTitle(d, key))} (${list.length})</h2>
@@ -468,6 +485,192 @@
     APP.bindRequestCards(root());
   }
 
+
+  // v94: the glass money card at the top of the dashboard (GS manager, owner, engineer), from the same lists as the
+  // money boxes it replaces: per branch and per type, paid this year plus waiting for payment; per month, paid in the
+  // last 6 months. A tap shows one bar and its numbers; a long press then a slide moves across the bars; a second tap,
+  // or a tap outside, goes back to the total. "Open requests" shows the requests behind the number in a sheet.
+  const MH_T = {
+    ar: { money: 'الأموال', br: 'الفروع', mo: 'الأشهر', ty: 'الأنواع', allB: 'كل الفروع', allM: 'آخر 6 أشهر', allT: 'كل الأنواع', paid: 'المدفوع', wait: 'بانتظار الدفع', req: 'الطلبات', lw: 'بانتظار الدفع', hint: 'اضغط على عمود لترى قيمته', open: 'عرض الطلبات', none: 'لا توجد مبالغ في هذه الفترة', where: 'أين الطلبات', moneySec: 'الأموال', trends: 'الاتجاهات', day: 'ذلك اليوم' },
+    en: { money: 'Money', br: 'Branches', mo: 'Months', ty: 'Types', allB: 'All branches', allM: 'Last 6 months', allT: 'All types', paid: 'Paid', wait: 'Waiting', req: 'Requests', lw: 'Waiting for payment', hint: 'Tap a bar to see it', open: 'Open requests', none: 'No amounts in this period', where: 'Where requests are', moneySec: 'Money', trends: 'Trends', day: 'that day' }
+  };
+  function mhT() { return MH_T[I18N.lang === 'en' ? 'en' : 'ar']; }
+  function mhData(d, S) {
+    const sum = (l) => l.reduce((t, r) => t + paidAmt(r), 0);
+    const waitSum = (l) => l.reduce((t, r) => t + (Number(r.financeApprovedAmount) || 0), 0);
+    const order = (x, y) => (y.paid - x.paid) || (y.wait - x.wait); // the order the per-branch card used
+    const br = S.moneyBranches.map((b) => ({ key: 'pb:' + b.branchId, name: b.branch ? I18N.localizedName(b.branch) : b.branchId, paid: sum(b.paid), wait: waitSum(b.waiting), n: b.paid.length + b.waiting.length })).sort(order);
+    const ty = (S.moneyTypes || []).map((t) => ({ key: 'pt:' + t.categoryId, name: t.category ? I18N.localizedName(t.category) : moneyT().other, paid: sum(t.paid), wait: waitSum(t.waiting), n: t.paid.length + t.waiting.length })).sort(order);
+    const mo = S.moneyMonths.map((m) => ({ key: 'pm:' + m.ym, name: I18N.lang === 'en' ? MONTHS.en[m.month - 1].substring(0, 3) : MONTHS.ar[m.month - 1], full: MONTHS[I18N.lang][m.month - 1] + ' ' + m.year, paid: sum(m.list), wait: 0, n: m.list.length }));
+    return { br, mo, ty, year: d.month.year };
+  }
+  function moneyHero(d, S) {
+    if (!S || !moneyRole() || !S.moneyBranches) return '';
+    const T = mhT();
+    const L = window.FLARE_LOOK;
+    ext.mhData = mhData(d, S);
+    if (['br', 'mo', 'ty'].indexOf(ext.mhMode) === -1) ext.mhMode = 'br';
+    return `<section class="mh" id="mh" aria-label="${esc(T.money)}">
+        <div class="mh-ttl" id="mh-ttl"></div>
+        <div class="mh-seg" role="group" aria-label="${esc(T.money)}">${['br', 'mo', 'ty'].map((k) => `<button type="button" data-mh="${k}" aria-pressed="${ext.mhMode === k}">${esc(T[k])}</button>`).join('')}</div>
+        <div class="mh-num">
+          <div class="mh-who"><span class="mh-dot"></span><span id="mh-who"></span><button type="button" class="mh-open" id="mh-open" hidden>${esc(T.open)}${L ? L.icon('chev', 15) : ''}</button></div>
+          <div class="mh-big"><span id="mh-big" aria-live="polite"></span><small>${esc(I18N.t('kwd'))}</small></div>
+          <div class="mh-facts"><div><span>${esc(T.paid)}</span><b id="mh-paid"></b></div><div><span>${esc(T.wait)}</span><b class="mh-or" id="mh-wait"></b></div><div><span>${esc(T.req)}</span><b id="mh-n"></b></div></div>
+        </div>
+        <div class="mh-band" aria-hidden="true"><span class="mh-logo"></span></div>
+        <div class="mh-chart" id="mh-chart"><div class="mh-cols" id="mh-cols"></div></div>
+        <div class="mh-foot"><div class="mh-leg" id="mh-leg"><span><i class="p"></i>${esc(T.paid)}</span><span><i class="w"></i>${esc(T.lw)}</span></div><div class="mh-hint" id="mh-hint">${esc(T.hint)}</div></div>
+      </section>`;
+  }
+  function openMhList(d, key) {
+    const r = dashListBody(d, key);
+    APP.lookSheetHtml(`<div class="ls-head"><div class="look-grab"></div><h3 class="ls-title">${esc(dashTitle(d, key))} (${r.list.length})</h3></div><div class="ls-body">${r.body}</div>`, (sh, close, dragged) => {
+      sh.querySelectorAll('[data-req-id]').forEach((row) => {
+        row.onclick = (e) => { e.stopPropagation(); if (dragged()) return; close(); APP.navigate('detail', { requestId: row.dataset.reqId }); };
+        row.onkeydown = (e) => { if (e.key === 'Enter') row.onclick(e); };
+      });
+    });
+  }
+  function bindMoneyHero(d) {
+    const box = document.getElementById('mh');
+    if (!box) return;
+    const T = mhT(), D = ext.mhData, $ = (id) => document.getElementById(id);
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const MAXH = 104;
+    let sel = -1, shown = 0, anim = null;
+    const items = () => D[ext.mhMode] || [];
+    const money = (v) => APP.payMoney(v);
+    const lab = (nm) => { const s0 = String(nm || ''); const i = s0.indexOf(' - '); if (i > 0) return esc(s0.slice(0, i)) + '<br>' + esc(s0.slice(i + 3)); const j = s0.indexOf(' '); return j > 0 && s0.length > 9 ? esc(s0.slice(0, j)) + '<br>' + esc(s0.slice(j + 1)) : esc(s0); };
+    function countTo(v) {
+      const from = shown; shown = v;
+      if (anim) cancelAnimationFrame(anim);
+      if (reduce || !box.isConnected) { $('mh-big').textContent = money(v); return; }
+      const t0 = performance.now(), dur = 380;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); if (!box.isConnected) return; $('mh-big').textContent = money(from + (v - from) * e); if (k < 1) anim = requestAnimationFrame(step); else $('mh-big').textContent = money(v); };
+      anim = requestAnimationFrame(step);
+    }
+    function head() {
+      const L = items(); let p, w, n, who;
+      if (sel < 0) { p = L.reduce((t, x) => t + x.paid, 0); w = L.reduce((t, x) => t + x.wait, 0); n = L.reduce((t, x) => t + x.n, 0); who = T[{ br: 'allB', mo: 'allM', ty: 'allT' }[ext.mhMode]]; }
+      else { const x = L[sel]; p = x.paid; w = x.wait; n = x.n; who = x.full || x.name; }
+      $('mh-ttl').textContent = ext.mhMode === 'mo' ? T.money + ' · ' + T.paid : T.money + ' · ' + D.year;
+      $('mh-who').textContent = who;
+      $('mh-paid').textContent = money(p);
+      $('mh-wait').textContent = ext.mhMode === 'mo' ? '—' : money(w);
+      $('mh-n').textContent = String(n);
+      $('mh-open').hidden = !(sel >= 0 && L[sel].n > 0);
+      countTo(ext.mhMode === 'mo' ? p : p + w);
+    }
+    function draw(first) {
+      const L = items(), c = $('mh-cols');
+      const max = Math.max(0, ...L.map((x) => x.paid + x.wait));
+      c.className = 'mh-cols' + (ext.mhMode === 'mo' ? ' months' : '') + (sel >= 0 ? ' sel' : '');
+      $('mh-leg').style.visibility = ext.mhMode === 'mo' ? 'hidden' : '';
+      if (!L.length || max <= 0) { c.innerHTML = `<div class="mh-none">${esc(T.none)}</div>`; return; }
+      c.innerHTML = L.map((x, i) => {
+        const tot = x.paid + x.wait;
+        const h = tot > 0 ? Math.max(4, Math.round(MAXH * tot / max)) : 2;
+        return `<button type="button" class="mh-col${i === sel ? ' on' : ''}" data-i="${i}" aria-pressed="${i === sel}" aria-label="${esc(x.full || x.name)}: ${money(tot)} ${esc(I18N.t('kwd'))}">`
+          + `<span class="mh-v">${money(tot).replace(/\.000$/, '')}</span>`
+          + `<span class="mh-bar" data-h="${h}" style="height:${first && !reduce ? 0 : h}px"><i class="p" style="height:${tot ? (100 * x.paid / tot).toFixed(1) : 0}%"></i><i class="w" style="height:${tot ? (100 * x.wait / tot).toFixed(1) : 0}%"></i></span>`
+          + `<span class="mh-l">${lab(x.name)}</span></button>`;
+      }).join('');
+      if (first && !reduce) requestAnimationFrame(() => requestAnimationFrame(() => c.querySelectorAll('.mh-bar').forEach((b) => { b.style.height = b.dataset.h + 'px'; })));
+    }
+    // selection changes only classes, so a finger still on a bar keeps its touch
+    function mark() {
+      const c = $('mh-cols'); c.classList.toggle('sel', sel >= 0);
+      c.querySelectorAll('.mh-col').forEach((el) => { const on = Number(el.dataset.i) === sel; el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); });
+    }
+    const pick = (i) => { sel = i === sel ? -1 : i; mark(); head(); $('mh-hint').classList.add('gone'); };
+    const setSel = (i) => { if (i === sel) return; sel = i; mark(); head(); $('mh-hint').classList.add('gone'); };
+    ext.mhReset = () => { if (sel < 0 || !box.isConnected) return; sel = -1; mark(); head(); };
+    box.querySelectorAll('[data-mh]').forEach((b) => {
+      b.onclick = () => {
+        if (ext.mhMode === b.dataset.mh) return;
+        ext.mhMode = b.dataset.mh; sel = -1;
+        box.querySelectorAll('[data-mh]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        $('mh-chart').scrollLeft = 0; draw(true); head();
+      };
+    });
+    const chart = $('mh-chart');
+    let hold = null, scrub = false, sx = 0, sy = 0, moved = false;
+    const colAt = (x, y) => { const el = document.elementFromPoint(x, y); const c = el && el.closest && el.closest('.mh-col'); return c && chart.contains(c) ? Number(c.dataset.i) : -1; };
+    chart.addEventListener('touchstart', (e) => {
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false; scrub = false; clearTimeout(hold);
+      hold = setTimeout(() => { scrub = true; const i = colAt(sx, sy); if (i >= 0) setSel(i); if (navigator.vibrate) navigator.vibrate(8); }, 240);
+    }, { passive: true });
+    chart.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (scrub) { if (e.cancelable) e.preventDefault(); const i = colAt(t.clientX, t.clientY); if (i >= 0) setSel(i); return; }
+      if (Math.abs(t.clientX - sx) > 6 || Math.abs(t.clientY - sy) > 6) { moved = true; clearTimeout(hold); }
+    }, { passive: false });
+    chart.addEventListener('touchend', (e) => {
+      clearTimeout(hold);
+      if (scrub) { scrub = false; if (e.cancelable) e.preventDefault(); return; }
+      if (!moved) { const t = e.changedTouches[0]; const i = colAt(t.clientX, t.clientY); if (i >= 0) { if (e.cancelable) e.preventDefault(); pick(i); } }
+    }, { passive: false });
+    chart.addEventListener('touchcancel', () => { clearTimeout(hold); scrub = false; });
+    let down = false;
+    chart.addEventListener('mousedown', (e) => { down = true; const i = colAt(e.clientX, e.clientY); if (i >= 0) pick(i); });
+    chart.addEventListener('mousemove', (e) => { if (!down) return; const i = colAt(e.clientX, e.clientY); if (i >= 0) setSel(i); });
+    window.addEventListener('mouseup', () => { down = false; });
+    chart.addEventListener('keydown', (e) => {
+      const c = e.target.closest && e.target.closest('.mh-col'); if (!c) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(Number(c.dataset.i)); }
+    });
+    $('mh-open').onclick = (e) => { e.stopPropagation(); const x = items()[sel]; if (x) openMhList(d, x.key); };
+    if (!ext.mhDoc) {
+      ext.mhDoc = true;
+      document.addEventListener('click', (e) => {
+        if (!ext.mhReset || !e.target.closest) return;
+        if (e.target.closest('#mh-chart') || e.target.closest('.mh-seg') || e.target.closest('#mh-open') || e.target.closest('#look-sheet')) return;
+        ext.mhReset();
+      });
+    }
+    draw(true); head();
+  }
+  // v94: a finger along the daily line of "Closed, last 7 days" and "Awaiting owner" shows that day; lifting it brings
+  // the number back. Up and down still scroll the page (the line only takes sideways moves).
+  function bindSparks(rootEl) {
+    const ar = I18N.lang === 'ar';
+    const dname = (iso) => { const p = String(iso || '').split('-'); if (p.length < 3) return iso; const mm = Number(p[1]); return Number(p[2]) + '\u00a0' + (ar ? MONTHS.ar[mm - 1] : MONTHS.en[mm - 1].substring(0, 3)); };
+    rootEl.querySelectorAll('.spark[data-vals]').forEach((sp) => {
+      const vals = sp.dataset.vals.split(',').map(Number), days = sp.dataset.days.split(',');
+      if (vals.length < 2) return;
+      const st = sp.closest('.stat'), svg = sp.querySelector('svg'), dot = sp.querySelector('.sp-dot');
+      const val = st && st.querySelector('.stat-val'), dl = st && st.querySelector('.stat-delta');
+      if (!st || !svg || !val) return;
+      const W = 140, H = 40, pad = 3, mx = Math.max(1, ...vals);
+      const X = (i) => pad + (i * (W - 2 * pad)) / (vals.length - 1);
+      const Y = (v) => H - pad - (v / mx) * (H - 2 * pad - 4);
+      const guide = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      guide.setAttribute('class', 'sp-guide'); guide.setAttribute('y1', '0'); guide.setAttribute('y2', String(H)); guide.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(guide);
+      const dot0 = dot ? dot.getAttribute('style') : '';
+      let on = false, moved = false, keep = null, x0 = 0;
+      const idx = (cx) => { const r = svg.getBoundingClientRect(); const u = (cx - r.left) / Math.max(1, r.width) * W; return Math.max(0, Math.min(vals.length - 1, Math.round((u - pad) / (W - 2 * pad) * (vals.length - 1)))); };
+      const show = (i) => {
+        if (!keep) keep = { v: val.innerHTML, d: dl ? dl.innerHTML : null, dc: dl ? dl.className : '' };
+        st.classList.add('sp-on');
+        guide.setAttribute('x1', String(X(i))); guide.setAttribute('x2', String(X(i)));
+        if (dot) dot.setAttribute('style', `left:calc(${(X(i) / W * 100).toFixed(2)}% - 4px);top:calc(${(Y(vals[i]) / H * 100).toFixed(2)}% - 4px)`);
+        val.textContent = String(vals[i]);
+        if (dl) { dl.className = 'stat-delta flat'; dl.textContent = dname(days[i]) + (st.dataset.dash === 'closed7' ? ' · ' + mhT().day : ''); }
+      };
+      const end = () => {
+        on = false;
+        if (!keep) return;
+        st.classList.remove('sp-on'); val.innerHTML = keep.v; if (dl) { dl.innerHTML = keep.d; dl.className = keep.dc; }
+        if (dot) dot.setAttribute('style', dot0); keep = null;
+      };
+      sp.addEventListener('pointerdown', (e) => { on = true; moved = false; x0 = e.clientX; try { sp.setPointerCapture(e.pointerId); } catch (er) { /* older phones */ } show(idx(e.clientX)); });
+      sp.addEventListener('pointermove', (e) => { if (!on) return; if (Math.abs(e.clientX - x0) > 4) moved = true; show(idx(e.clientX)); });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => sp.addEventListener(t, end));
+      sp.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true); // a slide never opens the list
+    });
+  }
   function renderDashboard() {
     if (APP.state.route !== 'dashboard') return;
     const d = ext.dashboard;
@@ -511,7 +714,7 @@
       const y = (v) => H - pad - (v / mx) * (H - 2 * pad - 4);
       const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
       const gid = 'sg' + tone + Math.random().toString(36).slice(2, 7);
-      return `<div class="spark" dir="ltr"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      return `<div class="spark" dir="ltr" data-vals="${vals.map(Number).join(',')}" data-days="${esc((days || []).join(','))}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sp-s0 sp-${tone}"/><stop offset="1" class="sp-s1 sp-${tone}"/></linearGradient></defs>
           <polygon points="${pad},${H} ${pts} ${x(vals.length - 1).toFixed(1)},${H}" fill="url(#${gid})"/>
           <polyline points="${pts}" class="sp-line sp-${tone}" vector-effect="non-scaling-stroke"/>
@@ -560,7 +763,9 @@
         ${mine.length ? mine.slice(0, 3).map((r) => `<div class="attn-row" data-open-req="${esc(r.requestId)}" role="button" tabindex="0">${APP.reqRowHtml(r, { pills: `<div class="rc-pills"><span class="badge ${APP.statusClass(r.status)}">${esc(I18N.tMap('statuses', r.status))}</span>${r.priority ? `<span class="badge prio-${String(r.priority).toLowerCase()}">${esc(I18N.tMap('priorities', r.priority))}</span>` : ''}${r.isOverdue ? `<span class="badge od-late">${esc(I18N.t('overdueBadge'))}</span>` : ''}</div>` })}</div>`).join('')
           : `<div class="muted-sm attn-none">${esc(ar ? 'لا يوجد ما يحتاج إجراء منك الآن.' : 'Nothing needs you right now.')}</div>`}
       </div>`;
-    root().innerHTML = `
+    const MT = mhT();
+    const moneyPart = payBox + moneyOwnerBox(d, S) + costDiffBox(S) + moneyRest(d, S);
+    root().innerHTML = `<div class="dg">
       <div class="dash-hero">
         <div class="dash-hero-top">
           <h2 class="page-title dash-title">${esc(I18N.t('dashTitle'))}</h2>
@@ -568,6 +773,8 @@
         </div>
         <div class="dash-month">${L.icon('cal', 18)} ${esc(monthName)}</div>
       </div>
+      ${moneyHero(d, S)}
+      <div class="dg-sec">${esc(MT.where)}</div>
       <div class="stat-grid ${tr ? 'with-charts' : ''}">
         ${tr ? statCards : `
         ${stat('open', 'wrench', 'or', k.open, I18N.t('kpiOpen'))}
@@ -581,12 +788,9 @@
         <div class="mini"${tap('unassigned')}><span class="sq sq-sm sq-sl">${L.icon('user', 18)}</span><span class="mini-l">${esc(I18N.t('kpiUnassigned'))}</span><b>${k.unassigned}</b></div>
         ${payBox ? '' : `<div class="mini"><span class="sq sq-sm sq-or">${L.icon('cash', 18)}</span><span class="mini-l">${esc(I18N.t('kpiPendingPay'))}</span><b>${k.pendingPayment}</b></div>`}
       </div>
-      ${charts}
       ${attn}
-      ${payBox}
-      ${moneyOwnerBox(d, S)}
-      ${costDiffBox(S)}
-      ${moneyRest(d, S)}
+      ${moneyPart.trim() ? `<div class="dg-sec">${esc(MT.moneySec)}</div>` + moneyPart : ''}
+      ${charts ? `<div class="dg-sec">${esc(MT.trends)}</div>` + charts : ''}
 
       <div class="card">
         <h3 class="card-title">${esc(I18N.t('thisMonth'))} — ${esc(monthName)}</h3>
@@ -629,8 +833,10 @@
           : `<div class="muted-sm">${esc(I18N.t('noData'))}</div>`}
       </div>
       ${d.fin ? finSectionsHtml(d.fin, false) : ''}
-    `;
+    </div>`;
     document.getElementById('dash-refresh').onclick = loadDashboard;
+    bindMoneyHero(d); // v94
+    bindSparks(root());
     const attnAll = document.getElementById('attn-all'); // v84
     if (attnAll) attnAll.onclick = () => { APP.state.homeTab = 'inbox'; delete APP.state.closedTech['who:me']; APP.navigate('requests'); };
     APP.bindPayBox(root(), renderDashboard);
