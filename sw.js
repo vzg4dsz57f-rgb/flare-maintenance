@@ -1,7 +1,7 @@
 // v78: the app opens from the copy kept on the phone, so it does not wait for the network.
 // A new version is fetched in the background, all of it or nothing, and shows at the next opening.
 // Calls to the server (Apps Script) always go to the network.
-const VERSION = 96;
+const VERSION = 98;
 const CACHE_NAME = 'flare-cmms-v' + VERSION + '-pages';
 const Q = '?v=' + VERSION;
 const PLAIN = ['manifest.json', 'logo.png', 'flare-logo.png', 'flare-mark.png', 'icon-192.png', 'icon-512.png'];
