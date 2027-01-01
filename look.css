@@ -468,10 +468,10 @@ html[data-theme="dark"] .mh-seg button[aria-pressed="true"] { background: #f3f4f
 .mh-facts b { display: block; font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
 .mh-facts .mh-or { color: var(--primary-dark); }
 html[data-theme="dark"] .mh-facts .mh-or { color: #fb923c; }
-.mh-band { display: flex; justify-content: center; height: 108px; margin-top: 12px; pointer-events: none; }
-.mh-logo { width: 142px; height: 108px; background: var(--mh-logo);
+.mh-band { display: flex; justify-content: center; align-items: center; height: 152px; margin-top: 10px; pointer-events: none; }
+.mh-logo { width: 200px; height: 152px; background: var(--mh-logo);
   -webkit-mask: url(flare-logo.png) center / contain no-repeat; mask: url(flare-logo.png) center / contain no-repeat; }
-.mh-chart { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x; padding: 0 2px; overscroll-behavior-x: contain; }
+.mh-chart { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; touch-action: pan-x pan-y; padding: 0 2px; overscroll-behavior-x: contain; }
 .mh-chart::-webkit-scrollbar { display: none; }
 .mh-cols { display: flex; align-items: flex-end; gap: 6px; height: 172px; min-width: 100%; }
 .mh-col { flex: 1 0 62px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; border: 0; background: none;
@@ -504,7 +504,7 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 .mh-hint.gone { opacity: 0; }
 /* the grey shapes while it loads */
 .mh-sk .sk-tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-.mh-sk .sk-band { height: 92px; }
+.mh-sk .sk-band { height: 136px; }
 .mh-sk .sk-bars { display: flex; align-items: flex-end; gap: 22px; height: 120px; margin-top: 18px; padding: 0 10px; }
 .mh-sk .sk-bars .sk { flex: 1; border-radius: 9px 9px 4px 4px; }
 /* the lists the card opens, in the sheet that follows the finger */

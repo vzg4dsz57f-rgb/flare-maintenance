@@ -273,25 +273,26 @@
     sets.ownerQ = all.filter((r) => r.status === 'Owner Approval');
     sets.ownerInc = all.filter((r) => pdWait(r));
     sets.noinv = byPayDate(all.filter((r) => r.paymentStatus === 'Paid' && !r.invoiceUrl));
-    const yr = String(d.month.year);
-    const paidYear = all.filter((r) => r.paymentStatus === 'Paid' && kwMonthOf(r.paymentDate).substring(0, 4) === yr);
+    // v95: branches and types cover the same 6 months as the month view (paid), plus everything waiting for payment now
+    const six = last6(d).map((m) => m.ym);
+    const paidSix = all.filter((r) => r.paymentStatus === 'Paid' && six.indexOf(kwMonthOf(r.paymentDate)) !== -1);
     const ids = [];
-    paidYear.concat(sets.pay).forEach((r) => { if (ids.indexOf(r.branchId) === -1) ids.push(r.branchId); });
+    paidSix.concat(sets.pay).forEach((r) => { if (ids.indexOf(r.branchId) === -1) ids.push(r.branchId); });
     sets.moneyBranches = ids.map((id) => ({
       branchId: id,
       branch: (all.find((r) => r.branchId === id) || {}).branch,
-      paid: byPayDate(paidYear.filter((r) => r.branchId === id)),
+      paid: byPayDate(paidSix.filter((r) => r.branchId === id)),
       waiting: sets.pay.filter((r) => r.branchId === id)
     }));
     sets.moneyBranches.forEach((b) => { sets['pb:' + b.branchId] = b.waiting.concat(b.paid); });
     // v94: the same per type; a request with no type counts under Other (CAT-OTHER), as on the requests page
     const tyOf = (r) => r.categoryId || 'CAT-OTHER';
     const tids = [];
-    paidYear.concat(sets.pay).forEach((r) => { if (tids.indexOf(tyOf(r)) === -1) tids.push(tyOf(r)); });
+    paidSix.concat(sets.pay).forEach((r) => { if (tids.indexOf(tyOf(r)) === -1) tids.push(tyOf(r)); });
     sets.moneyTypes = tids.map((id) => ({
       categoryId: id,
-      category: (paidYear.concat(sets.pay).find((r) => tyOf(r) === id && r.category) || {}).category,
-      paid: byPayDate(paidYear.filter((r) => tyOf(r) === id)),
+      category: (paidSix.concat(sets.pay).find((r) => tyOf(r) === id && r.category) || {}).category,
+      paid: byPayDate(paidSix.filter((r) => tyOf(r) === id)),
       waiting: sets.pay.filter((r) => tyOf(r) === id)
     }));
     sets.moneyTypes.forEach((t) => { sets['pt:' + t.categoryId] = t.waiting.concat(t.paid); });
@@ -491,8 +492,8 @@
   // last 6 months. A tap shows one bar and its numbers; a long press then a slide moves across the bars; a second tap,
   // or a tap outside, goes back to the total. "Open requests" shows the requests behind the number in a sheet.
   const MH_T = {
-    ar: { money: 'الأموال', br: 'الفروع', mo: 'الأشهر', ty: 'الأنواع', allB: 'كل الفروع', allM: 'آخر 6 أشهر', allT: 'كل الأنواع', paid: 'المدفوع', wait: 'بانتظار الدفع', req: 'الطلبات', lw: 'بانتظار الدفع', hint: 'اضغط على عمود لترى قيمته', open: 'عرض الطلبات', none: 'لا توجد مبالغ في هذه الفترة', where: 'أين الطلبات', moneySec: 'الأموال', trends: 'الاتجاهات', day: 'ذلك اليوم' },
-    en: { money: 'Money', br: 'Branches', mo: 'Months', ty: 'Types', allB: 'All branches', allM: 'Last 6 months', allT: 'All types', paid: 'Paid', wait: 'Waiting', req: 'Requests', lw: 'Waiting for payment', hint: 'Tap a bar to see it', open: 'Open requests', none: 'No amounts in this period', where: 'Where requests are', moneySec: 'Money', trends: 'Trends', day: 'that day' }
+    ar: { money: 'الأموال', six: 'آخر 6 أشهر', br: 'الفروع', mo: 'الأشهر', ty: 'الأنواع', allB: 'كل الفروع', allM: 'كل الأشهر', allT: 'كل الأنواع', paid: 'المدفوع', wait: 'بانتظار الدفع', req: 'الطلبات', lw: 'بانتظار الدفع', hint: 'اضغط على عمود لترى قيمته', open: 'عرض الطلبات', none: 'لا توجد مبالغ في هذه الفترة', where: 'أين الطلبات', moneySec: 'الأموال', trends: 'الاتجاهات', day: 'ذلك اليوم' },
+    en: { money: 'Money', six: 'last 6 months', br: 'Branches', mo: 'Months', ty: 'Types', allB: 'All branches', allM: 'All months', allT: 'All types', paid: 'Paid', wait: 'Waiting', req: 'Requests', lw: 'Waiting for payment', hint: 'Tap a bar to see it', open: 'Open requests', none: 'No amounts in this period', where: 'Where requests are', moneySec: 'Money', trends: 'Trends', day: 'that day' }
   };
   function mhT() { return MH_T[I18N.lang === 'en' ? 'en' : 'ar']; }
   function mhData(d, S) {
@@ -554,7 +555,7 @@
       const L = items(); let p, w, n, who;
       if (sel < 0) { p = L.reduce((t, x) => t + x.paid, 0); w = L.reduce((t, x) => t + x.wait, 0); n = L.reduce((t, x) => t + x.n, 0); who = T[{ br: 'allB', mo: 'allM', ty: 'allT' }[ext.mhMode]]; }
       else { const x = L[sel]; p = x.paid; w = x.wait; n = x.n; who = x.full || x.name; }
-      $('mh-ttl').textContent = ext.mhMode === 'mo' ? T.money + ' · ' + T.paid : T.money + ' · ' + D.year;
+      $('mh-ttl').textContent = T.money + ' · ' + T.six; // v95: one period in all three views
       $('mh-who').textContent = who;
       $('mh-paid').textContent = money(p);
       $('mh-wait').textContent = ext.mhMode === 'mo' ? '—' : money(w);
@@ -603,7 +604,10 @@
     }, { passive: true });
     chart.addEventListener('touchmove', (e) => {
       const t = e.touches[0];
-      if (scrub) { if (e.cancelable) e.preventDefault(); const i = colAt(t.clientX, t.clientY); if (i >= 0) setSel(i); return; }
+      if (scrub) {
+        if (!e.cancelable) { scrub = false; return; } // the phone is already scrolling: never hold the page
+        e.preventDefault(); const i = colAt(t.clientX, t.clientY); if (i >= 0) setSel(i); return;
+      }
       if (Math.abs(t.clientX - sx) > 6 || Math.abs(t.clientY - sy) > 6) { moved = true; clearTimeout(hold); }
     }, { passive: false });
     chart.addEventListener('touchend', (e) => {
@@ -649,7 +653,7 @@
       guide.setAttribute('class', 'sp-guide'); guide.setAttribute('y1', '0'); guide.setAttribute('y2', String(H)); guide.setAttribute('vector-effect', 'non-scaling-stroke');
       svg.appendChild(guide);
       const dot0 = dot ? dot.getAttribute('style') : '';
-      let on = false, moved = false, keep = null, x0 = 0;
+      let on = false, moved = false, keep = null, x0 = 0, y0 = 0, side = false;
       const idx = (cx) => { const r = svg.getBoundingClientRect(); const u = (cx - r.left) / Math.max(1, r.width) * W; return Math.max(0, Math.min(vals.length - 1, Math.round((u - pad) / (W - 2 * pad) * (vals.length - 1)))); };
       const show = (i) => {
         if (!keep) keep = { v: val.innerHTML, d: dl ? dl.innerHTML : null, dc: dl ? dl.className : '' };
@@ -665,8 +669,13 @@
         st.classList.remove('sp-on'); val.innerHTML = keep.v; if (dl) { dl.innerHTML = keep.d; dl.className = keep.dc; }
         if (dot) dot.setAttribute('style', dot0); keep = null;
       };
-      sp.addEventListener('pointerdown', (e) => { on = true; moved = false; x0 = e.clientX; try { sp.setPointerCapture(e.pointerId); } catch (er) { /* older phones */ } show(idx(e.clientX)); });
-      sp.addEventListener('pointermove', (e) => { if (!on) return; if (Math.abs(e.clientX - x0) > 4) moved = true; show(idx(e.clientX)); });
+      sp.addEventListener('pointerdown', (e) => { on = true; moved = false; side = e.pointerType === 'mouse'; x0 = e.clientX; y0 = e.clientY; if (side) show(idx(e.clientX)); });
+      sp.addEventListener('pointermove', (e) => {
+        if (!on) return;
+        const dx = Math.abs(e.clientX - x0), dy = Math.abs(e.clientY - y0);
+        if (!side) { if (dy > 8 && dy > dx) { on = false; return; } if (dx > 6 && dx > dy) side = true; else return; }
+        moved = true; show(idx(e.clientX));
+      });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => sp.addEventListener(t, end));
       sp.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true); // a slide never opens the list
     });
