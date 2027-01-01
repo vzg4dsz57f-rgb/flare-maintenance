@@ -948,9 +948,18 @@
             ${req.priceDiff && req.priceDiff.status === 'Pending' ? `<span class="badge pay-pending">${esc(I18N.t('pdPendingBadge'))}</span>` : ''}
           </div>
           <div class="req-meta"><span class="req-id">${esc(req.requestId)}</span><span class="rm-i">${window.FLARE_LOOK.icon('user', 13)}${esc(getOpenedByLabel(req))}</span><span class="rm-i">${window.FLARE_LOOK.icon('wrench', 13)}${esc(techsStr)}</span></div>`;
+    // v104: every request list uses the one card of "By who has it" (branch as the title, the days square, the
+    // type's small icon). Closed and paid, rejected, cancelled and on hold keep the square grey, as there.
+    const st = req.status;
+    const quietNow = cardQuiet || ['Cancelled', 'Rejected', 'On Hold'].indexOf(st) !== -1 ||
+      (['Confirmed', 'Closed'].indexOf(st) !== -1 && req.paymentStatus !== 'Pending');
+    const keepQuiet = cardQuiet;
+    cardQuiet = quietNow;
+    let row;
+    try { row = reqRowHtml(req, { pills, underType: true }); } finally { cardQuiet = keepQuiet; }
     return `
-      <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}" data-cat="${esc(branchName)} ${esc(catName)}"${cardUnderType ? ` data-type="${esc(req.categoryId || 'CAT-OTHER')}"` : ''}>
-        ${reqRowHtml(req, { pills, underType: cardUnderType })}
+      <div class="req-card ${req.needsMyAction ? 'needs-action' : ''}" data-req-id="${esc(req.requestId)}" data-cat="${esc(branchName)} ${esc(catName)}" data-type="${esc(req.categoryId || 'CAT-OTHER')}">
+        ${row}
       </div>
     `;
   }
