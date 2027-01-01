@@ -1704,6 +1704,28 @@
   }
 
   // --- Request Details & Actions ---
+  // v105: before a technician or the chef closes a request with a cost, say whether the wallet covers it.
+  // Enough: the cost comes off the wallet, as before. Not enough: the work closes as usual, nothing comes off the
+  // wallet, and the request waits for finance to pay it (the server decides the same way when it closes).
+  function walletNote(boxId, dueFn, input) {
+    if (!state.session || !window.FLARE_WALLET) return;
+    API.call('walletList', {}).then((w) => {
+      const me = (w.wallets || []).find((x) => x.userId === state.session.userId);
+      const box = document.getElementById(boxId);
+      if (!me || !box) return;
+      const ar = I18N.lang === 'ar';
+      const f = (n) => Number(n || 0).toFixed(3) + (ar ? ' د.ك' : ' KD');
+      const draw = () => {
+        const due = Math.round(Number(dueFn() || 0) * 1000) / 1000;
+        if (!(due > 0)) { box.innerHTML = ''; return; }
+        box.innerHTML = me.balance + 0.0005 >= due
+          ? `<div class="alert alert-info">${esc(ar ? 'سيُخصم ' + f(due) + ' من محفظتك، والرصيد الآن ' + f(me.balance) + '.' : f(due) + ' comes off your wallet; the balance now is ' + f(me.balance) + '.')}</div>`
+          : `<div class="alert alert-warning"><strong>${esc(ar ? 'رصيد محفظتك لا يكفي' : 'Your wallet balance is too low')}</strong><br>${esc(ar ? 'الرصيد ' + f(me.balance) + ' والتكلفة ' + f(due) + '. يمكنك إنهاء العمل كالمعتاد، ويذهب الطلب إلى المالية بانتظار الدفع، ولا يُخصم شيء من محفظتك.' : 'The balance is ' + f(me.balance) + ' and the cost is ' + f(due) + '. You can finish the work as usual; the request goes to finance to pay, and nothing comes off your wallet.')}</div>`;
+      };
+      draw();
+      if (input) input.addEventListener('input', draw);
+    }).catch(() => {});
+  }
   async function execTransition(payload) {
     if (state.busy) return;
     state.busy = true;
@@ -1728,8 +1750,8 @@
 
   // v68: history titles and system notes in the reader's language; typed notes stay as written.
   const RV_ACT = {
-    ar: { CREATED: 'فُتح الطلب', QUOTATION_ADDED: 'عرض سعر جديد', QUOTATION_EDITED: 'تعديل عرض سعر', INVOICE_ADDED: 'صورة الفاتورة', PAYMENT_LOGGED: 'تسجيل الدفع', ACTUAL_COST_RECORDED: 'التكلفة الفعلية', MORE_QUOTES_REQUESTED: 'طلب عروض إضافية', PRICE_DIFF_REPORTED: 'فرق سعر', PRICE_DIFF_DECISION: 'قرار فرق السعر', REQUEST_EDITED: 'تعديل الطلب', PARTS_REQUESTED: 'طلب قطعة غيار', PARTS_APPROVED: 'اعتماد قطعة غيار', PARTS_RECEIVED: 'استلام قطعة غيار', PARTS_CANCELLED: 'إلغاء قطعة غيار', QUOTE_RESUBMITTED: 'إعادة إرسال العرض', ROLLBACK: 'إرجاع لمرحلة سابقة', ASSIGNED: 'تكليف', OWNER_DECISION: 'قرار صاحب الشركة', AUTO_CONFIRMED: 'تأكيد تلقائي', CHEF_REPAIR: 'إصلاح الشيف', CHEF_CLOSED: 'أقفله الشيف', WALLET_PAID: 'دفع من المحفظة' },
-    en: { CREATED: 'Request opened', QUOTATION_ADDED: 'New quote', QUOTATION_EDITED: 'Quote edited', INVOICE_ADDED: 'Invoice photo', PAYMENT_LOGGED: 'Payment logged', ACTUAL_COST_RECORDED: 'Actual cost', MORE_QUOTES_REQUESTED: 'More quotes requested', PRICE_DIFF_REPORTED: 'Price difference', PRICE_DIFF_DECISION: 'Price difference decision', REQUEST_EDITED: 'Request edited', PARTS_REQUESTED: 'Spare part requested', PARTS_APPROVED: 'Spare part approved', PARTS_RECEIVED: 'Spare part received', PARTS_CANCELLED: 'Spare part cancelled', QUOTE_RESUBMITTED: 'Quote sent back for approval', ROLLBACK: 'Moved back', ASSIGNED: 'Assigned', OWNER_DECISION: 'Owner decision', AUTO_CONFIRMED: 'Confirmed automatically', CHEF_REPAIR: 'Chef repair', CHEF_CLOSED: 'Closed by the chef', WALLET_PAID: 'Paid from wallet' }
+    ar: { CREATED: 'فُتح الطلب', QUOTATION_ADDED: 'عرض سعر جديد', QUOTATION_EDITED: 'تعديل عرض سعر', INVOICE_ADDED: 'صورة الفاتورة', PAYMENT_LOGGED: 'تسجيل الدفع', ACTUAL_COST_RECORDED: 'التكلفة الفعلية', MORE_QUOTES_REQUESTED: 'طلب عروض إضافية', PRICE_DIFF_REPORTED: 'فرق سعر', PRICE_DIFF_DECISION: 'قرار فرق السعر', REQUEST_EDITED: 'تعديل الطلب', PARTS_REQUESTED: 'طلب قطعة غيار', PARTS_APPROVED: 'اعتماد قطعة غيار', PARTS_RECEIVED: 'استلام قطعة غيار', PARTS_CANCELLED: 'إلغاء قطعة غيار', QUOTE_RESUBMITTED: 'إعادة إرسال العرض', ROLLBACK: 'إرجاع لمرحلة سابقة', ASSIGNED: 'تكليف', OWNER_DECISION: 'قرار صاحب الشركة', AUTO_CONFIRMED: 'تأكيد تلقائي', CHEF_REPAIR: 'إصلاح الشيف', CHEF_CLOSED: 'أقفله الشيف', WALLET_PAID: 'دفع من المحفظة', WALLET_SHORT: 'الرصيد لا يكفي', WALLET_BACK: 'رجع إلى المالية' },
+    en: { CREATED: 'Request opened', QUOTATION_ADDED: 'New quote', QUOTATION_EDITED: 'Quote edited', INVOICE_ADDED: 'Invoice photo', PAYMENT_LOGGED: 'Payment logged', ACTUAL_COST_RECORDED: 'Actual cost', MORE_QUOTES_REQUESTED: 'More quotes requested', PRICE_DIFF_REPORTED: 'Price difference', PRICE_DIFF_DECISION: 'Price difference decision', REQUEST_EDITED: 'Request edited', PARTS_REQUESTED: 'Spare part requested', PARTS_APPROVED: 'Spare part approved', PARTS_RECEIVED: 'Spare part received', PARTS_CANCELLED: 'Spare part cancelled', QUOTE_RESUBMITTED: 'Quote sent back for approval', ROLLBACK: 'Moved back', ASSIGNED: 'Assigned', OWNER_DECISION: 'Owner decision', AUTO_CONFIRMED: 'Confirmed automatically', CHEF_REPAIR: 'Chef repair', CHEF_CLOSED: 'Closed by the chef', WALLET_PAID: 'Paid from wallet', WALLET_SHORT: 'Balance too low', WALLET_BACK: 'Back to finance' }
   };
   function rvEventTitle(ev) {
     const st = (s) => I18N.tMap('statuses', s);
@@ -2421,6 +2443,7 @@
           <label class="form-label">${esc(I18N.t('chefAmountLabel'))}</label>
           <input id="cc-amount" type="number" inputmode="decimal" min="0" step="0.001" class="form-control" dir="ltr" />
         </div>
+        <div id="cc-wallet"></div>
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('chefInvoiceLabel'))}</label>
           <input id="cc-invoice" type="file" accept="image/*,application/pdf" class="form-control" />
@@ -2431,6 +2454,7 @@
         </div>
       `);
       document.getElementById('cc-cancel').onclick = closeModal;
+      walletNote('cc-wallet', () => Number(document.getElementById('cc-amount').value || 0), document.getElementById('cc-amount'));
       document.getElementById('cc-photos').onchange = async (e) => {
         showToast(I18N.t('compressingImg'));
         for (const f of Array.from(e.target.files || [])) {
@@ -2475,6 +2499,7 @@
           <label class="form-label">${esc(I18N.t('cwInvoiceLabel'))}</label>
           <input id="cw-invoice" type="file" accept="image/*,application/pdf" class="form-control" />
         </div>` : ''}
+        <div id="cw-wallet"></div>
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('noteOptionalLabel'))}</label>
           <textarea id="cw-note" class="form-control"></textarea>
@@ -2485,6 +2510,7 @@
         </div>
       `);
       document.getElementById('cw-cancel').onclick = closeModal;
+      if (req.paymentStatus === 'Pending' && !req.walletUserId) walletNote('cw-wallet', () => Number(req.financeApprovedAmount || 0) - Number((req.priceDiff && req.priceDiff.paidBefore) || 0));
       document.getElementById('cw-photos').onchange = async (e) => {
         showToast(I18N.t('compressingImg'));
         for (const f of Array.from(e.target.files || [])) {

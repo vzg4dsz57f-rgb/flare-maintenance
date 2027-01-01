@@ -13,7 +13,7 @@
     ar: {
       titleAll: 'المحافظ', titleMine: 'محفظتي', refresh: 'تحديث', balance: 'الرصيد', add: 'إضافة مبلغ', addTitle: 'إضافة مبلغ إلى محفظة', amount: 'المبلغ (د.ك)',
       note: 'ملاحظة (اختياري)', save: 'إضافة', cancel: 'إلغاء', close: 'إغلاق', added: 'تمت إضافة المبلغ', moves: 'الحركات', noMoves: 'لا توجد حركات بعد.',
-      kADD: 'إضافة من المالية', kCOST: 'تكلفة طلب', kADD_CANCEL: 'إلغاء إضافة', by: 'بواسطة', undo: 'إلغاء هذه الإضافة', undoTitle: 'إلغاء هذه الإضافة؟',
+      kADD: 'إضافة من المالية', kCOST: 'تكلفة طلب', kADD_CANCEL: 'إلغاء إضافة', kCOST_CANCEL: 'إرجاع تكلفة طلب إلى المالية', by: 'بواسطة', undo: 'إلغاء هذه الإضافة', undoTitle: 'إلغاء هذه الإضافة؟',
       undoHint: 'يُخصم المبلغ من المحفظة، ويبقى السطران في الحركات.', undoGo: 'تأكيد الإلغاء', undone: 'تم إلغاء الإضافة', wasUndone: 'أُلغيت',
       minus: 'صرف أكثر مما استلم', how: 'المالية تضيف المبالغ. عند إنهاء أي طلب صيانة يُخصم من المحفظة ما كلّفه فعلاً.', chef: 'الشيف', kwd: 'د.ك', total: 'إجمالي الأرصدة',
       errors: { WALLET_AMOUNT_INVALID: 'اكتب مبلغاً أكبر من صفر.', WALLET_NOT_FOUND: 'لا توجد محفظة لهذا المستخدم.', WALLET_TX_NOT_FOUND: 'هذه الحركة غير موجودة.', WALLET_ALREADY_CANCELLED: 'أُلغيت هذه الإضافة من قبل.', WALLET_ALREADY_CHARGED: 'خُصمت تكلفة هذا الطلب من المحفظة عند إنهائه، فلا يمكن تغييرها الآن.' }
@@ -21,7 +21,7 @@
     en: {
       titleAll: 'Wallets', titleMine: 'My wallet', refresh: 'Refresh', balance: 'Balance', add: 'Add money', addTitle: 'Add money to a wallet', amount: 'Amount (KWD)',
       note: 'Note (optional)', save: 'Add', cancel: 'Cancel', close: 'Close', added: 'Money added', moves: 'Movements', noMoves: 'No movements yet.',
-      kADD: 'Added by finance', kCOST: 'Request cost', kADD_CANCEL: 'Addition cancelled', by: 'By', undo: 'Cancel this addition', undoTitle: 'Cancel this addition?',
+      kADD: 'Added by finance', kCOST: 'Request cost', kADD_CANCEL: 'Addition cancelled', kCOST_CANCEL: 'Request cost back to finance', by: 'By', undo: 'Cancel this addition', undoTitle: 'Cancel this addition?',
       undoHint: 'The amount comes off the wallet, and both lines stay in the movements.', undoGo: 'Confirm', undone: 'Addition cancelled', wasUndone: 'cancelled',
       minus: 'spent more than received', how: 'Finance adds the money. When a maintenance request is finished, what it really cost comes off the wallet.', chef: 'Chef', kwd: 'KWD', total: 'Total of all balances',
       errors: { WALLET_AMOUNT_INVALID: 'Enter an amount above zero.', WALLET_NOT_FOUND: 'This user has no wallet.', WALLET_TX_NOT_FOUND: 'This movement was not found.', WALLET_ALREADY_CANCELLED: 'This addition was already cancelled.', WALLET_ALREADY_CHARGED: 'This request\'s cost came off the wallet when it was finished, so it cannot change now.' }
@@ -58,7 +58,7 @@
 
   function moveLine(m, canUndo) {
     const plus = m.amountKwd >= 0;
-    const what = m.kind === 'COST' ? `${T('kCOST')} <a href="#/request/${encodeURIComponent(m.requestId)}" data-wl-req="${esc(m.requestId)}">${esc(m.requestId)}</a>` : esc(T('k' + m.kind));
+    const what = (m.kind === 'COST' || m.kind === 'COST_CANCEL') ? `${T('k' + m.kind)} <a href="#/request/${encodeURIComponent(m.requestId)}" data-wl-req="${esc(m.requestId)}">${esc(m.requestId)}</a>` : esc(T('k' + m.kind));
     return `
       <div class="wl-move">
         <div class="wl-move-main">

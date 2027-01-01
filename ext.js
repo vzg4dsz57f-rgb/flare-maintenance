@@ -250,7 +250,7 @@
 
   // v80: money boxes for the GS manager, the owner and the engineer, worked out from the same list as the other boxes,
   // so a tap opens exactly the requests counted. The chosen quotes' amounts come from the server (getDashboard.ownerQuotes).
-  function moneyRole() { return ['GS Manager', 'Owner', 'Engineer'].indexOf(role()) !== -1; }
+  function moneyRole() { return ['GS Manager', 'Owner', 'Engineer', 'Finance'].indexOf(role()) !== -1; } // v105: finance sees the same money card (Ahmed)
   const MONEY_T = {
     ar: { ownerTitle: 'بانتظار موافقة صاحب الشركة', quotes: 'عروض أسعار', inc: 'زيادة على المعتمد', byBranch: 'المدفوع لكل فرع', byType: 'المدفوع لكل نوع', other: 'أخرى', waits: 'ينتظر', six: 'المدفوع آخر 6 شهور', noInv: 'دفعات بدون فاتورة', waitPay: 'بانتظار الدفع', paid: 'مدفوع', total: 'المجموع', comma: '، ' },
     en: { ownerTitle: 'Awaiting the owner\u2019s approval', quotes: 'Quotations', inc: 'Increase over approved', byBranch: 'Paid per branch', byType: 'Paid per type', other: 'Other', waits: 'waiting', six: 'Paid in the last 6 months', noInv: 'Payments without an invoice', waitPay: 'Waiting for payment', paid: 'Paid', total: 'Total', comma: ', ' }
