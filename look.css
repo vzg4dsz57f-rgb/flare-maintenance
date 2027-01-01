@@ -520,3 +520,10 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 @media (prefers-reduced-motion: reduce) { .mh-bar, .mh-v, .mh-hint { transition: none; } .mh-open { animation: none; } }
 /* v97: no logo with fire at start-up (Ahmed); the plain background stays until the first screen is ready */
 .bs-lf { display: none !important; }
+
+/* v98: the Flare logo in the money card bigger and centred (Ahmed); a sharp 1000px picture; the band keeps its height,
+   so the card does not grow, and the logo runs faintly behind the tops of the bars */
+.mh-band { position: relative; z-index: 0; align-items: flex-start; overflow: visible; }
+.mh-logo { flex: none; width: min(284px, 100%); height: auto; aspect-ratio: 1000 / 743;
+  -webkit-mask-image: url(flare-mark.png); mask-image: url(flare-mark.png); }
+.mh-chart, .mh-foot { position: relative; z-index: 1; }
