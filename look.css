@@ -518,3 +518,5 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 .stat.sp-on .sp-guide { opacity: 1; }
 .stat.sp-on .stat-val { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .mh-bar, .mh-v, .mh-hint { transition: none; } .mh-open { animation: none; } }
+/* v97: no logo with fire at start-up (Ahmed); the plain background stays until the first screen is ready */
+.bs-lf { display: none !important; }
