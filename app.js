@@ -2986,7 +2986,11 @@
 
   // Boot
   // v85: the loading screen goes as soon as the first screen is ready (or after 12 seconds at most)
-  function bootDone() { const s = document.getElementById('boot-splash'); if (!s || s.classList.contains('gone')) return; s.classList.add('gone'); setTimeout(() => s.remove(), 400); }
+  // v101: while the opening film plays, the start-up screen waits for the film to end (never longer than the film)
+  function bootDone() { const s = document.getElementById('boot-splash'); if (!s || s.classList.contains('gone')) return;
+    const hide = () => { s.classList.add('gone'); setTimeout(() => s.remove(), 400); };
+    try { if (window.FLARE_OPENING && window.FLARE_OPENING.hold(hide)) return; } catch (e) {}
+    hide(); }
   setTimeout(bootDone, 12000);
   (async function boot() {
     I18N.applyDirection();
