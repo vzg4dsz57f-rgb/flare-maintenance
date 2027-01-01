@@ -540,3 +540,7 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 .boot-splash .fg-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
 /* v102: the opening film plays above everything, the new-year card and its snow included; they show once the film is over */
 .boot-splash.fg-on { z-index: 10010; }
+
+/* v106: finished and unpaid, the branch has not confirmed yet */
+.badge.req-noconf{background:rgba(59,130,246,.12);color:#2563eb;border:1px dashed rgba(37,99,235,.45);}
+[data-theme="dark"] .badge.req-noconf,.dark .badge.req-noconf{color:#93c5fd;border-color:rgba(147,197,253,.5);background:rgba(59,130,246,.18);}

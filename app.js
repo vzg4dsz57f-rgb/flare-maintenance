@@ -938,6 +938,7 @@
 
     if (!window.FLARE_LOOK) return '';
     // v84: square, category · branch, the problem in words, then the pills and who has it
+    const st0 = req.status;
     const pills = `<div class="rc-pills">
             <span class="badge ${statusClass(req.status)}">${esc(I18N.tMap('statuses', req.status))}</span>
             <span class="badge ${prioClass(req.priority)}">${esc(I18N.tMap('priorities', req.priority))}</span>
@@ -946,6 +947,7 @@
             ${req.moreQuotes && req.status === 'Quotation Submitted' ? `<span class="badge req-returned" title="${esc(returnedTitle(req.moreQuotes))}">${esc(moreQuotesLabel())}</span>` : ''}
             ${req.paymentStatus && req.paymentStatus !== 'Not Required' ? `<span class="badge ${payClass(req.paymentStatus)}">${esc(I18N.tMap('paymentStatuses', req.paymentStatus))}</span>` : ''}
             ${req.priceDiff && req.priceDiff.status === 'Pending' ? `<span class="badge pay-pending">${esc(I18N.t('pdPendingBadge'))}</span>` : ''}
+            ${st0 === 'Completed' && whoKey(req) === 'pay' ? `<span class="badge req-noconf">${esc(I18N.lang === 'en' ? 'Branch has not confirmed yet' : 'الفرع لم يؤكد بعد')}</span>` : ''}
           </div>
           <div class="req-meta"><span class="req-id">${esc(req.requestId)}</span><span class="rm-i">${window.FLARE_LOOK.icon('user', 13)}${esc(getOpenedByLabel(req))}</span><span class="rm-i">${window.FLARE_LOOK.icon('wrench', 13)}${esc(techsStr)}</span></div>`;
     // v104: every request list uses the one card of "By who has it" (branch as the title, the days square, the
@@ -1079,7 +1081,7 @@
     if (['New', 'Under Review', 'Quotation Submitted', 'GS Review'].includes(st)) return 'gs';
     if (['Assigned', 'Inspection', 'In Progress'].includes(st)) return 'tech';
     if (st === 'Owner Approval') return 'owner';
-    if (st === 'Completed') return 'branch';
+    if (st === 'Completed') return r.paymentStatus === 'Pending' ? 'pay' : 'branch'; // v106: finished and unpaid go with the payment group, marked when the branch has not confirmed yet (Ahmed)
     if (st === 'On Hold') return 'hold';
     if (['Confirmed', 'Closed'].includes(st)) return r.paymentStatus === 'Pending' ? 'pay' : 'done';
     return 'tech';
