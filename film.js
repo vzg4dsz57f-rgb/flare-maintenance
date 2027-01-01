@@ -29,7 +29,7 @@
   const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
   // ---------- timing (seconds) ----------
-  const T = { raise0: .10, raise1: .50, shot: .72, burst: 1.62, end0: 2.95, end1: 3.35 };
+  const T = { raise0: .25, raise1: 1.05, shot: 1.40, burst: 2.34, end0: 3.66, end1: 4.06 }; // v103: a longer, clearer raise
   window.FG_LENGTH = T.end1; window.FG_T = T;
 
   // ---------- copper ----------
@@ -148,6 +148,140 @@
     return { x: fx + mx * c - my * sn, y: fy + mx * sn + my * c };
   }
 
+  // ---------- the figure (v103): a Gulf man in a white dishdasha, white ghutra and black agal, side view facing right ----------
+  // local units, feet at (0, 0), about 186 tall; the raised arm turns at the near shoulder
+  const SH = { x: 16, y: -137 }, L1 = 30, LA = 30; // upper arm, forearm
+  const SKIN = '#c68a5c', SKIN_D = '#9c6640', INK = '#15111a';
+  function rot(px, py, a) { return { x: px * Math.cos(a) - py * Math.sin(a), y: px * Math.sin(a) + py * Math.cos(a) }; }
+  function muzzleLocal(A, B) { B = B || 0; const e = rot(0, -L1, A), m = rot(-7, -(LA + 43), A + B); return { x: SH.x + e.x + m.x, y: SH.y + e.y + m.y }; }
+  function cloth(ctx, x0, x1, light) { // white cotton lit by the sunset from the right, cool shade on the left
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, '#a89fbd'); g.addColorStop(.3, '#ddd6d6'); g.addColorStop(.7, '#f6efe6'); g.addColorStop(1, light || '#ffd6ad');
+    return g;
+  }
+  function figure2(ctx, A, B, lit, tilt, sway) {
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // shadow on the ground
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(4, 0, 34, 5, 0, 0, 7); ctx.fill();
+    // sandals and a little of the feet
+    ctx.fillStyle = '#4a2f1c'; ctx.beginPath(); ctx.ellipse(-9, -1.6, 11, 2.8, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(14, -1.6, 12, 2.8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.ellipse(18, -4.2, 7, 2.4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-5, -4.2, 6, 2.2, 0, 0, 7); ctx.fill();
+    // the dishdasha
+    const robe = new Path2D();
+    robe.moveTo(-7, -148); robe.bezierCurveTo(-14, -146, -19, -143, -20, -137);
+    robe.bezierCurveTo(-22, -110, -23 - sway, -60, -26 - sway * 2, -6); robe.quadraticCurveTo(0, -3, 26 + sway * 3, -6);
+    robe.bezierCurveTo(24 + sway, -50, 22, -105, 18, -135); robe.bezierCurveTo(16, -142, 12, -147, 9, -149); robe.closePath();
+    ctx.fillStyle = cloth(ctx, -26, 26); ctx.fill(robe);
+    ctx.save(); ctx.clip(robe);
+    const dn = ctx.createLinearGradient(0, -150, 0, 0); dn.addColorStop(0, 'rgba(255,255,255,0)'); dn.addColorStop(.6, 'rgba(70,50,90,.06)'); dn.addColorStop(1, 'rgba(70,50,90,.22)');
+    ctx.fillStyle = dn; ctx.fillRect(-30, -150, 60, 150);
+    ctx.strokeStyle = 'rgba(105,88,125,.30)'; ctx.lineWidth = 1.1; // folds
+    for (const [a, b, c, d] of [[-5, -104, -9, -6], [5, -112, 8, -6], [-14, -74, -17, -8], [15, -66, 18, -8], [-1, -60, -2, -8]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.bezierCurveTo(a - 2, (b + d) / 2, c + 1, d - 30, c, d); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(105,88,125,.38)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(10.5, -146); ctx.lineTo(12, -110); ctx.stroke(); // front placket
+    ctx.fillStyle = 'rgba(105,88,125,.5)'; for (const y of [-138, -128, -118]) { ctx.beginPath(); ctx.arc(11.5, y, .9, 0, 7); ctx.fill(); }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(90,75,110,.45)'; ctx.lineWidth = .8; ctx.stroke(robe);
+    // the neck and the face
+    ctx.fillStyle = SKIN_D; ctx.fillRect(1, -154, 8, 8);
+    ctx.save(); ctx.translate(5, -150); ctx.rotate(-tilt); ctx.translate(-5, 150);
+    const head = new Path2D(); head.ellipse(5.5, -163, 10.5, 12.5, 0, 0, 7);
+    ctx.fillStyle = SKIN; ctx.fill(head);
+    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.moveTo(14.6, -168); ctx.bezierCurveTo(16.5, -165, 19.6, -161.5, 18.6, -160); ctx.quadraticCurveTo(17, -158.8, 14.8, -159.2); ctx.closePath(); ctx.fill(); // nose
+    ctx.strokeStyle = SKIN_D; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(16.8, -160.4); ctx.quadraticCurveTo(16, -159.7, 15.2, -160); ctx.stroke(); // nostril
+    ctx.fillStyle = '#231710'; // short beard along the jaw, and the moustache
+    ctx.beginPath(); ctx.moveTo(1, -161); ctx.quadraticCurveTo(2, -151, 9, -149.5); ctx.quadraticCurveTo(14.5, -149.5, 16, -153.5); ctx.lineTo(13.5, -155.5);
+    ctx.quadraticCurveTo(9, -152.5, 5, -156); ctx.quadraticCurveTo(3.5, -158.5, 4, -161); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#231710'; ctx.beginPath(); ctx.moveTo(12.5, -157.2); ctx.quadraticCurveTo(15, -157.8, 16.6, -157); ctx.stroke();
+    ctx.fillStyle = '#f7f1ea'; ctx.beginPath(); ctx.ellipse(11.6, -165.6, 2.3, 1.45, -.15, 0, 7); ctx.fill(); // eye, looking up
+    ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(12.6, -166.2, 1.15, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(13, -166.6, .4, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#3a2416'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(9.3, -166.6); ctx.quadraticCurveTo(11.6, -167.8, 13.9, -166.4); ctx.stroke(); // upper lid
+    ctx.strokeStyle = '#1c120c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(8.6, -168.6); ctx.quadraticCurveTo(11.4, -170.6, 14.6, -169.6); ctx.stroke(); // brow, set firm
+    ctx.strokeStyle = '#5a2e1c'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(13.4, -154.9); ctx.quadraticCurveTo(14.8, -154, 16, -155.2); ctx.stroke(); // a small smile
+    ctx.fillStyle = 'rgba(255,190,140,.35)'; ctx.beginPath(); ctx.ellipse(13, -161, 2.6, 2, 0, 0, 7); ctx.fill(); // warm light on the cheek
+    // the ghutra: over the head, framing the face, falling down the back and over the near shoulder
+    const gh = new Path2D();
+    gh.moveTo(15.5, -171); gh.bezierCurveTo(14, -183, -2, -189, -11, -178);
+    gh.bezierCurveTo(-16, -166, -18, -150, -26 - sway * 3, -128); gh.quadraticCurveTo(-21 - sway * 3, -121, -15, -124);
+    gh.bezierCurveTo(-11, -134, -8, -142, -4, -148); gh.lineTo(2, -149);
+    gh.bezierCurveTo(1, -156, 1, -163, 4, -168); gh.quadraticCurveTo(9, -171, 15.5, -171); gh.closePath();
+    ctx.fillStyle = cloth(ctx, -26, 16, '#ffe0c0'); ctx.fill(gh);
+    const flap = new Path2D(); // the front tail over the shoulder
+    flap.moveTo(2, -150); flap.bezierCurveTo(6, -140, 12, -128, 15 + sway * 2, -116); flap.lineTo(8 + sway * 2, -114); flap.bezierCurveTo(5, -126, 1, -137, -3, -147); flap.closePath();
+    ctx.fillStyle = cloth(ctx, -3, 16, '#ffe0c0'); ctx.fill(flap);
+    ctx.strokeStyle = 'rgba(95,80,115,.42)'; ctx.lineWidth = .8; ctx.stroke(gh); ctx.stroke(flap);
+    ctx.strokeStyle = 'rgba(95,80,115,.28)'; ctx.lineWidth = .9; // folds in the cloth
+    for (const [a, b, c, d] of [[-8, -174, -19, -132], [-3, -166, -12, -137], [4, -145, 11, -120]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2 - 2, (b + d) / 2, c, d); ctx.stroke(); }
+    // the agal: two black cords round the head, with the two tails at the back
+    ctx.strokeStyle = '#0c0a0e'; ctx.lineWidth = 2.7;
+    ctx.beginPath(); ctx.moveTo(15.6, -174.4); ctx.quadraticCurveTo(3, -177.6, -12.4, -177); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14.6, -177.9); ctx.quadraticCurveTo(2, -181.2, -12.6, -180.6); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = .7; // a little shine on the cords
+    ctx.beginPath(); ctx.moveTo(13, -175); ctx.quadraticCurveTo(3, -177.8, -8, -177.6); ctx.stroke();
+    ctx.strokeStyle = '#0c0a0e'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-12.5, -178); ctx.quadraticCurveTo(-15, -170, -16.5, -160); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-11.5, -178); ctx.quadraticCurveTo(-13, -171, -13.6, -162); ctx.stroke();
+    ctx.fillStyle = '#0c0a0e'; ctx.beginPath(); ctx.ellipse(-16.5, -158.5, 1.5, 2.4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-13.6, -160.5, 1.5, 2.4, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    // the raised arm: a rounded shoulder, the white sleeve, the hand, and the orange flare pistol pointing the way the arm points
+    ctx.save(); ctx.translate(SH.x, SH.y); ctx.rotate(A);
+    const cl = cloth(ctx, -10, 10);
+    ctx.fillStyle = cl; ctx.beginPath(); ctx.arc(0, 0, 9.6, 0, 7); ctx.fill(); // the shoulder, round, so the sleeve grows out of it
+    const up = new Path2D(); up.moveTo(-9.4, -2); up.bezierCurveTo(-8.8, -12, -7.9, -22, -7.4, -L1); up.lineTo(7.4, -L1); up.bezierCurveTo(7.9, -22, 8.8, -12, 9.4, -2); up.arc(0, -2, 9.4, 0, Math.PI); up.closePath();
+    ctx.fillStyle = cl; ctx.fill(up);
+    ctx.strokeStyle = 'rgba(95,80,115,.42)'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(-9.4, -2); ctx.bezierCurveTo(-8.8, -12, -7.9, -22, -7.4, -L1); ctx.moveTo(9.4, -2); ctx.bezierCurveTo(8.8, -12, 7.9, -22, 7.4, -L1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(95,80,115,.22)'; ctx.lineWidth = .8; // the cloth pulled by the raised arm
+    ctx.beginPath(); ctx.moveTo(-6, 2); ctx.quadraticCurveTo(-2, -8, 4, -14); ctx.moveTo(-3, 5); ctx.quadraticCurveTo(1, -4, 6, -8); ctx.stroke();
+    ctx.translate(0, -L1); ctx.rotate(B);
+    const sl = new Path2D(); sl.moveTo(-7.4, 0); sl.bezierCurveTo(-7, -10, -6.4, -20, -6, -LA); sl.lineTo(6, -LA); sl.bezierCurveTo(6.4, -20, 7, -10, 7.4, 0); sl.arc(0, 0, 7.4, 0, Math.PI); sl.closePath();
+    ctx.fillStyle = cloth(ctx, -9, 9); ctx.fill(sl);
+    ctx.strokeStyle = 'rgba(95,80,115,.42)'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(-7.4, 0); ctx.bezierCurveTo(-7, -10, -6.4, -20, -6, -LA); ctx.moveTo(7.4, 0); ctx.bezierCurveTo(7, -10, 6.4, -20, 6, -LA); ctx.stroke();
+    ctx.strokeStyle = 'rgba(95,80,115,.26)'; ctx.lineWidth = .8;
+    for (const y of [-3, -9]) { ctx.beginPath(); ctx.moveTo(-6.5, y); ctx.quadraticCurveTo(0, y - 3, 6.5, y + 1); ctx.stroke(); }
+    ctx.fillStyle = '#e4dcd2'; ctx.beginPath(); ctx.roundRect(-6.2, -LA - 1, 12.4, 3.4, 1.2); ctx.fill(); // cuff
+    const H0 = -LA - 3; // the wrist
+    // the flare pistol, side view: wide orange barrel on top, black body with hammer and trigger guard, grip down into the hand
+    ctx.fillStyle = '#1d1820';
+    ctx.beginPath(); ctx.moveTo(-3, H0 - 2); ctx.lineTo(9, H0 - 4); ctx.lineTo(10, H0 - 11); ctx.lineTo(-2, H0 - 11); ctx.closePath(); ctx.fill(); // grip, held in the hand
+    ctx.beginPath(); ctx.roundRect(-11, H0 - 17, 12, 9, 2); ctx.fill(); // body
+    ctx.beginPath(); ctx.moveTo(-11, H0 - 9); ctx.quadraticCurveTo(-15, H0 - 8, -15.5, H0 - 4.5); ctx.lineTo(-12.5, H0 - 5); ctx.quadraticCurveTo(-12, H0 - 7, -10, H0 - 8); ctx.closePath(); ctx.fill(); // hammer
+    const bar = ctx.createLinearGradient(-13, 0, -1, 0); bar.addColorStop(0, '#ff8d4d'); bar.addColorStop(.45, '#ee6a25'); bar.addColorStop(1, '#c9521a');
+    ctx.fillStyle = bar; ctx.beginPath(); ctx.roundRect(-13, H0 - 44, 12, 29, 2.5); ctx.fill(); // barrel
+    ctx.fillStyle = '#b4470f'; ctx.fillRect(-13, H0 - 19, 12, 3); // breech band
+    ctx.fillStyle = '#c9521a'; ctx.fillRect(-13.6, H0 - 44.5, 13.2, 3.4); // muzzle ring
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-11.6, H0 - 40, 1.7, 18); // shine
+    ctx.fillStyle = '#2a1d10'; ctx.beginPath(); ctx.ellipse(-7, H0 - 44.6, 5.2, 1.4, 0, 0, 7); ctx.fill(); // bore
+    // the hand round the grip: fingers wrapped from the far side, index finger in the guard, thumb over the top
+    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.roundRect(-3.5, H0 - 12.5, 12.5, 12, 4); ctx.fill();
+    ctx.strokeStyle = SKIN_D; ctx.lineWidth = .75;
+    for (const y of [H0 - 10, H0 - 7, H0 - 4]) { ctx.beginPath(); ctx.moveTo(4.5, y); ctx.quadraticCurveTo(7.5, y - .4, 9, y + .8); ctx.stroke(); } // finger creases
+    ctx.beginPath(); ctx.moveTo(9, H0 - 12); ctx.bezierCurveTo(10.5, H0 - 9, 10.5, H0 - 3, 8.6, H0 - 1); ctx.stroke(); // knuckles
+    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.ellipse(-5.2, H0 - 11.5, 2.2, 4.6, -.3, 0, 7); ctx.fill(); // thumb over the body
+    ctx.stroke();
+    ctx.fillStyle = SKIN; ctx.beginPath(); ctx.roundRect(1.5, H0 - 18.5, 3, 7, 1.5); ctx.fill(); // index finger on the trigger
+    ctx.strokeStyle = '#1d1820'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(1, H0 - 17); ctx.quadraticCurveTo(7.5, H0 - 18.5, 7, H0 - 12); ctx.stroke(); // trigger guard
+    ctx.restore();
+    // the light of the shot
+    if (lit > 0) {
+      const m = muzzleLocal(A, B);
+      ctx.save(); ctx.globalCompositeOperation = 'source-atop';
+      const g = ctx.createRadialGradient(m.x, m.y + 10, 0, m.x, m.y + 10, 190);
+      g.addColorStop(0, 'rgba(255,196,120,' + (.85 * lit) + ')'); g.addColorStop(.4, 'rgba(255,130,50,' + (.38 * lit) + ')'); g.addColorStop(1, 'rgba(255,110,40,0)');
+      ctx.fillStyle = g; ctx.fillRect(-80, -260, 180, 270); ctx.restore();
+    }
+  }
+  let FC = null;
+  function drawFigure(ctx, fx, fy, S, A, B, lit, tilt, sway) { // drawn on its own layer, so the light of the shot touches only the man
+    const w = Math.ceil(230 * S), h = Math.ceil(275 * S);
+    if (!FC) FC = document.createElement('canvas');
+    if (FC.width !== w || FC.height !== h) { FC.width = w; FC.height = h; }
+    const c = FC.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+    c.setTransform(S, 0, 0, S, 80 * S, 262 * S); figure2(c, A, B, lit, tilt, sway);
+    ctx.drawImage(FC, fx - 80 * S, fy - 262 * S);
+  }
+
   // ---------- the scene ----------
   function sky(ctx, W, H, camY, u, t) {
     const g = ctx.createLinearGradient(0, -1.2 * H + camY, 0, H + camY);
@@ -222,7 +356,8 @@
     const ox = (W - 390 * u) / 2; // centre the reference frame
     // camera: climbs with the flare
     const apexY = -.50 * H;
-    const a0 = .12, M0 = { x: ox + (140 + 9 + Math.sin(a0) * 58 + 2.5 * Math.cos(a0) + 37 * Math.sin(a0)) * u, y: .80 * H - 4 * u + (-124 - Math.cos(a0) * 58 + 2.5 * Math.sin(a0) - 37 * Math.cos(a0)) * u };
+    const FS = 1.45 * u, FX = ox + 150 * u, FY = .88 * H; // v103: the man, larger and in colour
+    const a0 = .55, ml0 = muzzleLocal(a0, 0), M0 = { x: FX + ml0.x * FS, y: FY + ml0.y * FS };
     const apex = { x: W / 2, y: apexY };
     const fp = (tt) => { const p = seg(tt, T.shot, T.burst), e = eo(p); return { x: lerp(M0.x, apex.x, eio(p)) + Math.sin(p * 8) * 5 * u * (1 - p), y: lerp(M0.y, apex.y, e) }; };
     // the camera keeps the flare a third of the way down the screen, then settles with the burst a little above the middle
@@ -231,21 +366,24 @@
     const cam = t > T.shot ? follow(t) + (camEnd - follow(T.burst)) * eio(seg(t, T.burst - .45, T.burst + .2)) : 0;
     const shotK = t >= T.shot ? Math.exp(-(t - T.shot) * 9) : 0; // flash strength
     const lit = t >= T.shot ? Math.max(shotK, .25 * Math.exp(-(t - T.shot) * 2.2) * (1 - seg(t, T.burst - .2, T.burst + .3))) : 0;
+    const Z = 1 + .55 * (1 - eio(seg(t, 0, T.raise1))) * (1 - eio(seg(t, T.raise1, T.shot + .35))) + .22 * eio(seg(t, 0, T.raise1)) * (1 - eio(seg(t, T.raise1, T.shot + .35)));
+    // the close shot frames him from the agal to the pistol in his hand, then widens
+    const zk = (Z - 1) / .55, piv = { x: ox + 160 * u, y: .88 * H - 110 * 1.45 * u };
+    ctx.save(); ctx.translate(piv.x + (W * .4 - piv.x) * zk, piv.y + (H * .52 - piv.y) * zk); ctx.scale(Z, Z); ctx.translate(-piv.x, -piv.y);
     sky(ctx, W, H, cam, u, t);
     ground(ctx, W, H, cam, u, lit);
     // the figure
     const raise = eio(seg(t, T.raise0, T.raise1));
-    let armA = lerp(2.75, .12, raise);
+    let armA = lerp(2.85, .55, raise); // ends up and a little forward, clear of his face
+    const bend = -0.95 * Math.sin(Math.PI * raise) * (1 - raise * .3); // the forearm leads as the arm comes up
     const rec = t >= T.shot ? Math.exp(-(t - T.shot) * 10) * Math.sin(Math.min((t - T.shot) * 30, Math.PI)) : 0;
     armA -= rec * .16;
-    const breath = Math.sin(t * 3.2) * .004 * (1 - raise * .5);
-    const fx = ox + 140 * u, fy = .80 * H + cam - 4 * u;
+        const fx = FX, fy = FY + cam;
+    const tilt = .16 * eio(seg(t, T.raise0 + .3, T.raise1 + .1)) + .16 * eio(seg(t, T.shot + .05, T.shot + .6)) + .04 * rec; // he looks up at the pistol, then follows the flare
+    const sway = t >= T.shot ? 2.2 * Math.exp(-(t - T.shot) * 3.2) * Math.sin((t - T.shot) * 14) : Math.sin(t * 2.2) * .25; // the cloth moves with the blast
     let muz = { x: 0, y: 0 };
-    if (fy - 200 * u < H) {
-      ctx.save(); ctx.translate(fx, fy); ctx.scale(u, u);
-      const m = figure(ctx, 0, 0, armA, lit, breath - rec * .02);
-      ctx.restore(); muz = { x: fx + m.x * u, y: fy + m.y * u };
-    } else { muz = { x: fx + 25 * u, y: fy - 215 * u }; }
+    if (fy - 270 * FS < H) drawFigure(ctx, fx, fy, FS, armA, bend, lit, tilt, sway);
+    { const m = muzzleLocal(armA, bend); muz = { x: fx + m.x * FS, y: fy + m.y * FS }; }
     const muzW = { x: muz.x, y: muz.y - cam }; // in world space at the moment of the shot (camera is still then)
     // the flare's path, world space
     // muzzle flash and smoke
@@ -271,6 +409,7 @@
       }
       if (t < T.burst) { const q = fp(t); glowDot(ctx, q.x, q.y + cam, 26 * u, 1, 3.6 * u); }
     }
+    ctx.restore();
     ctx.restore();
     // the burst
     const cx = W / 2, cy = apexY + cam; // at the end the camera puts the apex at 0.42 H
