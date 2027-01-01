@@ -538,3 +538,5 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 .boot-splash.fg-on { background: transparent; }
 .boot-splash.fg-on::before { content: none; }
 .boot-splash .fg-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: manipulation; }
+/* v102: the opening film plays above everything, the new-year card and its snow included; they show once the film is over */
+.boot-splash.fg-on { z-index: 10010; }
