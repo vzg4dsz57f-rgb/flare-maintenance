@@ -847,7 +847,7 @@
     bindMoneyHero(d); // v94
     bindSparks(root());
     const attnAll = document.getElementById('attn-all'); // v84
-    if (attnAll) attnAll.onclick = () => { APP.state.homeTab = 'inbox'; delete APP.state.closedTech['who:me']; APP.navigate('requests'); };
+    if (attnAll) attnAll.onclick = () => { APP.state.homeTab = 'inbox'; APP.state.closedTech['who:me'] = false; APP.navigate('requests'); };
     APP.bindPayBox(root(), renderDashboard);
     root().querySelectorAll('[data-dash]').forEach((el) => {
       el.onclick = () => openDashList(el.dataset.dash);

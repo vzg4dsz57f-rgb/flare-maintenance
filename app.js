@@ -245,7 +245,7 @@
     btnCounter.onclick = () => {
       if (cleaningOnly) { navigate('cleaning'); return; }
       state.homeTab = 'inbox';
-      delete state.closedTech['who:me'];
+      state.closedTech['who:me'] = false; // v96: the bell opens "Needs your action"
       navigate('home');
     };
 
@@ -1030,7 +1030,7 @@
       gr.items.map(renderRequestCard).join('')).join('');
   }
   function renderByTech(list) {
-    return techSections(list).map((sec) => `<details class="tech-sec" data-tech-sec="${esc(sec.tech ? sec.tech.userId : 'none')}" ${state.closedTech[sec.tech ? sec.tech.userId : 'none'] ? '' : 'open'}>
+    return techSections(list).map((sec) => `<details class="tech-sec" data-tech-sec="${esc(sec.tech ? sec.tech.userId : 'none')}" ${state.closedTech[sec.tech ? sec.tech.userId : 'none'] === false ? 'open' : ''}>
         <summary class="tech-sec-h"><span>🔧 ${esc(sec.tech ? getUserDisplayName(sec.tech) : I18N.t('notAssigned'))}</span><span class="req-group-n">${sec.items.length}</span></summary>
         ${renderStageGroupsSmall(sec.items)}
       </details>`).join('');
@@ -1118,7 +1118,7 @@
     const di = secs.findIndex((s) => s.w.key === 'done');
     return secs.map((s, idx) => {
       const id = 'who:' + s.w.key;
-      const open = searching || (id in state.closedTech ? !state.closedTech[id] : (idx === 0 && s.w.key !== 'done' && s.w.key !== 'stopped'));
+      const open = searching || (id in state.closedTech ? !state.closedTech[id] : false); // v96: closed until tapped
       return `<details class="tech-sec who-sec who-${s.w.key}" data-tech-sec="${id}" ${open ? 'open' : ''}>
         <summary class="tech-sec-h"><span class="who-t">${whoIcon(s.w.key)}${esc(I18N.lang === 'ar' ? s.w.ar : s.w.en)}</span><span class="req-group-n">${s.items.length}</span></summary>
         <div class="who-body">${typeRows(s)}</div>
