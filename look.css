@@ -530,3 +530,6 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 
 /* v99: back to the company's own logo file at the new size (the v98 sharper copy had misshapen letters) */
 .mh-logo { aspect-ratio: 640 / 487; -webkit-mask-image: url(flare-logo.png); mask-image: url(flare-logo.png); }
+
+/* v100: the company's own vector logo (Flare Fitness .ai, 2015) in the money card: straight letters and clean edges at any size */
+.mh-logo { aspect-ratio: 386.5 / 339.6; -webkit-mask-image: url(flare-mark.svg); mask-image: url(flare-mark.svg); width: min(272px, 100%); }
