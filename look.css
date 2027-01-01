@@ -527,3 +527,6 @@ html[data-theme="dark"] .mh-col.on .mh-v { background: #f3f4f6; color: #0b0d12; 
 .mh-logo { flex: none; width: min(284px, 100%); height: auto; aspect-ratio: 1000 / 743;
   -webkit-mask-image: url(flare-mark.png); mask-image: url(flare-mark.png); }
 .mh-chart, .mh-foot { position: relative; z-index: 1; }
+
+/* v99: back to the company's own logo file at the new size (the v98 sharper copy had misshapen letters) */
+.mh-logo { aspect-ratio: 640 / 487; -webkit-mask-image: url(flare-logo.png); mask-image: url(flare-logo.png); }
