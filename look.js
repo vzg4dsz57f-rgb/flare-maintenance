@@ -115,18 +115,18 @@
     layers.sort((x, y) => x.z - y.z || x.i - y.i).forEach((l) => { c = c.map((v, k) => v * (1 - l.a) + l.rgb[k] * l.a); });
     return hex(c[0], c[1], c[2]);
   }
-  // while the film plays its sky changes, so the strip follows it; it stops the moment the film is over
+  // while the film plays its sky changes, so the strip follows it closely; it stops the moment the film is over
   let capFilmTimer = 0;
   function capFilmWatch() {
     clearInterval(capFilmTimer);
-    capFilmTimer = setInterval(() => { if (!capFilm()) { clearInterval(capFilmTimer); capPut(true); return; } capPut(); }, 250);
+    capFilmTimer = setInterval(() => { if (!capFilm()) { clearInterval(capFilmTimer); capPut(true); return; } capPut(false, 2); }, 100);
   }
   // two colours a few steps apart look the same, so the strip is not replaced for them
-  function capNear(x, y) { if (!x || !y) return false; for (let i = 1; i < 7; i += 2) { if (Math.abs(parseInt(x.slice(i, i + 2), 16) - parseInt(y.slice(i, i + 2), 16)) > 6) return false; } return true; }
-  function capPut(force) {
+  function capNear(x, y, d) { if (!x || !y) return false; for (let i = 1; i < 7; i += 2) { if (Math.abs(parseInt(x.slice(i, i + 2), 16) - parseInt(y.slice(i, i + 2), 16)) > (d || 6)) return false; } return true; }
+  function capPut(force, near) {
     if (!document.body) return;
     const c = capWant(), k = document.getElementById('cap');
-    if (k && !force && capNear(k.getAttribute('data-c'), c)) return;
+    if (k && !force && capNear(k.getAttribute('data-c'), c, near)) return;
     const n = document.createElement('div');
     n.id = 'cap'; n.setAttribute('aria-hidden', 'true'); n.setAttribute('data-c', c); n.style.backgroundColor = c;
     if (k) k.replaceWith(n); else document.body.appendChild(n);
