@@ -923,7 +923,7 @@
         lang === 'ar' ? f.techNamesAr : f.techNamesEn, f.cost]) });
     tables.push({ title: T.invoices, headers: [T.request, T.branch, T.item, T.vendor, T.vendorPhone, T.amount, T.approvedBy, T.approvedOn, T.paidAmount, T.pdActual, T.note, T.paidOn, T.invoice],
       rows: (rep.invoices || []).map((v) => [v.requestId, nm(v, 'branchName', lang), (v.equipment ? v.equipment + ' — ' : '') + v.description, v.vendorName, v.vendorPhone || '', v.amount,
-        nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, actualOf(v), costNote(v, lang), day(v.paymentDate), link(v.invoiceUrl, T.open)]) });
+        nm(v, 'approvedBy', lang), day(v.approvedAt), v.paymentStatus === 'Paid' ? v.paidAmount : T.notPaid, actualOf(v), costNote(v, lang), day(v.paymentDate), link(v.invoiceUrl, T.open + (v.invoiceCount > 1 ? ' (' + v.invoiceCount + ')' : ''))]) });
     if ((rep.priceDiffs || []).length) {
       tables.push({ title: T.priceDiffs, headers: [T.request, T.branch, T.item, T.pdQuoted, T.pdActual, T.pdDiff, T.pdStatus, T.pdBy, T.pdReason, T.finNote],
         rows: rep.priceDiffs.map((p) => [p.requestId, nm(p, 'branchName', lang), (p.equipment ? p.equipment + ' — ' : '') + p.description, p.quotedAmount, p.actualCost, p.diff,

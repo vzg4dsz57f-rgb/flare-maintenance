@@ -1734,6 +1734,123 @@
       if (input) input.addEventListener('input', draw);
     }).catch(() => {});
   }
+  // v111 (Jan 2, Ahmed): up to five invoices when closing a request, each with a photo, a type and an amount.
+  // The total becomes the actual cost; above the approved amount, the extra waits for the owner as today.
+  const INV_MAX = 5;
+  function invText() {
+    return I18N.lang === 'en' ? {
+      inv: 'Invoice', rm: 'Remove', pick: 'Add the invoice photo', change: 'Change photo', desc: 'Invoice type',
+      chips: ['Purchases', 'Technician', 'Spare parts', 'Other'], other: 'or type another description', amt: 'Invoice amount (KWD)',
+      add: 'Add another invoice', addSub: (n, m) => 'Optional · ' + n + ' of ' + m, total: 'Invoices total', appr: 'Approved amount',
+      match: 'Matches the approved amount', less: (t) => 'Below the approved amount, so no approval is needed. The amount to pay becomes ' + t + '.',
+      over: (z, a) => 'The extra ' + z + ' waits for the owner\'s approval. Finish the work as usual; the approved ' + a + ' stays until the owner approves.',
+      reason: 'Reason for the extra (required)', dup: 'This invoice is already added', kwd: 'KWD', list: 'Invoices', open: 'View',
+      label: 'Invoices (required: this request has an approved amount)', appendTitle: 'Add another invoice', photos: 'Add after-repair photos'
+    } : {
+      inv: 'فاتورة', rm: 'حذف', pick: 'إضافة صورة الفاتورة', change: 'تغيير الصورة', desc: 'نوع الفاتورة',
+      chips: ['مشتريات', 'فني', 'قطع غيار', 'أخرى'], other: 'أو اكتب وصفاً آخر', amt: 'مبلغ الفاتورة (د.ك)',
+      add: 'إضافة فاتورة أخرى', addSub: (n, m) => 'اختياري · ' + n + ' من ' + m, total: 'إجمالي الفواتير', appr: 'المبلغ المعتمد',
+      match: 'مطابق للمبلغ المعتمد', less: (t) => 'أقل من المعتمد، ولا يحتاج موافقة. يصبح المبلغ المطلوب دفعه ' + t + '.',
+      over: (z, a) => 'الزيادة ' + z + ' تنتظر موافقة صاحب الشركة. أنهِ العمل كالمعتاد، ويبقى المعتمد ' + a + ' حتى يوافق.',
+      reason: 'سبب الزيادة (مطلوب)', dup: 'هذه الفاتورة مضافة من قبل', kwd: 'د.ك', list: 'الفواتير', open: 'عرض',
+      label: 'الفواتير (مطلوبة لأن الطلب عليه مبلغ معتمد)', appendTitle: 'إضافة فاتورة أخرى', photos: 'إضافة صور بعد الإصلاح'
+    };
+  }
+  function invCss() {
+    if (document.getElementById('inv-css')) return;
+    const st = document.createElement('style'); st.id = 'inv-css';
+    st.textContent = '.inv-card{border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.55)}'
+      + '.inv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}'
+      + '.inv-rm{background:none;border:0;color:#dc2626;font-weight:700;font-size:13px;padding:4px}'
+      + '.inv-pick{display:flex;align-items:center;gap:10px;border:1.5px dashed #94a3b8;border-radius:12px;padding:10px;font-weight:700;font-size:14px;cursor:pointer;position:relative;overflow:hidden}'
+      + '.inv-pick img{width:52px;height:52px;object-fit:cover;border-radius:8px}.inv-pick .inv-ic{width:52px;height:52px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:24px}'
+      + '.inv-pick input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0}'
+      + '.inv-lab{font-size:12px;font-weight:700;margin:10px 0 4px}.inv-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}'
+      + '.inv-chip{border:1px solid #cbd5e1;border-radius:999px;padding:5px 12px;font-size:13px;background:#fff;color:inherit}.inv-chip.on{background:#0f172a;color:#fff;border-color:#0f172a}'
+      + '.inv-add{display:block;width:100%;border:2px dashed #64748b;border-radius:14px;padding:11px;text-align:center;font-weight:800;font-size:15px;background:transparent;color:inherit;margin-bottom:8px}'
+      + '.inv-add small{display:block;font-weight:500;color:#64748b;font-size:12px;margin-top:2px}'
+      + '.inv-tot{border-radius:12px;padding:9px 11px;font-size:13px;margin-bottom:8px;line-height:1.6}.inv-tot .n{font-weight:800;font-size:16px}'
+      + '.inv-ok{background:#ecfdf5;border:1px solid #a7f3d0}.inv-ok b{color:#047857}.inv-info{background:#eff6ff;border:1px solid #bfdbfe}.inv-over{background:#fff7ed;border:1px solid #fdba74}.inv-over b{color:#c2410c}'
+      + '.inv-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(148,163,184,.25);font-size:14px}';
+    document.head.appendChild(st);
+  }
+  function invoiceBlock(boxId, opts) {
+    const o = Object.assign({ approved: null, amounts: true, max: INV_MAX, onChange: null }, opts || {});
+    const L = invText();
+    const box = document.getElementById(boxId);
+    if (!box) return null;
+    invCss();
+    const items = [{ file: null, key: '', chip: 0, text: '', amount: '' }];
+    let reasonVal = '';
+    box.innerHTML = '<div class="inv-list"></div><div class="inv-totbox"></div><div class="inv-addbox"></div>';
+    const listEl = box.querySelector('.inv-list'), totEl = box.querySelector('.inv-totbox'), addEl = box.querySelector('.inv-addbox');
+    const kwd = (n) => Number(n || 0).toFixed(3) + ' ' + L.kwd;
+    const total = () => Math.round(items.reduce((t, it) => t + (Number(it.amount) > 0 ? Number(it.amount) : 0), 0) * 1000) / 1000;
+    const diff = () => (o.approved === null || o.approved === undefined) ? 0 : Math.round((total() - Number(o.approved)) * 1000) / 1000;
+    const changed = () => { if (o.onChange) o.onChange(total()); };
+    function drawTotal() {
+      if (!o.amounts || !items.some((x) => Number(x.amount) > 0)) { totEl.innerHTML = ''; return; }
+      const t = total();
+      if (o.approved === null || o.approved === undefined) { totEl.innerHTML = `<div class="inv-tot inv-info">${esc(L.total)}: <span class="n">${esc(kwd(t))}</span></div>`; return; }
+      const d = diff();
+      const head = `${esc(L.total)}: <span class="n">${esc(kwd(t))}</span><br>${esc(L.appr)}: ${esc(kwd(o.approved))}<br>`;
+      if (Math.abs(d) <= 0.0005) totEl.innerHTML = `<div class="inv-tot inv-ok">${head}<b>✓ ${esc(L.match)}</b></div>`;
+      else if (d < 0) totEl.innerHTML = `<div class="inv-tot inv-info">${head}${esc(L.less(kwd(t)))}</div>`;
+      else {
+        totEl.innerHTML = `<div class="inv-tot inv-over">${head}<b>⚠️ ${esc(L.over(kwd(d), kwd(o.approved)))}</b></div><div class="form-group"><label class="form-label">${esc(L.reason)}</label><textarea class="form-control" data-inv-reason>${esc(reasonVal)}</textarea></div>`;
+        totEl.querySelector('[data-inv-reason]').oninput = (e) => { reasonVal = e.target.value; };
+      }
+    }
+    function drawAdd() {
+      const last = items[items.length - 1];
+      addEl.innerHTML = last.file && items.length < o.max ? `<button type="button" class="inv-add" data-inv-add="1">＋ ${esc(L.add)}<small>${esc(L.addSub(items.length, o.max))}</small></button>` : '';
+      const b = addEl.querySelector('[data-inv-add]');
+      if (b) b.onclick = () => { items.push({ file: null, key: '', chip: 0, text: '', amount: '' }); drawList(); };
+    }
+    function drawList() {
+      listEl.innerHTML = items.map((it, i) => `
+        <div class="inv-card">
+          <div class="inv-head"><strong>${esc(L.inv)} ${i + 1}</strong>${items.length > 1 ? `<button type="button" class="inv-rm" data-inv-rm="${i}">✕ ${esc(L.rm)}</button>` : ''}</div>
+          <label class="inv-pick">${it.file ? (it.file.previewUrl ? `<img src="${esc(it.file.previewUrl)}" alt="">` : '<span class="inv-ic">📄</span>') + `<span>${esc(L.change)}</span>` : `<span class="inv-ic">📷</span><span>${esc(L.pick)}</span>`}<input type="file" accept="image/*,application/pdf" data-inv-file="${i}"></label>
+          <div class="inv-lab">${esc(L.desc)}</div>
+          <div class="inv-chips">${L.chips.map((c, k) => `<button type="button" class="inv-chip ${!it.text && it.chip === k ? 'on' : ''}" data-inv-chip="${i}:${k}">${esc(c)}</button>`).join('')}</div>
+          <input class="form-control" data-inv-text="${i}" value="${esc(it.text)}" placeholder="${esc(L.other)}" maxlength="80">
+          ${o.amounts ? `<div class="inv-lab">${esc(L.amt)}</div><input class="form-control" type="number" inputmode="decimal" min="0" step="0.001" dir="ltr" data-inv-amt="${i}" value="${esc(it.amount)}" placeholder="0.000">` : ''}
+        </div>`).join('');
+      listEl.querySelectorAll('[data-inv-file]').forEach((inp) => {
+        inp.onchange = async (e) => {
+          const i = Number(inp.dataset.invFile), f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const key = [f.name, f.size, f.lastModified].join('|');
+          if (items.some((x, j) => j !== i && x.key === key)) { showToast(L.dup); inp.value = ''; return; }
+          const att = await FILES.readAttachment(f);
+          if (att && items.some((x, j) => j !== i && x.file && x.file.base64Data === att.base64Data)) { showToast(L.dup); inp.value = ''; return; }
+          items[i].file = att; items[i].key = key;
+          drawList(); changed();
+        };
+      });
+      listEl.querySelectorAll('[data-inv-rm]').forEach((b) => { b.onclick = () => { items.splice(Number(b.dataset.invRm), 1); if (!items.length) items.push({ file: null, key: '', chip: 0, text: '', amount: '' }); drawList(); changed(); }; });
+      listEl.querySelectorAll('[data-inv-chip]').forEach((b) => { b.onclick = () => { const [i, k] = b.dataset.invChip.split(':').map(Number); items[i].chip = k; items[i].text = ''; drawList(); }; });
+      listEl.querySelectorAll('[data-inv-text]').forEach((inp) => { inp.oninput = () => { const i = Number(inp.dataset.invText); items[i].text = inp.value; inp.parentElement.querySelectorAll('.inv-chip').forEach((c) => c.classList.toggle('on', !inp.value && Number(c.dataset.invChip.split(':')[1]) === items[i].chip)); }; });
+      listEl.querySelectorAll('[data-inv-amt]').forEach((inp) => { inp.oninput = () => { items[Number(inp.dataset.invAmt)].amount = inp.value.trim(); drawTotal(); changed(); }; });
+      drawTotal(); drawAdd();
+    }
+    drawList();
+    return {
+      total,
+      count: () => items.filter((x) => x.file).length,
+      check() {
+        if (items.some((x) => !x.file)) return 'INVOICE_ATTACHMENT_REQUIRED';
+        if (o.amounts && items.some((x) => !(Number(x.amount) > 0))) return 'INVOICE_AMOUNT_REQUIRED';
+        if (o.amounts && diff() > 0.0005 && !reasonVal.trim()) return 'PRICE_DIFF_REASON_REQUIRED';
+        return '';
+      },
+      reason: () => reasonVal.trim(),
+      payload: () => items.map((x) => ({ file: { fileName: x.file.fileName, mimeType: x.file.mimeType, base64Data: x.file.base64Data }, desc: (x.text.trim() || L.chips[x.chip]), amount: x.amount })),
+      first: () => items[0]
+    };
+  }
+
   async function execTransition(payload) {
     if (state.busy) return;
     state.busy = true;
@@ -1914,8 +2031,8 @@
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="pdApprove">${esc(I18N.t('pdApproveBtn'))}</button>`);
       actions.push(`<button class="btn btn-danger" data-act="pdReject">${esc(I18N.t('pdRejectBtn'))}</button>`);
     }
-    if ((isAssignedTech || isGS) && req.ownerDecision === 'Approved' && !pdPending && !req.walletUserId && !['Cancelled', 'Rejected'].includes(req.status)) {
-      actions.push(`<button class="btn ${req.status === 'In Progress' ? 'btn-navy' : 'btn-outline'}" data-act="actualCost">${esc(I18N.t('actualCostBtn'))}</button>`);
+    if (isGS && req.ownerDecision === 'Approved' && !pdPending && !req.walletUserId && ['Completed', 'Confirmed', 'Closed'].includes(req.status)) { // v111: correction only; closing uses the invoices total
+      actions.push(`<button class="btn btn-outline" data-act="actualCost">${esc(I18N.lang === 'en' ? 'Correct the actual cost' : 'تصحيح التكلفة الفعلية')}</button>`);
     }
     if (isChef && (isBranchResp || isGS) && req.status === 'In Progress') {
       actions.push(`<button class="btn btn-success btn-big-cta" data-act="chefClose">${esc(I18N.t('chefCloseBtn'))}</button>`);
@@ -1971,7 +2088,7 @@
     const RV = I18N.lang === 'ar'
       ? { next: 'الخطوة التالية', more: 'خيارات أخرى', inStage: 'في هذه المرحلة', late: 'متأخر', photos: 'صور العطل' }
       : { next: 'Next step', more: 'More options', inStage: 'in this stage', late: 'Late', photos: 'Photos of the problem' };
-    const RARE = ['hold', 'rollback', 'cancel', 'reject', 'deletePermanent', 'editRequest', 'saveInspection']; // v80: more quotes shown
+    const RARE = ['actualCost', 'hold', 'rollback', 'cancel', 'reject', 'deletePermanent', 'editRequest', 'saveInspection']; // v80: more quotes shown
     const actOf = (h) => (h.match(/data-act="([a-zA-Z]+)"/) || [])[1];
     const mainActs = actions.filter((h) => !RARE.includes(actOf(h)));
     const moreActs = actions.filter((h) => RARE.includes(actOf(h)));
@@ -2105,7 +2222,11 @@
               </div>
             ` : ''}
           </div>
-          ${req.invoiceUrl ? `<div style="margin-top:10px;"><a href="${esc(req.invoiceUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 ${esc(I18N.t('viewInvoice'))}</a></div>` : ''}
+          ${(() => { const iv = req.invoices || [], L = invText(), rich = iv.length > 1 || iv.some((x) => x.desc || x.amount !== null); const canAdd = (isAssignedTech || isGS || isFinance) && !['Cancelled', 'Rejected'].includes(req.status) && iv.length >= 1 && iv.length < INV_MAX; invCss();
+            const addBtn = canAdd ? `<button type="button" class="btn btn-outline btn-sm" data-act="appendInvoice" style="margin-top:8px;">＋ ${esc(L.appendTitle)}</button>` : '';
+            if (!rich) return req.invoiceUrl ? `<div style="margin-top:10px;"><a href="${esc(req.invoiceUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📄 ${esc(I18N.t('viewInvoice'))}</a>${addBtn ? ' ' + addBtn : ''}</div>` : '';
+            const tot = iv.reduce((t, x) => t + (x.amount ? Number(x.amount) : 0), 0);
+            return `<div style="margin-top:12px;"><div style="font-weight:800;margin-bottom:4px;">📄 ${esc(L.list)} (${iv.length})</div>${iv.map((x, i) => `<div class="inv-row"><span>${esc(x.desc || (L.inv + ' ' + (i + 1)))}${x.amount !== null ? ` · <b>${esc(Number(x.amount).toFixed(3))}</b> ${esc(L.kwd)}` : ''}</span><a href="${esc(x.url)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${esc(L.open)}</a></div>`).join('')}${tot > 0 ? `<div class="inv-row" style="border:0;"><b>${esc(L.total)}</b><b>${esc(tot.toFixed(3))} ${esc(L.kwd)}</b></div>` : ''}${addBtn}</div>`; })()}
         </div>
       ` : ''}
 
@@ -2439,7 +2560,7 @@
         <h3 class="card-title">${esc(I18N.t('chefCloseBtn'))}</h3>
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('afterPhotos'))}</label>
-          <input id="cc-photos" type="file" accept="image/*" multiple class="form-control" />
+          ${invCss() || ''}<label class="inv-pick"><span class="inv-ic">📷</span><span>${esc(invText().photos)}</span><input id="cc-photos" type="file" accept="image/*" multiple /></label>
           <div id="cc-preview" class="photo-grid"></div>
         </div>
         <div class="form-group">
@@ -2453,7 +2574,7 @@
         <div id="cc-wallet"></div>
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('chefInvoiceLabel'))}</label>
-          <input id="cc-invoice" type="file" accept="image/*,application/pdf" class="form-control" />
+          <div id="cc-invs"></div>
         </div>
         <div style="display:flex;gap:8px;">
           <button id="cc-ok" class="btn btn-success" style="flex:1;" type="button">${esc(I18N.t('chefCloseOk'))}</button>
@@ -2470,10 +2591,8 @@
         }
         document.getElementById('cc-preview').innerHTML = ccPhotos.map((p) => `<div class="photo-thumb-wrap"><img src="${esc(p.previewUrl)}" /></div>`).join('');
       };
-      document.getElementById('cc-invoice').onchange = async (e) => {
-        const f = e.target.files && e.target.files[0];
-        ccInvoice = f ? await FILES.readAttachment(f) : null;
-      };
+      const ccAmt = document.getElementById('cc-amount');
+      const ccBlock = invoiceBlock('cc-invs', { approved: null, onChange: (t) => { ccAmt.readOnly = t > 0; if (t > 0) ccAmt.value = t.toFixed(3); ccAmt.dispatchEvent(new Event('input')); } }); // v111: with invoices, the amount is their total
       document.getElementById('cc-ok').onclick = () => {
         const tech = document.getElementById('cc-tech').value.trim();
         const rawAmt = document.getElementById('cc-amount').value.trim();
@@ -2481,9 +2600,11 @@
         if (!ccPhotos.length) { showToast(I18N.formatError('AFTER_PHOTO_REQUIRED')); return; }
         if (!tech) { showToast(I18N.formatError('CHEF_TECH_NAME_REQUIRED')); return; }
         if (rawAmt === '' || isNaN(amount) || amount < 0) { showToast(I18N.formatError('CHEF_AMOUNT_REQUIRED')); return; }
-        if (amount > 0 && !ccInvoice) { showToast(I18N.formatError('INVOICE_REQUIRED_TO_COMPLETE')); return; }
+        const ccHas = ccBlock && ccBlock.count() > 0;
+        if (ccHas) { const bad = ccBlock.check(); if (bad) { showToast(I18N.formatError(bad)); return; } }
+        if (amount > 0 && !ccHas) { showToast(I18N.formatError('INVOICE_REQUIRED_TO_COMPLETE')); return; }
         execTransition({
-          action: 'CHEF_CLOSE',
+          action: 'CHEF_CLOSE', invoices: ccHas ? ccBlock.payload() : undefined,
           photos: ccPhotos.map((p) => ({ fileName: p.fileName, mimeType: p.mimeType, base64Data: p.base64Data })),
           techName: tech,
           amount,
@@ -2498,13 +2619,13 @@
         <h3 class="card-title">${esc(I18N.t('completeWorkBtn'))}</h3>
         <div class="form-group">
           <label class="form-label">${esc(I18N.t('afterPhotos'))}</label>
-          <input id="cw-photos" type="file" accept="image/*" multiple class="form-control" />
+          ${invCss() || ''}<label class="inv-pick"><span class="inv-ic">📷</span><span>${esc(invText().photos)}</span><input id="cw-photos" type="file" accept="image/*" multiple /></label>
           <div id="cw-preview" class="photo-grid"></div>
         </div>
         ${cwNeedsInvoice ? `
         <div class="form-group">
-          <label class="form-label">${esc(I18N.t('cwInvoiceLabel'))}</label>
-          <input id="cw-invoice" type="file" accept="image/*,application/pdf" class="form-control" />
+          <label class="form-label">${esc(invText().label)}</label>
+          <div id="cw-invs"></div>
         </div>` : ''}
         <div id="cw-wallet"></div>
         <div class="form-group">
@@ -2517,7 +2638,9 @@
         </div>
       `);
       document.getElementById('cw-cancel').onclick = closeModal;
-      if (req.paymentStatus === 'Pending' && !req.walletUserId) walletNote('cw-wallet', () => Number(req.financeApprovedAmount || 0) - Number((req.priceDiff && req.priceDiff.paidBefore) || 0));
+      const cwApproved = req.financeApprovedAmount !== null && req.financeApprovedAmount !== undefined && req.financeApprovedAmount !== '' ? Number(req.financeApprovedAmount) : null;
+      const cwBlock = cwNeedsInvoice ? invoiceBlock('cw-invs', { approved: cwApproved }) : null; // v111
+      if (req.paymentStatus === 'Pending' && !req.walletUserId) walletNote('cw-wallet', () => { const a = Number(req.financeApprovedAmount || 0), t = cwBlock ? cwBlock.total() : 0; return (t > 0 ? Math.min(t, a) : a) - Number((req.priceDiff && req.priceDiff.paidBefore) || 0); }, document.getElementById('cw-invs'));
       document.getElementById('cw-photos').onchange = async (e) => {
         showToast(I18N.t('compressingImg'));
         for (const f of Array.from(e.target.files || [])) {
@@ -2526,21 +2649,25 @@
         }
         document.getElementById('cw-preview').innerHTML = afterPhotos.map((p) => `<div class="photo-thumb-wrap"><img src="${esc(p.previewUrl)}" /></div>`).join('');
       };
-      if (cwNeedsInvoice) {
-        document.getElementById('cw-invoice').onchange = async (e) => {
-          const f = e.target.files && e.target.files[0];
-          cwInvoice = f ? await FILES.readAttachment(f) : null;
-        };
-      }
       document.getElementById('cw-ok').onclick = () => {
         if (!afterPhotos.length) { showToast(I18N.formatError('AFTER_PHOTO_REQUIRED')); return; }
-        if (cwNeedsInvoice && !cwInvoice) { showToast(I18N.formatError('INVOICE_REQUIRED_TO_COMPLETE')); return; }
+        if (cwBlock) { const bad = cwBlock.check(); if (bad) { showToast(I18N.formatError(bad)); return; } }
         execTransition({
-          action: 'COMPLETE_WORK',
+          action: 'COMPLETE_WORK', invoices: cwBlock ? cwBlock.payload() : undefined, diffReason: cwBlock ? cwBlock.reason() : undefined,
           photos: afterPhotos.map((p) => ({ fileName: p.fileName, mimeType: p.mimeType, base64Data: p.base64Data })),
           invoiceFile: cwInvoice ? { fileName: cwInvoice.fileName, mimeType: cwInvoice.mimeType, base64Data: cwInvoice.base64Data } : undefined,
           note: document.getElementById('cw-note').value.trim()
         });
+      };
+    } else if (act === 'appendInvoice') {
+      const L = invText();
+      openModal(`<h3 class="card-title">${esc(L.appendTitle)}</h3><div id="ap-inv"></div><div style="display:flex;gap:8px;"><button id="ap-ok" class="btn btn-primary" style="flex:1;" type="button">${esc(I18N.t('submitAction'))}</button><button id="ap-cancel" class="btn btn-outline" type="button">${esc(I18N.t('cancel'))}</button></div>`);
+      document.getElementById('ap-cancel').onclick = closeModal;
+      const apBlock = invoiceBlock('ap-inv', { amounts: false, max: 1 });
+      document.getElementById('ap-ok').onclick = () => {
+        const bad = apBlock.check(); if (bad) { showToast(I18N.formatError(bad)); return; }
+        const p = apBlock.payload()[0];
+        execTransition({ action: 'ADD_INVOICE', append: true, invoiceFile: p.file, desc: p.desc });
       };
     } else if (act === 'addInvoice') {
       let addInv = null;
