@@ -655,7 +655,13 @@
       const roleLabel = I18N.roleOf(u);
       const branchNames = (u.branches || []).map((b) => I18N.localizedName(b)).join(', ');
       const suffix = branchNames ? ` — ${roleLabel} (${branchNames})` : ` — ${roleLabel}`;
-      return `<option value="${esc(u.userId)}" ${u.userId === state.selectedLoginUserId ? 'selected' : ''}>${esc(getUserDisplayName(u) + suffix)}</option>`;
+      // v109 (Ahmed, choice 1): branch staff by name only, the kitchen person with "كتشن"; owner, engineer and finance manager by name only (their name already says it); GS manager as "أحمد — مدير الخدمات العامة"
+      let shown = getUserDisplayName(u) + suffix;
+      const kitchen = (u.branches || []).some((b) => String(b.branchId) === 'BR-07' || /kitchen/i.test(String(b.nameEn || '')));
+      if (u.role === 'Branch Responsible') shown = getUserDisplayName(u) + (kitchen ? (I18N.lang === 'ar' ? ' — كتشن' : ' — Kitchen') : '');
+      else if (u.role === 'Owner' || u.role === 'Engineer' || (u.role === 'Finance' && u.jobTitle !== 'Accountant')) shown = getUserDisplayName(u);
+      else if (u.role === 'GS Manager') shown = getUserDisplayName(u).replace(/\s*\([^)]*\)\s*/g, ' ').trim() + ` — ${roleLabel}`;
+      return `<option value="${esc(u.userId)}" ${u.userId === state.selectedLoginUserId ? 'selected' : ''}>${esc(shown)}</option>`;
     }).join('');
 
     const dots = [0, 1, 2, 3, 4, 5].map((idx) =>
