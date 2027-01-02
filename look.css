@@ -376,7 +376,9 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
    The New Year greeting and the dimmed layer behind windows are such things, so it kept their grey. #cap is a thin
    strip in the page's own top colour; look.js puts a fresh one in whenever a layer opens or closes, the theme changes
    or the top bar gets its background. It shows as a few pixels at most, inside the top padding, where nothing is pressed. */
-#cap { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 41;
+/* v113: #cap sits above every layer (the opening film, the greeting, windows), so the phone always finds it first;
+   look.js gives it the colour of whatever is at the top of the screen: the film's sky, a dimmed window, or the page */
+#cap { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 10050;
   -webkit-mask: linear-gradient(#000 6px, transparent 8px); mask: linear-gradient(#000 6px, transparent 8px); }
 @media print { #cap { display: none; } }
 .flare-loader { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .15s; }

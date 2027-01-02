@@ -83,15 +83,50 @@
   // v112: the strip behind the phone's clock takes the colour at the top of the page (see #cap in look.css):
   // the light or dark background, or the top bar's colour once the page has scrolled
   const CAP = { light: ['#d6e5f9', '#e8f0fb'], dark: ['#0d111a', '#12151c'] };
+  // v113: what is at the top of the screen: the opening film's sky while it plays, otherwise the page with any
+  // dimmed layer on it (greeting, window, sheet) mixed in, so the strip always looks like the screen under it
+  const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  function capFilm() {
+    const s = document.getElementById('boot-splash');
+    if (!s || s.classList.contains('gone') || !s.classList.contains('fg-on')) return null;
+    const cv = s.querySelector('canvas.fg-cv');
+    if (!cv || !cv.width) return null;
+    try { const p = cv.getContext('2d').getImageData(Math.floor(cv.width / 2), 1, 1, 1).data; return p[3] > 200 ? hex(p[0], p[1], p[2]) : null; } catch (e) { return null; }
+  }
   function capWant() {
+    const film = capFilm();
+    if (film) return film;
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     const up = document.body && document.body.classList.contains('look-scrolled');
-    return CAP[dark ? 'dark' : 'light'][up ? 1 : 0];
+    const base = CAP[dark ? 'dark' : 'light'][up ? 1 : 0];
+    let c = [1, 3, 5].map((i) => parseInt(base.slice(i, i + 2), 16));
+    const mid = window.innerWidth / 2, layers = [];
+    [...document.body.children].forEach((el, i) => {
+      if (el.id === 'cap' || el.classList.contains('gone')) return;
+      const cs = getComputedStyle(el);
+      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      const b = el.getBoundingClientRect();
+      if (b.top > 1 || b.left > mid || b.right < mid || b.height <= 10) return;
+      const m = cs.backgroundColor.match(/[\d.]+/g);
+      if (!m) return;
+      const a = (m.length > 3 ? Number(m[3]) : 1) * Number(cs.opacity || 1);
+      if (a > 0.01) layers.push({ z: parseInt(cs.zIndex, 10) || 0, i, rgb: m.slice(0, 3).map(Number), a });
+    });
+    layers.sort((x, y) => x.z - y.z || x.i - y.i).forEach((l) => { c = c.map((v, k) => v * (1 - l.a) + l.rgb[k] * l.a); });
+    return hex(c[0], c[1], c[2]);
   }
+  // while the film plays its sky changes, so the strip follows it; it stops the moment the film is over
+  let capFilmTimer = 0;
+  function capFilmWatch() {
+    clearInterval(capFilmTimer);
+    capFilmTimer = setInterval(() => { if (!capFilm()) { clearInterval(capFilmTimer); capPut(true); return; } capPut(); }, 250);
+  }
+  // two colours a few steps apart look the same, so the strip is not replaced for them
+  function capNear(x, y) { if (!x || !y) return false; for (let i = 1; i < 7; i += 2) { if (Math.abs(parseInt(x.slice(i, i + 2), 16) - parseInt(y.slice(i, i + 2), 16)) > 6) return false; } return true; }
   function capPut(force) {
     if (!document.body) return;
     const c = capWant(), k = document.getElementById('cap');
-    if (k && !force && k.getAttribute('data-c') === c) return;
+    if (k && !force && capNear(k.getAttribute('data-c'), c)) return;
     const n = document.createElement('div');
     n.id = 'cap'; n.setAttribute('aria-hidden', 'true'); n.setAttribute('data-c', c); n.style.backgroundColor = c;
     if (k) k.replaceWith(n); else document.body.appendChild(n);
@@ -99,7 +134,7 @@
   let capTimer = 0;
   function capSoon() { clearTimeout(capTimer); capTimer = setTimeout(() => capPut(true), 80); }
   document.addEventListener('DOMContentLoaded', () => {
-    capPut(true);
+    capPut(true); capFilmWatch();
     // a layer on top of the page (greeting, window, sheet, loading sign, opening) opened or closed: put a fresh strip in
     const mine = (n) => n.nodeType !== 1 || n.id === 'cap';
     new MutationObserver((list) => {
