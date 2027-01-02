@@ -2227,6 +2227,21 @@
   }
 
   const isTechRole = (r) => r === 'Technician' || r === 'Technician Supervisor';
+  // v107 (Ahmed): what each admin user gets by email, ticked in their own form. Request notices stay inside the app
+  // unless ticked; the annual report goes with the monthly one; the weekly report goes out on Saturday morning.
+  const MAIL_ROLES = ['GS Manager', 'Owner', 'Engineer', 'Finance', 'Accountant'];
+  function mailTicksHtml(cur, isNew) {
+    const ar = I18N.lang !== 'en';
+    const m = cur.mail || { n: false, m: isNew, w: false };
+    const T = ar ? { h: 'ما يصله بالبريد الإلكتروني', none: 'لا يوجد بريد لهذا المستخدم بعد. اكتب بريده في الحقل أعلاه ليصله ما تختاره.', n: 'تنبيهات الطلبات', m: 'التقرير الشهري (ومعه السنوي)', w: 'التقرير الأسبوعي (كل سبت صباحًا)' }
+      : { h: 'What this user gets by email', none: 'This user has no email yet. Type it above so the ticked emails reach them.', n: 'Request notifications', m: 'Monthly report (with the annual one)', w: 'Weekly report (Saturday morning)' };
+    return `<div class="form-group mail-ticks" id="u-mail-wrap"><div class="form-label">✉️ ${esc(T.h)}</div>
+        <div class="alert alert-warning mail-none" id="u-mail-none" style="margin:0 0 8px;padding:8px 12px;font-size:13px;">${esc(T.none)}</div>
+        <label class="check-row"><input id="u-mail-n" type="checkbox" ${m.n ? 'checked' : ''} /> ${esc(T.n)}</label>
+        <label class="check-row"><input id="u-mail-m" type="checkbox" ${m.m ? 'checked' : ''} /> ${esc(T.m)}</label>
+        <label class="check-row"><input id="u-mail-w" type="checkbox" ${m.w ? 'checked' : ''} /> ${esc(T.w)}</label>
+      </div>`;
+  }
   function openUserForm(u, role) {
     const a = ext.admin;
     const cur = u || { role: role || 'Branch Responsible', jobTitle: 'Branch Manager', isActive: true };
@@ -2246,6 +2261,7 @@
         ${a.branches.filter((b) => b.status === 'Active').map((b) => `<label class="check-row"><input type="checkbox" data-clean-branch="${esc(b.branchId)}" ${(cur.cleaningBranchIds || []).indexOf(b.branchId) !== -1 ? 'checked' : ''} /> ${esc(nm(b, 'name'))}</label>`).join('')}</div>
       ${field('u-email', I18N.t('emailLabel'), cur.email, 'type="email" dir="ltr" autocomplete="off"')}
       ${field('u-phone', I18N.t('phoneLabel'), cur.phone, 'type="tel" dir="ltr" autocomplete="off"')}
+      ${mailTicksHtml(cur, !u)}
       ${field('u-pin', I18N.t(u && u.hasPin ? 'pinChange' : 'pinNew'), '', 'type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" dir="ltr"')}
       <div class="muted-sm" style="margin:-6px 0 10px;">${esc(I18N.t('pinHint'))}</div>
       <label class="check-row"><input id="u-active" type="checkbox" ${cur.isActive ? 'checked' : ''} /> ${esc(I18N.t('active'))}</label>
@@ -2271,6 +2287,14 @@
       document.getElementById('u-too-wrap').style.display = isTechRole(val('u-role')) ? '' : 'none';
       document.getElementById('u-cb-wrap').style.display = cleans() ? '' : 'none';
     };
+    const syncMail = () => { // v107: the email ticks, only for the admin roles (Ahmed)
+      const w = document.getElementById('u-mail-wrap'); if (!w) return;
+      w.style.display = MAIL_ROLES.indexOf(val('u-role')) !== -1 ? '' : 'none';
+      document.getElementById('u-mail-none').style.display = val('u-email') ? 'none' : '';
+    };
+    document.getElementById('u-email').addEventListener('input', syncMail);
+    document.getElementById('u-role').addEventListener('change', syncMail);
+    syncMail();
     document.getElementById('u-role').onchange = syncJt;
     document.getElementById('u-too').onchange = syncJt;
     syncJt();
@@ -2282,7 +2306,8 @@
       submitAdmin('adminSaveUser', {
         userId: u ? u.userId : '', nameAr: val('u-nameAr'), nameEn: val('u-nameEn'), role: val('u-role') === 'Accountant' ? 'Finance' : val('u-role'), jobTitle: val('u-role') === 'Accountant' ? 'Accountant' : val('u-jobTitle'),
         email: val('u-email'), phone: val('u-phone'), isActive: document.getElementById('u-active').checked, pin,
-        cleaningBranchIds: Array.from(document.querySelectorAll('[data-clean-branch]')).filter((c) => cleans() && c.checked).map((c) => c.dataset.cleanBranch)
+        cleaningBranchIds: Array.from(document.querySelectorAll('[data-clean-branch]')).filter((c) => cleans() && c.checked).map((c) => c.dataset.cleanBranch),
+        mail: MAIL_ROLES.indexOf(val('u-role')) !== -1 ? { n: document.getElementById('u-mail-n').checked, m: document.getElementById('u-mail-m').checked, w: document.getElementById('u-mail-w').checked } : undefined
       });
     };
   }
