@@ -79,13 +79,44 @@
     const m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', dark ? '#0b0d12' : '#eef2f8');
   }
-  function setTheme(v) { try { localStorage.setItem('flare_theme', v); } catch (e) { /* private mode */ } applyTheme(); }
+  function setTheme(v) { try { localStorage.setItem('flare_theme', v); } catch (e) { /* private mode */ } applyTheme(); capPut(); }
+  // v112: the strip behind the phone's clock takes the colour at the top of the page (see #cap in look.css):
+  // the light or dark background, or the top bar's colour once the page has scrolled
+  const CAP = { light: ['#d6e5f9', '#e8f0fb'], dark: ['#0d111a', '#12151c'] };
+  function capWant() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const up = document.body && document.body.classList.contains('look-scrolled');
+    return CAP[dark ? 'dark' : 'light'][up ? 1 : 0];
+  }
+  function capPut(force) {
+    if (!document.body) return;
+    const c = capWant(), k = document.getElementById('cap');
+    if (k && !force && k.getAttribute('data-c') === c) return;
+    const n = document.createElement('div');
+    n.id = 'cap'; n.setAttribute('aria-hidden', 'true'); n.setAttribute('data-c', c); n.style.backgroundColor = c;
+    if (k) k.replaceWith(n); else document.body.appendChild(n);
+  }
+  let capTimer = 0;
+  function capSoon() { clearTimeout(capTimer); capTimer = setTimeout(() => capPut(true), 80); }
+  document.addEventListener('DOMContentLoaded', () => {
+    capPut(true);
+    // a layer on top of the page (greeting, window, sheet, loading sign, opening) opened or closed: put a fresh strip in
+    const mine = (n) => n.nodeType !== 1 || n.id === 'cap';
+    new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.type === 'childList') { if (m.target === document.body && [...m.addedNodes, ...m.removedNodes].some((n) => !mine(n))) return capSoon(); }
+        else if (m.target.parentNode === document.body && m.target.id !== 'cap') return capSoon();
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  window.addEventListener('pageshow', () => capPut(true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) capPut(true); });
   applyTheme();
   // the top bar gets its background, and the new-request button shrinks, once the page has scrolled
-  function onScroll() { document.body && document.body.classList.toggle('look-scrolled', (window.scrollY || 0) > 12); }
+  function onScroll() { if (!document.body) return; document.body.classList.toggle('look-scrolled', (window.scrollY || 0) > 12); capPut(); }
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('DOMContentLoaded', onScroll);
-  if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* old phones */ } }
+  if (window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); capPut(); }); } catch (e) { /* old phones */ } }
   // v89: the loading sign, the Flare logo filling with colour from the bottom. It appears only when something
   // has been loading for more than a quarter of a second, and goes the moment nothing is loading any more,
   // so it never holds anything back. It never blocks a tap (the buttons keep their own guard).

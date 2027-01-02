@@ -371,6 +371,14 @@ body:has(.rq-fab) .container { padding-bottom: calc(env(safe-area-inset-bottom, 
 .rc-cat-or { color: var(--t-or); } .rc-cat-bl { color: var(--t-bl); } .rc-cat-gr { color: var(--t-gr); } .rc-cat-sl { color: var(--t-sl); }
 
 /* v89: the loading sign (the Flare logo filling up). Never blocks a tap. */
+/* v112: the strip behind the phone's clock. The iPhone (iOS 26) paints it from the background colour of the fixed thing
+   at the top centre of the page that is over 10px tall, and keeps that colour until such a thing is added or removed.
+   The New Year greeting and the dimmed layer behind windows are such things, so it kept their grey. #cap is a thin
+   strip in the page's own top colour; look.js puts a fresh one in whenever a layer opens or closes, the theme changes
+   or the top bar gets its background. It shows as a few pixels at most, inside the top padding, where nothing is pressed. */
+#cap { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 41;
+  -webkit-mask: linear-gradient(#000 6px, transparent 8px); mask: linear-gradient(#000 6px, transparent 8px); }
+@media print { #cap { display: none; } }
 .flare-loader { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility 0s linear .15s; }
 .flare-loader.on { opacity: 1; visibility: visible; transition: opacity .15s ease; }
 .flare-loader .fl-logo { position: relative; display: block; width: 88px; aspect-ratio: 188 / 144; padding: 14px; box-sizing: content-box; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
