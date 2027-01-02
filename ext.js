@@ -1979,7 +1979,7 @@
               <button class="btn btn-outline btn-sm btn-block" style="margin-top:6px;" data-resp-branch="${esc(b.branchId)}" type="button">${esc(I18N.t('manageResponsibles'))}</button>
             </div>
           </div>`).join('');
-    } else if (ext.adminTab === 'requests') {
+    } else if (ext.adminTab === 'requests-removed-v108') {
       const reqs = a.requests || [];
       const picked = Object.keys(ext.delPick || {}).filter((k) => ext.delPick[k]);
       body = reqs.length ? `
@@ -1998,7 +1998,7 @@
             </div>
           </label>`).join('')
         : `<div class="card muted-sm">${esc(I18N.t('delNone'))}</div>`;
-    } else if (ext.adminTab === 'settings') {
+    } else if (ext.adminTab === 'settings-removed-v108') {
       const tol = a.settings && a.settings.priceDiffToleranceKwd !== undefined ? a.settings.priceDiffToleranceKwd : 0;
       body = `
         <div class="card">
@@ -2022,8 +2022,6 @@
         <button class="tab-btn ${ext.adminTab === 'users' ? 'active' : ''}" data-atab="users">${esc(I18N.t('admUsers'))} (${a.users.length})</button>
         <button class="tab-btn ${ext.adminTab === 'branches' ? 'active' : ''}" data-atab="branches">${esc(I18N.t('admBranches'))} (${a.branches.length})</button>
         <button class="tab-btn ${ext.adminTab === 'categories' ? 'active' : ''}" data-atab="categories">${esc(I18N.t('admCategories'))} (${a.categories.length})</button>
-        <button class="tab-btn ${ext.adminTab === 'requests' ? 'active' : ''}" data-atab="requests">${esc(I18N.t('admRequests'))} (${(a.requests || []).length})</button>
-        <button class="tab-btn ${ext.adminTab === 'settings' ? 'active' : ''}" data-atab="settings">⚙️ ${esc(I18N.t('admSettings'))}</button>
       </div>
       ${body}
     `;
@@ -2061,6 +2059,7 @@
   }
 
   function openDeleteRequests(ids, all, onDone) {
+    return; /* v108: deleting requests is removed */
     if (!ids.length) return;
     APP.openModal(`
       <h3 class="card-title">${esc(I18N.t('delConfirmTitle'))} (${ids.length})</h3>
@@ -2428,7 +2427,7 @@
   window.FLARE_EXT = {
     resetView(route) { if (route === 'dashboard') ext.dashList = ''; },
     resetData() { ext.dashboard = null; ext.report = null; ext.dashReqs = null; ext.dashList = ''; ext.dashY = 0; },
-    deleteRequests(ids, onDone) { if (role() === 'GS Manager') openDeleteRequests(ids, false, onDone); },
+    deleteRequests() { /* v108: removed */ },
     loadExcelJs, downloadBlob,
     load(route) {
       if (route === 'dashboard') loadDashboard();

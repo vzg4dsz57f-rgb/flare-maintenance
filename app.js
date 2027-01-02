@@ -1958,9 +1958,7 @@
     if (isGS && !['Closed', 'Cancelled', 'Rejected'].includes(req.status)) {
       actions.push(`<button class="btn btn-danger" data-act="reject">${esc(I18N.t('rejectReqBtn'))}</button>`);
     }
-    if (role === 'GS Manager' && window.FLARE_EXT && window.FLARE_EXT.deleteRequests) {
-      actions.push(`<button class="btn btn-danger" data-act="deletePermanent">🗑 ${esc(I18N.t('delThisBtn'))}</button>`);
-    }
+    /* v108: the permanent delete button is removed (Ahmed, Jan 2); cancel and reject stay */
 
     // v68: the next step first; rarely used buttons folded under "more options"
     const RV = I18N.lang === 'ar'
@@ -2631,9 +2629,6 @@
       openReasonModal(I18N.t('holdBtn'), true, (note) => execTransition({ action: 'HOLD_REQUEST', note }));
     } else if (act === 'resume') {
       execTransition({ action: 'RESUME_REQUEST' });
-    } else if (act === 'deletePermanent') {
-      window.FLARE_EXT.deleteRequests([req.requestId], () => navigate('requests'));
-      return;
     } else if (act === 'cancel') {
       openReasonModal(I18N.t('cancelReqBtn'), true, (note) => execTransition({ action: 'CANCEL_REQUEST', note }));
     } else if (act === 'reject') {
