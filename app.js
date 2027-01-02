@@ -1906,6 +1906,7 @@
       actions.push(`<button class="btn btn-success" data-act="ownerApprove">${esc(I18N.t('ownerApproveBtn'))}</button>`);
       actions.push(`<button class="btn btn-warning" data-act="ownerRevision">${esc(I18N.t('ownerRevisionBtn'))}</button>`);
       actions.push(`<button class="btn btn-danger" data-act="ownerReject">${esc(I18N.t('ownerRejectBtn'))}</button>`);
+      if ((req.assignedTechIds || []).length > 0 && !payLocked) actions.push(`<button class="btn btn-navy" data-act="requestMoreQuotes">${esc(I18N.lang === 'en' ? 'Ask for another quote' : 'طلب عرض سعر آخر')}</button>`); // v110
     }
     const pd = req.priceDiff || null;
     const pdPending = !!(pd && pd.status === 'Pending');
